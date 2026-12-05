@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 
+import avatarImg from "@/app/avatar.jpg";
 import siteConfig from "@/lib/config/site";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +11,7 @@ type Crumb = {
 };
 
 /**
- * a quiet running head above a page's h1. by default it's the site name linking home; pass a `parent`
+ * a quiet running head above a page's h1. by default it's the avatar and site name linking home; pass a `parent`
  * to turn it into a link back up to that page instead (e.g. "← Notes" on a note).
  */
 const Breadcrumb = ({
@@ -47,7 +49,16 @@ const Breadcrumb = ({
           {parent.name}
         </Link>
       ) : (
-        <Link href="/" className={linkClassName}>
+        <Link href="/" className={cn("inline-flex items-center gap-1.5", linkClassName)}>
+          <Image
+            src={avatarImg}
+            alt=""
+            width={32}
+            height={32}
+            quality={75}
+            loading="eager"
+            className="size-4 shrink-0 rounded-full outline-1 -outline-offset-1 outline-foreground/10"
+          />
           {siteConfig.name}
         </Link>
       )}
