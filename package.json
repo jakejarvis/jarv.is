@@ -80,7 +80,7 @@
     "@content-collections/cli": "^0.1.9",
     "@content-collections/core": "^0.15.3",
     "@content-collections/next": "^0.2.11",
-    "@next/env": "16.4.6",
+    "@next/env": "16.5.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
     "@types/mdx": "^2.0.14",
