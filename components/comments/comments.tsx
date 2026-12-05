@@ -56,11 +56,13 @@ const Comments = async ({ slug }: { slug: string }) => {
       {currentUser ? (
         <NewCommentForm slug={slug} currentUser={currentUser} />
       ) : (
-        // with no comments yet, the empty state below offers sign-in instead
+        // stands where the comment box would be, on the same surface; with no comments yet, the empty state below
+        // offers sign-in instead
         rootComments.length > 0 && (
-          <p className="text-muted-foreground">
-            <SignIn callbackPath={callbackPath} /> to join the discussion.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-md bg-card py-2.5 pr-2.5 pl-3.5 shadow-input">
+            <p className="text-muted-foreground">Sign in to join the discussion.</p>
+            <SignIn callbackPath={callbackPath} />
+          </div>
         )
       )}
 
@@ -87,7 +89,7 @@ const Comments = async ({ slug }: { slug: string }) => {
           </EmptyHeader>
           {!currentUser && (
             <EmptyContent>
-              <SignIn callbackPath={callbackPath} appearance="button" />
+              <SignIn callbackPath={callbackPath} />
             </EmptyContent>
           )}
         </Empty>

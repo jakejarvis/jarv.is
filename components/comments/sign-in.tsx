@@ -8,14 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { signIn } from "@/lib/auth-client";
 
-const SignIn = ({
-  callbackPath,
-  appearance = "link",
-}: {
-  callbackPath?: string;
-  /** `link` sits inside a sentence; `button` stands on its own, as the action of an empty state. */
-  appearance?: "link" | "button";
-}) => {
+const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignIn = async () => {
@@ -38,33 +31,18 @@ const SignIn = ({
     }
   };
 
-  if (appearance === "button") {
-    return (
-      <Button
-        variant="secondary"
-        onClick={handleSignIn}
-        disabled={isLoading}
-        // keeps focus on the button while GitHub's sign-in page loads
-        focusableWhenDisabled
-        aria-busy={isLoading || undefined}
-      >
-        {isLoading ? <Spinner /> : <GitHubIcon className="size-4" />}
-        {isLoading ? "Signing in…" : "Sign in with GitHub"}
-      </Button>
-    );
-  }
-
   return (
-    <button
-      type="button"
+    <Button
+      variant="secondary"
       onClick={handleSignIn}
       disabled={isLoading}
-      aria-busy={isLoading}
-      className="rounded-xs text-foreground link-subtle outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-wait"
+      // keeps focus on the button while GitHub's sign-in page loads
+      focusableWhenDisabled
+      aria-busy={isLoading || undefined}
     >
-      <GitHubIcon className="mr-1.5 inline size-[1em] align-[-0.125em]" />
+      {isLoading ? <Spinner /> : <GitHubIcon className="size-4" />}
       {isLoading ? "Signing in…" : "Sign in with GitHub"}
-    </button>
+    </Button>
   );
 };
 
