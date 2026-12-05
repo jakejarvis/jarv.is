@@ -1,7 +1,9 @@
 "use client";
 
+import { IconEye } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
+import { SkeletonText } from "@/components/ui/skeleton";
 import { incrementViews } from "@/lib/server/views";
 
 const numberFormatter = new Intl.NumberFormat(process.env.NEXT_PUBLIC_SITE_LOCALE);
@@ -22,22 +24,35 @@ const ViewCounter = ({ slug }: { slug: string }) => {
       });
   }, [slug]);
 
-  if (error) {
-    return <span title="Error getting views! :(">? views</span>;
-  }
+  const label = error
+    ? "Error getting views! :("
+    : views === null
+      ? undefined
+      : `${numberFormatter.format(views)} ${views === 1 ? "view" : "views"}`;
 
-  // reserve roughly the final width while loading so the meta line doesn't jump
-  if (views === null) {
-    return (
-      <span className="text-muted-foreground/0" aria-hidden="true">
-        0,000 views
-      </span>
-    );
-  }
-
+  // the eye shows from the first frame, so only the number is ever missing
   return (
-    <span>
-      {numberFormatter.format(views)} {views === 1 ? "view" : "views"}
+    <span
+      className="inline-flex items-baseline gap-1"
+      title={label}
+      aria-busy={views === null && !error ? true : undefined}
+    >
+      <IconEye stroke={1.5} className="size-3.5 shrink-0 self-center" aria-hidden="true" />
+      {error ? (
+        <>
+          ?<span className="sr-only"> views</span>
+        </>
+      ) : views === null ? (
+        <>
+          <SkeletonText chars={3} />
+          <span className="sr-only">Loading views</span>
+        </>
+      ) : (
+        <>
+          {numberFormatter.format(views)}
+          <span className="sr-only"> {views === 1 ? "view" : "views"}</span>
+        </>
+      )}
     </span>
   );
 };

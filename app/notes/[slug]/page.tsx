@@ -1,3 +1,4 @@
+import { IconMessage } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,7 +6,7 @@ import { Suspense } from "react";
 import { JsonLd } from "react-schemaorg";
 import type { BlogPosting, BreadcrumbList } from "schema-dts";
 
-import { CommentCount } from "@/components/comment-count";
+import { CommentCount, CommentCountSkeleton } from "@/components/comment-count";
 import { Comments } from "@/components/comments/comments";
 import { CommentsSkeleton } from "@/components/comments/comments-skeleton";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
@@ -160,10 +161,21 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
           {!post.noComments && (
             <>
               {" · "}
-              <Link href={`/${POSTS_DIR}/${post.slug}#comments`} className="link-subtle">
-                <Suspense fallback="Comments">
-                  <CommentCount slug={`${POSTS_DIR}/${post.slug}`} />
-                </Suspense>
+              {/* the underline runs under the number only, not the icon or the gap beside it */}
+              <Link
+                href={`/${POSTS_DIR}/${post.slug}#comments`}
+                className="group/comments inline-flex items-baseline gap-1"
+              >
+                <IconMessage
+                  stroke={1.5}
+                  className="size-3.5 shrink-0 self-center"
+                  aria-hidden="true"
+                />
+                <span className="link-subtle group-hover/comments:decoration-current">
+                  <Suspense fallback={<CommentCountSkeleton />}>
+                    <CommentCount slug={`${POSTS_DIR}/${post.slug}`} />
+                  </Suspense>
+                </span>
               </Link>
             </>
           )}

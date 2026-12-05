@@ -1,16 +1,18 @@
 import { IconEye } from "@tabler/icons-react";
 
+import { SkeletonText } from "@/components/ui/skeleton";
 import { getPostStats } from "@/lib/data/stats";
 
 const numberFormatter = new Intl.NumberFormat(process.env.NEXT_PUBLIC_SITE_LOCALE);
 
 /**
- * Placeholder shown while the stats for a post are loading; reserves the column's width.
+ * Placeholder shown while the stats for a post are loading: the eye shows straight away, so the column already reads
+ * as views, and only the number shimmers.
  */
 const PostStatsSkeleton = () => (
-  <span aria-hidden="true" className="invisible inline-flex items-center gap-1 tabular-nums">
-    <IconEye stroke={1.5} className="size-3.5 shrink-0" />
-    0,000
+  <span aria-hidden="true" className="inline-flex items-baseline gap-1 tabular-nums">
+    <IconEye stroke={1.5} className="size-3.5 shrink-0 self-center" />
+    <SkeletonText chars={5.5} />
   </span>
 );
 
@@ -29,8 +31,8 @@ const PostStats = async ({ slug }: { slug: string }) => {
   const formatted = numberFormatter.format(viewCount);
 
   return (
-    <span className="inline-flex items-center gap-1 tabular-nums" title={`${formatted} views`}>
-      <IconEye stroke={1.5} className="size-3.5 shrink-0" aria-hidden="true" />
+    <span className="inline-flex items-baseline gap-1 tabular-nums" title={`${formatted} views`}>
+      <IconEye stroke={1.5} className="size-3.5 shrink-0 self-center" aria-hidden="true" />
       {formatted}
       <span className="sr-only"> views</span>
     </span>
