@@ -108,7 +108,7 @@ const Page = () => {
             preload
             className="size-8 shrink-0 rounded-full outline-1 -outline-offset-1 outline-foreground/10"
           />
-          <h1 className="text-title font-medium">{authorConfig.name}</h1>
+          <h1 className="text-lg font-medium">{authorConfig.name}</h1>
         </div>
         <p className="text-pretty">
           I&rsquo;m a developer based in the Boston area working on some cool stuff.

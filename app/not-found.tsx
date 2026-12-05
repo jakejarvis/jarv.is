@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const Page = () => (
   <>
     <Breadcrumb />
-    <h1 className="mb-1 text-title font-medium">Page not found</h1>
+    <h1 className="mb-1 text-lg font-medium">Page not found</h1>
     <p className="text-muted-foreground">
       Nothing lives at this address.{" "}
       <Link href="/" className="text-foreground link-subtle">

@@ -137,7 +137,7 @@ const CommentActions = ({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={handleDelete}>
-              Delete comment
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

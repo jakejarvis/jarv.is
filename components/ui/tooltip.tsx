@@ -157,7 +157,7 @@ const TooltipContent = ({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "z-50 inline-flex h-(--popup-height,auto) w-(--popup-width,auto) max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-sm bg-popover px-1.5 py-[3px] text-2xs leading-4 font-medium text-popover-foreground tabular-nums antialiased shadow-floating transition-[opacity,width,scale,height] duration-[120ms,200ms] ease-[var(--ease-out),var(--ease-out-quint)] has-data-[slot=tooltip-viewport]:p-0 data-ending-style:opacity-0 data-ending-style:duration-80 data-ending-style:ease-in data-instant:transition-none data-starting-style:opacity-0 motion-safe:data-ending-style:scale-96 motion-safe:data-starting-style:scale-96 motion-reduce:transition-opacity forced-colors:outline-1 forced-colors:-outline-offset-1",
+            "z-50 inline-flex h-(--popup-height,auto) w-(--popup-width,auto) max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-sm bg-popover px-1.5 py-[3px] text-2xs leading-4 font-medium text-popover-foreground tabular-nums antialiased shadow-floating transition-[opacity,width,scale,height] duration-[120ms,200ms] ease-[var(--ease-out),var(--ease-out-quint)] [--muted-foreground:var(--popover-muted-foreground)] has-data-[slot=tooltip-viewport]:p-0 data-ending-style:opacity-0 data-ending-style:duration-80 data-ending-style:ease-in data-instant:transition-none data-starting-style:opacity-0 motion-safe:data-ending-style:scale-96 motion-safe:data-starting-style:scale-96 motion-reduce:transition-opacity forced-colors:outline-1 forced-colors:-outline-offset-1",
             className,
           )}
           {...props}

@@ -3,7 +3,14 @@
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
@@ -39,7 +46,8 @@ const CommentTextarea = ({
     onChange={(e) => setContent(e.target.value)}
     placeholder={placeholder}
     aria-label={ariaLabel}
-    className="min-h-[4lh] w-full px-3 py-2 text-base md:text-body!"
+    // the size comments are shown at, from the same height they started at
+    className="min-h-[calc(4lh+--spacing(5))] text-md"
     disabled={isPending}
   />
 );
@@ -61,7 +69,14 @@ const SubmitButton = ({
   pendingLabel: string;
   children: React.ReactNode;
 }) => (
-  <Button type="submit" size="sm" disabled={isPending || disabled}>
+  <Button
+    type="submit"
+    size="sm"
+    disabled={isPending || disabled}
+    // keeps focus on the button while the comment sends (and after, when the emptied form disables it again)
+    focusableWhenDisabled
+    aria-busy={isPending || undefined}
+  >
     {isPending ? (
       <>
         <Spinner />
@@ -72,6 +87,18 @@ const SubmitButton = ({
     )}
   </Button>
 );
+
+// each example's markdown, and what it turns into
+const markdownExamples: Array<{ syntax: string; result: React.ReactNode }> = [
+  { syntax: "**bold**", result: <strong className="font-semibold">bold</strong> },
+  { syntax: "_italic_", result: <em>italic</em> },
+  { syntax: "~~strikethrough~~", result: <s>strikethrough</s> },
+  {
+    syntax: "`code`",
+    result: <code className="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.9em]">code</code>,
+  },
+  { syntax: "[link](https://…)", result: <span className="link-subtle">link</span> },
+];
 
 // Markdown help popover (only shown for new comments)
 const MarkdownHelp = () => (
@@ -89,41 +116,30 @@ const MarkdownHelp = () => (
           </button>
         }
       />
-      <PopoverContent align="start">
-        <p className="text-sm font-medium">Examples</p>
+      {/* opens upward, clear of the dock along the bottom of the screen */}
+      <PopoverContent side="top" align="start" sideOffset={6} className="w-64">
+        <PopoverHeader>
+          <PopoverTitle>Markdown</PopoverTitle>
+          <PopoverDescription>Comments support basic formatting.</PopoverDescription>
+        </PopoverHeader>
 
-        <ul className="my-2 list-inside list-disc pl-1 text-sm [&>li]:my-1.5 [&>li]:pl-1 [&>li]:text-nowrap [&>li::marker]:font-normal [&>li::marker]:text-muted-foreground">
-          <li>
-            <span className="font-medium">**bold**</span>
-          </li>
-          <li>
-            <span className="italic">_italics_</span>
-          </li>
-          <li>
-            [
-            <a href="https://jarv.is" target="_blank" rel="noopener" className="link-subtle">
-              links
-            </a>
-            ](https://jarv.is)
-          </li>
-          <li>
-            <span className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]">`code`</span>
-          </li>
-          <li>
-            ~~<span className="line-through">strikethrough</span>~~
-          </li>
-        </ul>
+        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2">
+          {markdownExamples.map(({ syntax, result }) => (
+            <div key={syntax} className="contents">
+              <dt className="font-mono text-xs text-muted-foreground">{syntax}</dt>
+              <dd>{result}</dd>
+            </div>
+          ))}
+        </dl>
 
-        <p className="text-sm">
-          <a
-            href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-subtle"
-          >
-            Learn more
-          </a>
-        </p>
+        <a
+          href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="self-start rounded-xs text-muted-foreground link-subtle hover:text-foreground"
+        >
+          Learn more
+        </a>
       </PopoverContent>
     </Popover>
     <span>&nbsp;is supported</span>

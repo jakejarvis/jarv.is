@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 function CopyButton({
   value,
   className,
-  variant = "ghost",
+  variant = "secondary",
   ...props
 }: React.ComponentProps<typeof Button> & {
   value: string;
@@ -65,7 +65,8 @@ function CopyButton({
       size="icon"
       variant={variant}
       className={cn(
-        "absolute top-3 right-2 z-10 size-7.5 bg-code text-muted-foreground hover:bg-accent hover:opacity-100 focus-visible:opacity-100 dark:hover:bg-accent",
+        // the secondary fill is the code block's own surface, so the button covers code scrolling beneath it
+        "absolute top-3 right-2 z-10 size-7.5 text-muted-foreground hover:text-foreground",
         hasCopied ? "cursor-default" : "cursor-pointer",
         className,
       )}

@@ -21,12 +21,12 @@
   --text-sm: 0.8125rem;
   --text-sm--line-height: 1.5;
   --text-sm--letter-spacing: -0.0032em;
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.6;
-  --text-body--letter-spacing: -0.0062em;
-  --text-title: 1.125rem;
-  --text-title--line-height: 1.4;
-  --text-title--letter-spacing: -0.0143em;
+  --text-md: 0.875rem;
+  --text-md--line-height: 1.6;
+  --text-md--letter-spacing: -0.0062em;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.4;
+  --text-lg--letter-spacing: -0.0143em;
 
   /*
    * page rhythm for sectioned lists (home, notes, projects, comments): sections sit gap-section apart,
@@ -87,6 +87,14 @@
   --color-selection-foreground: var(--selection-foreground);
   --color-underline: var(--underline);
   --shadow-floating: var(--elevation-floating);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --shadow-input: var(--elevation-input);
+  --shadow-button: var(--elevation-button);
+  --shadow-button-primary: var(--elevation-button-primary);
+  /* light text and icons on a glossy fill, such as a primary button */
+  --text-shadow-raised: 0 0.5px 0.5px oklch(0 0 0 / 0.3);
+  --drop-shadow-raised: 0 0.5px 0.5px oklch(0 0 0 / 0.3);
 }
 
 :root {
@@ -142,6 +150,28 @@
   --selection: oklch(0.134 0 0);
   --selection-foreground: oklch(1 0 0);
   --scrollbar: oklch(0 0 0 / 0.2);
+  /* tints laid over a control's own background on hover and press, so they work on any surface */
+  --hover: oklch(0 0 0 / 0.04);
+  --pressed: oklch(0 0 0 / 0.08);
+  --primary-hover: oklch(1 0 0 / 0.12);
+  --primary-pressed: oklch(1 0 0 / 0.24);
+  /*
+   * raised buttons (adapted from Jarvis UI): a filled primary, and a lighter surface for the rest. dark mode's primary
+   * is a mid grey rather than the near-white --primary, so the sheen and the light label still read on it
+   */
+  /* secondary text on popovers and tooltips; dark mode's needs to be lighter than --muted-foreground on their surface */
+  --popover-muted-foreground: oklch(0.51 0 0);
+  --button-primary: var(--primary);
+  --button-primary-foreground: var(--primary-foreground);
+  --button-surface: oklch(1 0 0);
+  --elevation-input: 0 1px 1.5px 0 oklch(0 0 0 / 0.1), 0 0 0 0.5px oklch(0 0 0 / 0.14);
+  --elevation-button: 0 1px 1.5px 0 oklch(0 0 0 / 0.1), 0 0 0 0.5px oklch(0 0 0 / 0.14);
+  --elevation-button-primary:
+    0 1px 1.5px 0 oklch(0 0 0 / 0.2), 0 0 0 0.5px oklch(0.348 0 0),
+    inset 0 1px 2px 0 oklch(1 0 0 / 0.14), inset 0 -1px 2px 0 oklch(0 0 0 / 0.06);
+  /* sheens on raised controls, used as background images */
+  --gloss: linear-gradient(oklch(1 0 0 / 0.04), oklch(0 0 0 / 0.03));
+  --gloss-strong: linear-gradient(oklch(1 0 0 / 0.2), oklch(1 0 0 / 0));
   /* popups that float over the page (tooltips): a soft drop plus a hairline edge */
   --elevation-floating:
     0 8px 16px 0 oklch(0 0 0 / 0.04), 0 4px 8px 0 oklch(0 0 0 / 0.08),
@@ -192,6 +222,19 @@
   --selection: oklch(0.985 0 0);
   --selection-foreground: oklch(0.182 0 0);
   --scrollbar: oklch(1 0 0 / 0.2);
+  --hover: oklch(1 0 0 / 0.06);
+  --pressed: oklch(1 0 0 / 0.1);
+  --primary-hover: oklch(0 0 0 / 0.24);
+  --primary-pressed: oklch(0 0 0 / 0.4);
+  --popover-muted-foreground: oklch(0.7 0 0); /* 6.8:1 on --popover */
+  --button-primary: oklch(0.475 0 0);
+  --button-primary-foreground: oklch(1 0 0);
+  --button-surface: oklch(0.26 0 0);
+  --elevation-input: 0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
+  --elevation-button:
+    0 1px 2px 0 oklch(0 0 0 / 0.4), 0 0 0 0.5px oklch(1 0 0 / 0.2), 0 -0.5px 0 0 oklch(1 0 0 / 0.1);
+  --elevation-button-primary:
+    0 1px 2px 0 oklch(0 0 0 / 0.4), 0 0 0 0.5px oklch(1 0 0 / 0.4), 0 -0.5px 0 0 oklch(1 0 0 / 0.3);
   --elevation-floating:
     0 8px 16px 0 oklch(0 0 0 / 0.3), 0 4px 8px 0 oklch(0 0 0 / 0.3),
     0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
@@ -333,9 +376,9 @@
 .markdown {
   @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-sm prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
 
-  font-size: var(--text-body);
+  font-size: var(--text-md);
   line-height: 1.65;
-  letter-spacing: var(--text-body--letter-spacing);
+  letter-spacing: var(--text-md--letter-spacing);
 
   & a {
     text-decoration-color: var(--underline);
