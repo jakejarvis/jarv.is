@@ -6,16 +6,16 @@ import { cn } from "@/lib/utils";
 
 const PageTitle = ({
   canonical,
-  parents,
+  parent,
   className,
   children,
   ...rest
 }: React.ComponentProps<"h1"> & {
   canonical: string;
-  parents?: Crumb[];
+  parent?: Crumb;
 }) => (
   <>
-    <Breadcrumb parents={parents} />
+    <Breadcrumb parent={parent} />
     <h1
       className={cn("not-prose mt-0 mb-8 text-left text-title font-medium text-balance", className)}
       {...rest}

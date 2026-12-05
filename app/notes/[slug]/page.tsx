@@ -130,7 +130,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         }}
       />
 
-      <Breadcrumb parents={[{ name: "Notes", href: `/${POSTS_DIR}` }]} />
+      <Breadcrumb parent={{ name: "Notes", href: `/${POSTS_DIR}` }} />
 
       <header className="mb-8 flex flex-col gap-1">
         <h1 className="text-title font-medium text-balance">
@@ -144,6 +144,10 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         </h1>
 
         <p className="text-sm text-muted-foreground tabular-nums">
+          <Link href="/" rel="author" className="link-subtle">
+            {authorConfig.name}
+          </Link>
+          {" · "}
           <time
             dateTime={formattedDates.dateISO}
             title={formattedDates.dateTitle}

@@ -9,37 +9,48 @@ type Crumb = {
 };
 
 /**
- * a quiet running head above a page's h1: the site name plus any ancestor pages. the current page is
- * left out on purpose, since its title sits directly below.
+ * a quiet running head above a page's h1. by default it's the site name linking home; pass a `parent`
+ * to turn it into a link back up to that page instead (e.g. "← Notes" on a note).
  */
 const Breadcrumb = ({
-  parents,
+  parent,
   className,
   ...rest
 }: React.ComponentProps<"nav"> & {
-  parents?: Crumb[];
+  parent?: Crumb;
 }) => {
-  const crumbs: Crumb[] = [{ name: siteConfig.name, href: "/" }, ...(parents ?? [])];
+  const linkClassName =
+    "text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:text-foreground";
 
   return (
-    <nav aria-label="Breadcrumb" className={cn("not-prose mb-2", className)} {...rest}>
-      <ol className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-        {crumbs.map((crumb, i) => (
-          <li key={crumb.href} className="flex items-center gap-x-2">
-            {i > 0 && (
-              <span aria-hidden="true" className="text-muted-foreground/50">
-                /
-              </span>
-            )}
-            <Link
-              href={crumb.href}
-              className="transition-colors duration-150 hover:text-foreground focus-visible:text-foreground"
-            >
-              {crumb.name}
-            </Link>
-          </li>
-        ))}
-      </ol>
+    <nav
+      aria-label="Breadcrumb"
+      className={cn(
+        // its own 20px line box (no inherited strut), kept 12px off the title. on sm+ it's pulled up
+        // into the top padding by exactly that much, so the h1 lands where the home page's does
+        "not-prose mb-3 flex text-sm leading-5 sm:-mt-8",
+        className,
+      )}
+      {...rest}
+    >
+      {parent ? (
+        <Link
+          href={parent.href}
+          className={cn("group inline-flex items-center gap-1.5", linkClassName)}
+        >
+          <span
+            aria-hidden="true"
+            className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:-translate-x-0.5"
+          >
+            ←
+          </span>
+          {parent.name}
+        </Link>
+      ) : (
+        <Link href="/" className={linkClassName}>
+          {siteConfig.name}
+        </Link>
+      )}
     </nav>
   );
 };
