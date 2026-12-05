@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ActivityCalendar } from "@/components/activity-calendar";
 import { PageTitle } from "@/components/layout/page-title";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { formatCount, formatNumber } from "@/lib/format";
 import { createMetadata } from "@/lib/metadata";
 
 import { getGitHubData } from "./github";
@@ -15,7 +16,6 @@ export const metadata = createMetadata({
 });
 
 const sectionHeadingClassName = "section-heading";
-const numberFormat = new Intl.NumberFormat(process.env.NEXT_PUBLIC_SITE_LOCALE);
 
 const Page = async () => {
   // don't fail the entire site build if the required config for this page is missing, just return a 404 since this page
@@ -74,11 +74,11 @@ const Page = async () => {
                         href={`${repo.url}/stargazers`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        title={`${numberFormat.format(repo.stargazerCount)} ${repo.stargazerCount === 1 ? "star" : "stars"}`}
+                        title={formatCount(repo.stargazerCount, "star")}
                         className="inline-flex items-center gap-1 text-muted-foreground tabular-nums transition-colors duration-120 ease-out hover:text-foreground"
                       >
                         <IconStar className="size-3" aria-hidden="true" />
-                        {numberFormat.format(repo.stargazerCount)}
+                        {formatNumber(repo.stargazerCount)}
                       </a>
                     )}
                     {/* repos GitHub can't classify get a grey dot so every row keeps one */}

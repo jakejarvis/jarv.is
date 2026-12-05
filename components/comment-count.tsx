@@ -2,20 +2,17 @@ import { connection } from "next/server";
 
 import { SkeletonText } from "@/components/ui/skeleton";
 import { getCommentCount } from "@/lib/data/comments";
-
-const numberFormatter = new Intl.NumberFormat(process.env.NEXT_PUBLIC_SITE_LOCALE);
+import { formatCount, formatNumber, pluralize } from "@/lib/format";
 
 // just the number: the byline puts the icon in front of it, outside the Suspense boundary, so it shows straight away
 const CommentCount = async ({ slug }: { slug: string }) => {
   // render per-request (as a dynamic hole) so the post's static shell keeps its long cache lifetime
   await connection();
   const count = await getCommentCount(slug);
-  const label = `${numberFormatter.format(count)} ${count === 1 ? "comment" : "comments"}`;
-
   return (
-    <span title={label}>
-      {numberFormatter.format(count)}
-      <span className="sr-only"> {count === 1 ? "comment" : "comments"}</span>
+    <span title={formatCount(count, "comment")}>
+      {formatNumber(count)}
+      <span className="sr-only"> {pluralize(count, "comment")}</span>
     </span>
   );
 };

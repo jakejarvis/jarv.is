@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
+import { formatCount, locale } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 // adapted from Jarvis UI's heatmap (https://ui.jarv.is), trimmed to GitHub's contribution calendar: a year of weeks
@@ -19,11 +20,8 @@ type ContributionDay = {
 
 const DAY = 86_400_000;
 const WEEKS = 53;
-const LOCALE = "en-US";
-
-const numberFormat = new Intl.NumberFormat(LOCALE);
-const formatCount = (count: number) =>
-  `${count === 0 ? "No" : numberFormat.format(count)} ${count === 1 ? "contribution" : "contributions"}`;
+const formatContributions = (count: number) =>
+  count === 0 ? "No contributions" : formatCount(count, "contribution");
 
 const parseDate = (date: string) => {
   const match = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(date);
@@ -112,15 +110,15 @@ const ActivityCalendar = ({
   }
 
   const formats = {
-    full: new Intl.DateTimeFormat(LOCALE, { dateStyle: "full", timeZone: "UTC" }),
-    short: new Intl.DateTimeFormat(LOCALE, {
+    full: new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }),
+    short: new Intl.DateTimeFormat(locale, {
       weekday: "short",
       month: "short",
       day: "numeric",
       timeZone: "UTC",
     }),
-    range: new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: "UTC" }),
-    month: new Intl.DateTimeFormat(LOCALE, { month: "short", timeZone: "UTC" }),
+    range: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }),
+    month: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }),
   };
 
   // a month's label sits over the week its first day falls in; a partial first month is labeled only when the next
@@ -265,7 +263,7 @@ const ActivityCalendar = ({
             key={week}
             date={date}
             level={Math.min(4, Math.max(0, day?.level ?? 0))}
-            label={`${formatCount(count)}, ${formats.full.format(time)}`}
+            label={`${formatContributions(count)}, ${formats.full.format(time)}`}
             tabbable={date === tabbableDate}
           />
         );
@@ -314,7 +312,7 @@ const ActivityCalendar = ({
             role="grid"
             // focus belongs on a day; the grid itself only needs to be focusable for its role
             tabIndex={-1}
-            aria-label={`Contribution calendar: ${formatCount(total)}, ${formats.range.formatRange(start, end).replace(/\s/g, " ")}`}
+            aria-label={`Contribution calendar: ${formatContributions(total)}, ${formats.range.formatRange(start, end).replace(/\s/g, " ")}`}
             aria-readonly
             data-slot="heatmap-grid"
             className="flex w-max flex-col gap-(--gap) p-px pb-3"
@@ -356,7 +354,7 @@ const ActivityCalendar = ({
           data-slot="heatmap-footer"
           className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5"
         >
-          <span data-slot="heatmap-total">{formatCount(total)} in the last year</span>
+          <span data-slot="heatmap-total">{formatContributions(total)} in the last year</span>
           {/* the shades from fewest to most; screen readers read each day's count instead */}
           <div aria-hidden data-slot="heatmap-legend" className="flex items-center gap-1">
             <span className="me-0.5">Less</span>
@@ -406,7 +404,7 @@ const ActivityCalendar = ({
                 {formats.short.format(parseDate(tooltip.date))}
               </span>
               <span data-slot="heatmap-tooltip-count" className="font-normal text-muted-foreground">
-                {formatCount(days.get(tooltip.date)?.count ?? 0)}
+                {formatContributions(days.get(tooltip.date)?.count ?? 0)}
               </span>
             </>
           )}

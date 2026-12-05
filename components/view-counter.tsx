@@ -4,9 +4,8 @@ import { IconEye } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 import { SkeletonText } from "@/components/ui/skeleton";
+import { formatCount, formatNumber, pluralize } from "@/lib/format";
 import { incrementViews } from "@/lib/server/views";
-
-const numberFormatter = new Intl.NumberFormat(process.env.NEXT_PUBLIC_SITE_LOCALE);
 
 const ViewCounter = ({ slug }: { slug: string }) => {
   const [views, setViews] = useState<number | null>(null);
@@ -28,7 +27,7 @@ const ViewCounter = ({ slug }: { slug: string }) => {
     ? "Error getting views! :("
     : views === null
       ? undefined
-      : `${numberFormatter.format(views)} ${views === 1 ? "view" : "views"}`;
+      : formatCount(views, "view");
 
   // the eye shows from the first frame, so only the number is ever missing
   return (
@@ -49,8 +48,8 @@ const ViewCounter = ({ slug }: { slug: string }) => {
         </>
       ) : (
         <>
-          {numberFormatter.format(views)}
-          <span className="sr-only"> {views === 1 ? "view" : "views"}</span>
+          {formatNumber(views)}
+          <span className="sr-only"> {pluralize(views, "view")}</span>
         </>
       )}
     </span>

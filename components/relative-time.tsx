@@ -2,8 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 
-const relativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-const absoluteFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+import { locale } from "@/lib/format";
+
+const relativeFormat = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+const absoluteFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
 
 // largest first; anything under a minute reads as "now"
 const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
