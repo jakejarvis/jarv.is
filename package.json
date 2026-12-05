@@ -26,7 +26,6 @@
     "@better-auth/drizzle-adapter": "^1.7.27",
     "@better-auth/infra": "^0.4.31",
     "@mdx-js/loader": "^3.1.1",
-    "@mdx-js/react": "^3.1.1",
     "@next/mdx": "16.4.6",
     "@tabler/icons-react": "^3.52.0",
     "@vercel/analytics": "^2.0.1",
@@ -71,7 +70,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@content-collections/cli": "^0.1.9",
     "@content-collections/core": "^0.15.3",
     "@content-collections/next": "^0.2.11",
     "@next/env": "16.4.6",
@@ -96,9 +94,5 @@
   "engines": {
     "node": ">=24.x"
   },
-  "packageManager": "pnpm@12.21.0",
-  "cacheDirectories": [
-    "node_modules",
-    ".next/cache"
-  ]
+  "packageManager": "pnpm@12.21.0"
 }
