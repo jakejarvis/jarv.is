@@ -73,7 +73,7 @@ const ActivityCalendar = ({
             </TooltipContent>
           </Tooltip>
         )}
-        // 53 weeks of 8px blocks + 2px gaps fit the 528px text column without scrolling
+        // 53 weeks of 8px blocks + 2px gaps fit the 592px text column without scrolling
         blockSize={8}
         blockMargin={2}
         blockRadius={2}
