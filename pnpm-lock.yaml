@@ -342,8 +342,8 @@ importers:
         specifier: ^0.15.3
         version: 0.15.3(typescript@7.0.2)
       '@content-collections/next':
-        specifier: ^0.2.11
-        version: 0.2.11(@content-collections/core@0.15.3(typescript@7.0.2))(next@16.4.6(@babel/core@7.29.7)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^0.2.12
+        version: 0.2.12(@content-collections/core@0.15.3(typescript@7.0.2))(next@16.4.6(@babel/core@7.29.7)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@next/env':
         specifier: 16.4.6
         version: 16.4.6
@@ -707,8 +707,13 @@ packages:
     peerDependencies:
       '@content-collections/core': 0.x
 
-  '@content-collections/next@0.2.11':
-    resolution: {integrity: sha512-/JV+QEXjsWRD5Qn9uBiMUB/2ml66wCRllG6PuJUpOH7PMT4cy/Qk5UnIEpfjdINF6rxfXjUtv8z9Q8QWxR6ZQg==}
+  '@content-collections/integrations@0.6.0':
+    resolution: {integrity: sha512-G9es7vz4ZPTzamuuUF0RzdWP1WsBRpKMbQyKcjfk/XJudtXwWQCwRXtgpxRFFzW+Z3QhuFjIT4f8k/JdAr0DGQ==}
+    peerDependencies:
+      '@content-collections/core': 0.x
+
+  '@content-collections/next@0.2.12':
+    resolution: {integrity: sha512-do6DXKIfUtI9hoCwTD3F6ilgQKSx6uCxs0wLnfpCVTINm8AOLdxfVTt1zg1G1766ASN+xOwlba2oPVVcdi/W5w==}
     peerDependencies:
       '@content-collections/core': 0.x
       next: ^12 || ^13 || ^14 || ^15 || ^16
@@ -4289,10 +4294,14 @@ snapshots:
     dependencies:
       '@content-collections/core': 0.15.3(typescript@7.0.2)
 
-  '@content-collections/next@0.2.11(@content-collections/core@0.15.3(typescript@7.0.2))(next@16.4.6(@babel/core@7.29.7)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@content-collections/integrations@0.6.0(@content-collections/core@0.15.3(typescript@7.0.2))':
     dependencies:
       '@content-collections/core': 0.15.3(typescript@7.0.2)
-      '@content-collections/integrations': 0.5.0(@content-collections/core@0.15.3(typescript@7.0.2))
+
+  '@content-collections/next@0.2.12(@content-collections/core@0.15.3(typescript@7.0.2))(next@16.4.6(@babel/core@7.29.7)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+    dependencies:
+      '@content-collections/core': 0.15.3(typescript@7.0.2)
+      '@content-collections/integrations': 0.6.0(@content-collections/core@0.15.3(typescript@7.0.2))
       next: 16.4.6(@babel/core@7.29.7)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   '@dotenvx/dotenvx@1.75.1':
