@@ -83,6 +83,7 @@
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);
   --color-code: var(--code);
+  --color-border-muted: var(--border-muted);
   --color-code-foreground: var(--code-foreground);
   --color-code-highlight: var(--code-highlight);
   --color-code-number: var(--code-number);
@@ -148,8 +149,10 @@
   --sidebar-ring: oklch(0.65 0 0);
   --surface: oklch(0.961 0 0);
   --surface-foreground: var(--foreground);
-  --code: var(--surface);
+  /* Jarvis UI's layer-0: a hair off the page, so a hairline (border-muted) defines code blocks rather than a fill */
+  --code: oklch(1 0 0);
   --code-foreground: var(--surface-foreground);
+  --border-muted: oklch(0 0 0 / 0.08);
   --code-highlight: oklch(0.93 0 0);
   --code-number: oklch(0.528 0 0);
   --selection: oklch(0.134 0 0);
@@ -222,8 +225,9 @@
   --sidebar-ring: oklch(0.528 0 0);
   --surface: oklch(0.235 0 0);
   --surface-foreground: var(--foreground);
-  --code: var(--surface);
+  --code: oklch(0.2 0 0);
   --code-foreground: var(--surface-foreground);
+  --border-muted: oklch(1 0 0 / 0.08);
   --code-highlight: oklch(0.27 0 0);
   --code-number: oklch(0.65 0 0);
   --selection: oklch(0.985 0 0);

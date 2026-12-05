@@ -95,7 +95,10 @@ const CodeBlock = async ({
       data-slot="code-block"
       data-language={lang}
       className={cn(
-        "group/code-block not-prose relative flex rounded-md bg-code font-mono text-[12px] leading-5.5 text-code-foreground",
+        "group/code-block not-prose relative isolate flex rounded-md bg-code font-mono text-[12px] leading-5.5 text-code-foreground",
+        // Jarvis UI's frame hairline: a half-pixel inset shadow on a layer above the code, so scrolled content
+        // never covers it
+        "after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:shadow-[inset_0_0_0_0.5px_var(--border-muted)] after:content-[''] forced-colors:outline-1 forced-colors:-outline-offset-1",
         className,
       )}
     >
@@ -153,7 +156,7 @@ const CodeBlock = async ({
         aria-label="Copy code"
         // shows on hover, on keyboard focus, while it's reporting a copy, and always on touch screens, where there's
         // no hover to reveal it
-        className="absolute top-2.5 right-2.5 z-10 size-7 text-muted-foreground opacity-0 transition-[opacity,background-image] duration-150 not-data-[status=idle]:opacity-100 group-hover/code-block:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"
+        className="absolute top-2.5 right-2.5 z-20 size-7 text-muted-foreground opacity-0 transition-[opacity,background-image] duration-150 not-data-[status=idle]:opacity-100 group-hover/code-block:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"
       />
     </div>
   );
