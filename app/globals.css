@@ -403,7 +403,7 @@
   text-decoration-line: underline;
   text-decoration-color: var(--underline);
   text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  text-underline-offset: 2px;
   transition: text-decoration-color 120ms ease;
 
   @media (hover: hover) {
@@ -441,7 +441,7 @@
   & a {
     text-decoration-color: var(--underline);
     text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
+    text-underline-offset: 2px;
     transition: text-decoration-color 120ms ease;
 
     @media (hover: hover) {

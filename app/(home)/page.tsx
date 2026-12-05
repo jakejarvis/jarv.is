@@ -175,7 +175,7 @@ const Page = () => {
               >
                 <span
                   className={cn(
-                    "underline decoration-transparent decoration-1 underline-offset-4",
+                    "underline decoration-transparent decoration-1 underline-offset-2",
                     "transition-[text-decoration-color] duration-120 ease-out group-hover:decoration-foreground",
                   )}
                   dangerouslySetInnerHTML={{ __html: htmlTitle || title }}

@@ -74,7 +74,7 @@ const Page = () => (
                 <Link
                   href={`/${POSTS_DIR}/${slug}`}
                   dangerouslySetInnerHTML={{ __html: htmlTitle || title }}
-                  className="min-w-0 flex-1 underline decoration-transparent decoration-1 underline-offset-4 transition-[text-decoration-color] duration-120 ease-out hover:decoration-foreground"
+                  className="min-w-0 flex-1 underline decoration-transparent decoration-1 underline-offset-2 transition-[text-decoration-color] duration-120 ease-out hover:decoration-foreground"
                 />
                 <span className="hidden shrink-0 text-right text-muted-foreground sm:block">
                   <Suspense fallback={<PostStatsSkeleton />}>
