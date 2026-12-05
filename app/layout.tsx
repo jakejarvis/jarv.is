@@ -2,13 +2,13 @@ import { Analytics } from "@vercel/analytics/next";
 import { JsonLd } from "react-schemaorg";
 import type { Person, WebSite } from "schema-dts";
 
+import { Dock } from "@/components/layout/dock";
 import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/toast";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
-import { SchibstedGrotesk, JetBrainsMono } from "@/lib/fonts";
+import { Inter, InterItalic, JetBrainsMono } from "@/lib/fonts";
 import { defaultMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ export const metadata = defaultMetadata;
 const RootLayout = ({ children }: LayoutProps<"/">) => (
   <html
     lang={process.env.NEXT_PUBLIC_SITE_LOCALE}
-    className={cn(SchibstedGrotesk.variable, JetBrainsMono.variable)}
+    className={cn(Inter.variable, InterItalic.variable, JetBrainsMono.variable)}
     suppressHydrationWarning
   >
     <head>
@@ -62,11 +62,11 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
 
     <body className="bg-background font-sans text-foreground antialiased">
       <Providers>
-        <div className="mx-auto w-full max-w-[720px] px-5">
-          <Header />
-          <main className="mt-4 w-full">{children}</main>
+        <div className="mx-auto w-full max-w-[640px] px-6 pt-20 pb-36 sm:pt-28">
+          <main className="w-full text-body">{children}</main>
           <Footer />
         </div>
+        <Dock />
         <Toaster />
       </Providers>
       <Analytics />

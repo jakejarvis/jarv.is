@@ -4,7 +4,6 @@ import { Suspense } from "react";
 
 import { ActivityCalendar } from "@/components/activity-calendar";
 import { PageTitle } from "@/components/layout/page-title";
-import { FadeTransition } from "@/components/page-transition";
 import { RelativeTime } from "@/components/relative-time";
 import { Button } from "@/components/ui/button";
 import { createMetadata } from "@/lib/metadata";
@@ -30,7 +29,7 @@ const Page = async () => {
   const [contributions, repos] = await Promise.all([getContributions(), getRepos()]);
 
   return (
-    <FadeTransition>
+    <>
       <PageTitle canonical="/projects">Projects</PageTitle>
 
       <h2 className="my-3.5 text-lg font-medium">
@@ -168,7 +167,7 @@ const Page = async () => {
           }
         />
       </p>
-    </FadeTransition>
+    </>
   );
 };
 
