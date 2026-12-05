@@ -37,7 +37,7 @@ const Page = async () => {
             Activity
           </h2>
           {contributions.length > 0 ? (
-            <ActivityCalendar data={contributions} noun="contribution" />
+            <ActivityCalendar data={contributions} />
           ) : (
             <p className="text-muted-foreground">Unable to load contribution data right now.</p>
           )}
