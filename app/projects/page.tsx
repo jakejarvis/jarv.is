@@ -85,6 +85,7 @@ const Page = async () => {
                     {/* repos GitHub can't classify get a grey dot so every row keeps one */}
                     <Tooltip>
                       <TooltipTrigger
+                        openOnTap
                         render={
                           <span
                             className="size-2 shrink-0 rounded-full bg-(--language-color,currentColor) text-muted-foreground/50"

@@ -15,6 +15,9 @@
   /* Inter at intermediate weights, tracked per size with Inter's dynamic metrics */
   --font-weight-normal: 440;
   --font-weight-medium: 530;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: calc(16 / 11);
+  --text-2xs--letter-spacing: calc(0.05em / 11);
   --text-sm: 0.8125rem;
   --text-sm--line-height: 1.5;
   --text-sm--letter-spacing: -0.0032em;
@@ -83,6 +86,7 @@
   --color-selection: var(--selection);
   --color-selection-foreground: var(--selection-foreground);
   --color-underline: var(--underline);
+  --shadow-floating: var(--elevation-floating);
 }
 
 :root {
@@ -138,6 +142,10 @@
   --selection: oklch(0.134 0 0);
   --selection-foreground: oklch(1 0 0);
   --scrollbar: oklch(0 0 0 / 0.2);
+  /* popups that float over the page (tooltips): a soft drop plus a hairline edge */
+  --elevation-floating:
+    0 8px 16px 0 oklch(0 0 0 / 0.04), 0 4px 8px 0 oklch(0 0 0 / 0.08),
+    0 0 0 0.5px oklch(0 0 0 / 0.12);
 }
 
 .dark {
@@ -184,9 +192,14 @@
   --selection: oklch(0.985 0 0);
   --selection-foreground: oklch(0.182 0 0);
   --scrollbar: oklch(1 0 0 / 0.2);
+  --elevation-floating:
+    0 8px 16px 0 oklch(0 0 0 / 0.3), 0 4px 8px 0 oklch(0 0 0 / 0.3),
+    0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
 }
 
 @theme {
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
   --animate-marquee: marquee 30s linear infinite;
 
   @keyframes marquee {

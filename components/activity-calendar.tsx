@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type Activity,
   ActivityCalendar as ActivityCalendarPrimitive,
 } from "react-activity-calendar";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  TooltipViewport,
+  createTooltipHandle,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const ActivityCalendar = ({
@@ -19,6 +25,8 @@ const ActivityCalendar = ({
   noun?: string;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  // one tooltip shared by every day, so it glides from block to block instead of popping in and out
+  const [tooltip] = useState(() => createTooltipHandle<string>());
 
   // on narrow screens the calendar scrolls sideways: start at the most recent weeks, and make the
   // scroller keyboard-focusable (Safari doesn't do this for scroll containers on its own)
@@ -66,12 +74,12 @@ const ActivityCalendar = ({
         }}
         maxLevel={4}
         renderBlock={(block, activity) => (
-          <Tooltip>
-            <TooltipTrigger render={block} />
-            <TooltipContent sideOffset={8}>
-              {`${activity.count === 0 ? "No" : activity.count} ${noun}${activity.count === 1 ? "" : "s"} on ${new Date(activity.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
-            </TooltipContent>
-          </Tooltip>
+          <TooltipTrigger
+            handle={tooltip}
+            payload={`${activity.count === 0 ? "No" : activity.count} ${noun}${activity.count === 1 ? "" : "s"} on ${new Date(activity.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
+            openOnTap
+            render={block}
+          />
         )}
         // 53 weeks of 8px blocks + 2px gaps fit the 592px text column without scrolling
         blockSize={8}
@@ -79,6 +87,13 @@ const ActivityCalendar = ({
         blockRadius={2}
         fontSize={12}
       />
+      <Tooltip handle={tooltip}>
+        {({ payload }) => (
+          <TooltipContent sideOffset={8}>
+            <TooltipViewport>{payload}</TooltipViewport>
+          </TooltipContent>
+        )}
+      </Tooltip>
     </div>
   );
 };
