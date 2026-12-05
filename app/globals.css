@@ -88,6 +88,8 @@
   --color-underline: var(--underline);
   --shadow-floating: var(--elevation-floating);
   --color-hover: var(--hover);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-shine: var(--skeleton-shine);
   --color-pressed: var(--pressed);
   --shadow-input: var(--elevation-input);
   --shadow-button: var(--elevation-button);
@@ -152,6 +154,8 @@
   --scrollbar: oklch(0 0 0 / 0.2);
   /* tints laid over a control's own background on hover and press, so they work on any surface */
   --hover: oklch(0 0 0 / 0.04);
+  --skeleton: oklch(0 0 0 / 0.06);
+  --skeleton-shine: oklch(1 0 0 / 0.5);
   --pressed: oklch(0 0 0 / 0.08);
   --primary-hover: oklch(1 0 0 / 0.12);
   --primary-pressed: oklch(1 0 0 / 0.24);
@@ -223,6 +227,8 @@
   --selection-foreground: oklch(0.182 0 0);
   --scrollbar: oklch(1 0 0 / 0.2);
   --hover: oklch(1 0 0 / 0.06);
+  --skeleton: oklch(1 0 0 / 0.06);
+  --skeleton-shine: oklch(1 0 0 / 0.04);
   --pressed: oklch(1 0 0 / 0.1);
   --primary-hover: oklch(0 0 0 / 0.24);
   --primary-pressed: oklch(0 0 0 / 0.4);
@@ -244,6 +250,40 @@
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-marquee: marquee 30s linear infinite;
+  /* a skeleton waits a moment before fading in, so one that's replaced quickly never flashes */
+  --animate-skeleton-in: skeleton-in 0.36s ease-out 0.12s both;
+  --animate-skeleton: skeleton-shimmer 2.4s linear infinite;
+  --animate-spinner-dash: spinner-dash 1.5s linear infinite;
+
+  @keyframes skeleton-in {
+    0% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes skeleton-shimmer {
+    0% {
+      translate: 0 0;
+    }
+    to {
+      translate: calc(200vw * var(--skeleton-direction, 1)) 0;
+    }
+  }
+
+  @keyframes spinner-dash {
+    0% {
+      stroke-dasharray: 0 150;
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: 42 150;
+      stroke-dashoffset: -16;
+    }
+    to {
+      stroke-dasharray: 42 150;
+      stroke-dashoffset: -59;
+    }
+  }
 
   @keyframes marquee {
     from {
