@@ -14,6 +14,10 @@ import { cn } from "@/lib/utils";
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
   return {
     ...components,
+    // wraps the whole compiled document, on standalone MDX pages and notes alike
+    wrapper: ({ children }: { children?: React.ReactNode }) => (
+      <div className="markdown">{children}</div>
+    ),
     a: ({ href, rel, target, children, ...rest }: React.ComponentProps<typeof Link>) => {
       const isExternal = typeof href === "string" && !["/", "#"].includes(href[0]);
       if (isExternal) {
