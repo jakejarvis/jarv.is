@@ -3,7 +3,6 @@ import { JsonLd } from "react-schemaorg";
 import type { Person, WebSite } from "schema-dts";
 
 import { Dock } from "@/components/layout/dock";
-import { Footer } from "@/components/layout/footer";
 import { Providers } from "@/components/providers";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
@@ -63,7 +62,6 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
       <Providers>
         <div className="mx-auto w-full max-w-[40rem] px-6 pt-16 pb-(--dock-clearance) sm:pt-24">
           <main className="w-full text-md">{children}</main>
-          <Footer />
         </div>
         <Dock />
       </Providers>
