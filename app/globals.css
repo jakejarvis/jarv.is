@@ -91,6 +91,8 @@
   --color-selection-foreground: var(--selection-foreground);
   --color-underline: var(--underline);
   --shadow-floating: var(--elevation-floating);
+  --shadow-overlay: var(--elevation-overlay);
+  --color-scrim: var(--scrim);
   --color-hover: var(--hover);
   --color-skeleton: var(--skeleton);
   --color-skeleton-shine: var(--skeleton-shine);
@@ -186,6 +188,11 @@
   --elevation-floating:
     0 8px 16px 0 oklch(0 0 0 / 0.04), 0 4px 8px 0 oklch(0 0 0 / 0.08),
     0 0 0 0.5px oklch(0 0 0 / 0.12);
+  /* dialogs: a deeper shadow than floating popups, over a scrim */
+  --elevation-overlay:
+    0 16px 32px 0 oklch(0 0 0 / 0.04), 0 8px 16px 0 oklch(0 0 0 / 0.08),
+    0 0 0 0.5px oklch(0 0 0 / 0.12);
+  --scrim: oklch(0 0 0 / 0.4);
 }
 
 .dark {
@@ -251,6 +258,10 @@
   --elevation-floating:
     0 8px 16px 0 oklch(0 0 0 / 0.3), 0 4px 8px 0 oklch(0 0 0 / 0.3),
     0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
+  --elevation-overlay:
+    0 16px 32px 0 oklch(0 0 0 / 0.3), 0 8px 16px 0 oklch(0 0 0 / 0.3),
+    0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
+  --scrim: oklch(0 0 0 / 0.6);
 }
 
 @theme {

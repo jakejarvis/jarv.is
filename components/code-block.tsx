@@ -156,7 +156,7 @@ const CodeBlock = async ({
         aria-label="Copy code"
         // shows on hover, on keyboard focus, while it's reporting a copy, and always on touch screens, where there's
         // no hover to reveal it
-        className="absolute top-2.5 right-2.5 z-20 size-7 text-muted-foreground opacity-0 transition-[opacity,background-image] duration-150 not-data-[status=idle]:opacity-100 group-hover/code-block:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"
+        className="absolute top-2 right-2 z-20 text-muted-foreground opacity-0 transition-[opacity,background-image] duration-150 not-data-[status=idle]:opacity-100 group-hover/code-block:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"
       />
     </div>
   );

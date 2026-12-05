@@ -54,7 +54,7 @@ const CommentTextarea = ({
 
 // Current user's avatar
 const CurrentUserAvatar = ({ user }: { user: CommentUser }) => (
-  <CommentAvatar name={user.name} image={user.image} className="mt-1.5" />
+  <CommentAvatar name={user.name} image={user.image} size="lg" />
 );
 
 // Submit button with pending state
@@ -71,7 +71,6 @@ const SubmitButton = ({
 }) => (
   <Button
     type="submit"
-    size="sm"
     disabled={isPending || disabled}
     // keeps focus on the button while the comment sends (and after, when the emptied form disables it again)
     focusableWhenDisabled
@@ -259,7 +258,7 @@ const ReplyForm = ({
           />
 
           <div className="flex justify-end gap-1.5">
-            <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isPending}>
+            <Button type="button" variant="ghost" onClick={onCancel} disabled={isPending}>
               Cancel
             </Button>
 
@@ -325,7 +324,7 @@ const EditCommentForm = ({
         />
 
         <div className="flex justify-end gap-1.5">
-          <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isPending}>
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={isPending}>
             Cancel
           </Button>
 

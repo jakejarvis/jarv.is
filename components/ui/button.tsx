@@ -15,7 +15,7 @@ const raisedSurface = [
 ];
 
 const buttonVariants = cva({
-  base: "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm text-sm font-medium whitespace-nowrap tabular-nums select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-busy:cursor-wait aria-invalid:inset-ring aria-invalid:inset-ring-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-busy:data-disabled:cursor-wait [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  base: "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap tabular-nums select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-busy:cursor-wait aria-invalid:inset-ring aria-invalid:inset-ring-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-busy:data-disabled:cursor-wait [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   variants: {
     variant: {
       default: [
@@ -32,14 +32,15 @@ const buttonVariants = cva({
       link: "h-auto! rounded-xs px-0! link-subtle",
     },
     size: {
-      xs: "h-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-      sm: "h-7 gap-1 px-[11px] [&_svg:not([class*='size-'])]:size-3.5",
-      default: "h-8 px-[15px]",
-      lg: "h-9 px-[17px]",
-      "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
-      "icon-sm": "size-7 [&_svg:not([class*='size-'])]:size-3.5",
-      icon: "size-8",
-      "icon-lg": "size-9",
+      // Jarvis UI's scale: 20, 24, 28 and 32px tall, with the two smallest a step less round
+      xs: "h-5 gap-1 rounded-sm px-1.5 text-xs [&_svg:not([class*='size-'])]:size-3",
+      sm: "h-6 rounded-sm px-[9px] [&_svg:not([class*='size-'])]:size-3.5",
+      default: "h-7 px-[11px]",
+      lg: "h-8 px-[15px]",
+      "icon-xs": "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-3.5",
+      "icon-sm": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3.5",
+      icon: "size-7",
+      "icon-lg": "size-8",
     },
   },
   defaultVariants: {
