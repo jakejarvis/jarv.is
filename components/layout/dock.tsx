@@ -74,8 +74,6 @@ const navItems = [
   },
 ] as const;
 
-const isNotePath = (pathname: string) => /^\/notes\/[^/]+\/?$/.test(pathname);
-
 type Size = { width: number; height: number };
 
 const measure = (element: HTMLElement): Size => ({
@@ -241,7 +239,6 @@ const Dock = () => {
     setHighlightIndex(currentIndex);
   }
 
-  const isNote = isNotePath(pathname);
   const isHidden = scrollHidden && mode === "nav" && !focusWithin;
 
   // the handle's peek teaches that it's there, so it plays once per visit: the dock stays mounted across pages, and
@@ -454,20 +451,19 @@ const Dock = () => {
 
         <span aria-hidden="true" className={cn(specularEdgeClassName, "inset-0", fadeClassName)} />
 
-        {/* reading progress runs inside the bottom edge, along its straight stretch between the curves */}
-        {isNote && (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute inset-x-[25px] bottom-0 h-px overflow-hidden",
-              fadeClassName,
-              // a message changes the island's width, which would redraw the same percentage at a new length
-              mode === "message" && "opacity-0",
-            )}
-          >
-            <span className="block size-full reading-progress bg-foreground/70" />
-          </span>
-        )}
+        {/* reading progress runs inside the bottom edge, along its straight stretch between the curves, on pages
+        whose content opts in (the reading: variant) */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-x-[25px] bottom-0 hidden h-px overflow-hidden reading:block",
+            fadeClassName,
+            // a message changes the island's width, which would redraw the same percentage at a new length
+            mode === "message" && "opacity-0",
+          )}
+        >
+          <span className="block size-full reading-progress bg-foreground/70" />
+        </span>
       </div>
 
       {/* a pointer shortcut only: keyboard focus reaches the island's controls directly and reveals it */}
@@ -503,19 +499,16 @@ const Dock = () => {
               "dark:shadow-[0_0_0_2.5px_var(--background),0_2px_8px_2px_rgb(0_0_0/0.7)]",
               // whatever shows through the bar's fill is frosted, like the island's glass
               "backdrop-blur-md backdrop-saturate-150",
-              // on notes the bar is a track that fills with reading progress, at the solid bar's strength
-              isNote
-                ? "bg-foreground/25 group-hover:bg-foreground/35 dark:bg-foreground/25 dark:group-hover:bg-foreground/35"
-                : "bg-foreground/85 group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground",
+              "bg-foreground/85 group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground",
+              // where content opts into reading progress, the bar is a track that fills at the solid bar's strength
+              "reading:bg-foreground/25 reading:group-hover:bg-foreground/35",
               isHidden && !peeked && "motion-safe:animate-handle-peek",
             )}
             onAnimationStart={(event) => {
               if (event.animationName === "handle-peek") setPeekStarted(true);
             }}
           >
-            {isNote && (
-              <span className="absolute inset-0 reading-progress bg-foreground/85 transition-colors duration-200 ease-out group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground" />
-            )}
+            <span className="absolute inset-0 hidden reading-progress bg-foreground/85 transition-colors duration-200 ease-out group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground reading:block" />
           </span>
         </span>
       </button>

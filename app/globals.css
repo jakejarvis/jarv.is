@@ -14,6 +14,11 @@
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
 @custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
+/* on a page whose content opts into reading progress (see data-reading-progress below), e.g. reading:block.
+   Next.js keeps visited pages mounted but hidden (React's <Activity> sets display: none on their top-level
+   elements), so content inside a hidden page doesn't count */
+@custom-variant reading (&:where(:root:has([data-reading-progress]:not([style*="display: none"], [style*="display: none"] *)) *));
+
 @theme inline {
   --font-sans: var(--font-inter);
   --font-sans--font-feature-settings: "cv11", "cv05", "cv08", "ss03";
@@ -389,7 +394,13 @@
   }
 }
 
-/* fills as the reader moves through a note's <article>; browsers without scroll-driven animations leave it empty */
+/* content that opts into reading progress names the timeline the progress bars follow; the dock shows them only
+   while such content is on the page (the reading: variant) */
+[data-reading-progress] {
+  view-timeline-name: --article;
+}
+
+/* fills as the reader moves through that content; browsers without scroll-driven animations leave it empty */
 @keyframes reading-progress {
   from {
     transform: scaleX(0);

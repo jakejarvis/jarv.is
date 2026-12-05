@@ -179,8 +179,8 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         </p>
       </header>
 
-      {/* names the timeline the dock's reading progress follows (see reading-progress in globals.css) */}
-      <article className="[view-timeline-name:--article]">
+      {/* turns on the dock's reading progress, which follows this article (see globals.css) */}
+      <article data-reading-progress>
         <MDXContent />
       </article>
 
