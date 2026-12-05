@@ -1,13 +1,24 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 
+import avatarImg from "@/app/avatar.jpg";
 import authorConfig from "@/lib/config/author";
 import { getFrontMatter, POSTS_DIR } from "@/lib/posts";
 import { cn } from "@/lib/utils";
+
+import clickerIcon from "./icons/clicker.png";
+import domainstackIcon from "./icons/domainstack.png";
+import snoozleIcon from "./icons/snoozle.png";
+import sofaIcon from "./icons/sofa.png";
+import stanzaIcon from "./icons/stanza.png";
+import uiIcon from "./icons/ui.png";
+import versioneerIcon from "./icons/versioneer.png";
 
 type Project = {
   name: string;
   url: string;
   tagline: string;
+  icon: StaticImageData;
 };
 
 const projects: readonly Project[] = [
@@ -15,36 +26,43 @@ const projects: readonly Project[] = [
     name: "Domainstack",
     url: "https://domainstack.io",
     tagline: "Domain intelligence made easy",
+    icon: domainstackIcon,
   },
   {
     name: "Sofa",
     url: "https://sofa.watch",
     tagline: "Self-hosted movie & TV show tracker",
+    icon: sofaIcon,
   },
   {
     name: "Clicker",
     url: "https://clicker.jarv.is",
     tagline: "The missing Apple TV remote for macOS",
+    icon: clickerIcon,
   },
   {
     name: "Stanza",
     url: "https://stanza.tools",
     tagline: "shadcn/ui for infrastructure",
+    icon: stanzaIcon,
   },
   {
     name: "Versioneer",
     url: "https://versioneer.app",
     tagline: "macOS app updater with privacy-friendly crowdsourcing",
+    icon: versioneerIcon,
   },
   {
     name: "Snoozle",
     url: "https://snoozle.ai",
     tagline: "AI-powered bedtime stories for kids",
+    icon: snoozleIcon,
   },
   {
     name: "Jarvis UI",
     url: "https://ui.jarv.is",
     tagline: "An obsessively pixel-perfect component library",
+    icon: uiIcon,
   },
 ] as const;
 
@@ -80,7 +98,18 @@ const Page = () => {
   return (
     <div className="flex flex-col gap-11">
       <header className="flex flex-col gap-3">
-        <h1 className="text-title font-medium">{authorConfig.name}</h1>
+        <div className="flex items-center gap-3">
+          <Image
+            src={avatarImg}
+            alt=""
+            width={64}
+            height={64}
+            quality={75}
+            preload
+            className="size-8 shrink-0 rounded-full outline-1 -outline-offset-1 outline-foreground/10"
+          />
+          <h1 className="text-title font-medium">{authorConfig.name}</h1>
+        </div>
         <p className="text-pretty">
           I&rsquo;m a developer based in the Boston area working on some cool stuff.
         </p>
@@ -111,9 +140,19 @@ const Page = () => {
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-block"
+                className="group flex gap-2.5"
               >
-                {project.name} <span className={descriptorClassName}>{project.tagline}</span>
+                {/* 16px squircle centered on the first 22.4px line, so wrapped taglines hang beside it */}
+                <Image
+                  src={project.icon}
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="mt-[3px] size-4 shrink-0 rounded-[26%] outline-1 -outline-offset-1 outline-foreground/10"
+                />
+                <span>
+                  {project.name} <span className={descriptorClassName}>{project.tagline}</span>
+                </span>
               </a>
             </li>
           ))}

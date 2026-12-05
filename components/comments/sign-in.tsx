@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { GitHubIcon } from "@/components/icons";
 import { toast } from "@/components/ui/toast";
 import { signIn } from "@/lib/auth-client";
 
@@ -36,6 +37,7 @@ const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
       aria-busy={isLoading}
       className="rounded-sm text-foreground link-subtle outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-wait"
     >
+      <GitHubIcon className="mr-1.5 inline size-[1em] align-[-0.125em]" />
       {isLoading ? "Signing in…" : "Sign in with GitHub"}
     </button>
   );

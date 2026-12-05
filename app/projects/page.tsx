@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ActivityCalendar } from "@/components/activity-calendar";
 import { PageTitle } from "@/components/layout/page-title";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { createMetadata } from "@/lib/metadata";
 
 import { getContributions, getRepos } from "./github";
@@ -67,18 +68,42 @@ const Page = async () => {
                       </>
                     )}
                   </a>
-                  {repo.stargazerCount > 0 && (
-                    <a
-                      href={`${repo.url}/stargazers`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={`${numberFormat.format(repo.stargazerCount)} ${repo.stargazerCount === 1 ? "star" : "stars"}`}
-                      className="inline-flex shrink-0 items-center gap-1 text-muted-foreground tabular-nums transition-colors duration-120 ease-out hover:text-foreground"
-                    >
-                      <IconStar className="size-3" aria-hidden="true" />
-                      {numberFormat.format(repo.stargazerCount)}
-                    </a>
-                  )}
+                  {/* a fixed-width cell on every row keeps the star counts right-aligned and the dots in one column */}
+                  <span className="flex w-18 shrink-0 items-center justify-end gap-2">
+                    {repo.stargazerCount > 0 && (
+                      <a
+                        href={`${repo.url}/stargazers`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`${numberFormat.format(repo.stargazerCount)} ${repo.stargazerCount === 1 ? "star" : "stars"}`}
+                        className="inline-flex items-center gap-1 text-muted-foreground tabular-nums transition-colors duration-120 ease-out hover:text-foreground"
+                      >
+                        <IconStar className="size-3" aria-hidden="true" />
+                        {numberFormat.format(repo.stargazerCount)}
+                      </a>
+                    )}
+                    {/* repos GitHub can't classify get a grey dot so every row keeps one */}
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <span
+                            className="size-2 shrink-0 rounded-full bg-(--language-color,currentColor) text-muted-foreground/50"
+                            style={{
+                              ["--language-color" as string]:
+                                repo.primaryLanguage?.color ?? undefined,
+                            }}
+                          >
+                            <span className="sr-only">
+                              {repo.primaryLanguage?.name ?? "Unknown language"}
+                            </span>
+                          </span>
+                        }
+                      />
+                      <TooltipContent>
+                        {repo.primaryLanguage?.name ?? "Unknown language"}
+                      </TooltipContent>
+                    </Tooltip>
+                  </span>
                 </li>
               ))}
             </ul>
