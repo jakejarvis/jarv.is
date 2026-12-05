@@ -5,7 +5,6 @@ import type { Person, WebSite } from "schema-dts";
 import { Dock } from "@/components/layout/dock";
 import { Footer } from "@/components/layout/footer";
 import { Providers } from "@/components/providers";
-import { Toaster } from "@/components/ui/toast";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
 import { Inter, InterItalic, JetBrainsMono } from "@/lib/fonts";
@@ -67,7 +66,6 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
           <Footer />
         </div>
         <Dock />
-        <Toaster />
       </Providers>
       <Analytics />
     </body>

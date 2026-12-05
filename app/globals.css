@@ -196,6 +196,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* lets the dock follow a note's article timeline from outside it */
+    timeline-scope: --article;
   }
 
   ::selection {
@@ -226,6 +228,27 @@
     --tw-enter-translate-y: 0;
     --tw-exit-translate-x: 0;
     --tw-exit-translate-y: 0;
+  }
+}
+
+/* fills as the reader moves through a note's <article>; browsers without scroll-driven animations leave it empty */
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility reading-progress {
+  transform: scaleX(0);
+  transform-origin: left;
+
+  @supports (animation-timeline: view()) {
+    animation: reading-progress linear both;
+    animation-timeline: --article;
+    animation-range: contain 0% contain 100%;
   }
 }
 
