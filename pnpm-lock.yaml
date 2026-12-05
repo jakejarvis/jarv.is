@@ -257,9 +257,6 @@ importers:
       react-schemaorg:
         specifier: ^2.0.1
         version: 2.0.1(react@19.3.1)(schema-dts@2.1.0)(typescript@7.0.2)
-      react-timeago:
-        specifier: ^8.3.0
-        version: 8.3.0(react@19.3.1)
       react-tweet:
         specifier: ^3.3.1
         version: 3.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2659,11 +2656,6 @@ packages:
       schema-dts: '>=0.7.4'
       typescript: '>=3.1.6'
 
-  react-timeago@8.3.0:
-    resolution: {integrity: sha512-BeR0hj/5qqTc2+zxzBSQZMky6MmqwOtKseU3CSmcjKR5uXerej2QY34v2d+cdz11PoeVfAdWLX+qjM/UdZkUUg==}
-    peerDependencies:
-      react: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
   react-tweet@3.3.1:
     resolution: {integrity: sha512-0Gj1YgBTe1K85NBMoWBlUc17Rdc67gIJLlacrVgj+3jWIoXpFfxPdZ1U5OnWkkF9zxhphqs2pY1i//JBfP3Qog==}
     peerDependencies:
@@ -4961,10 +4953,6 @@ snapshots:
       react: 19.3.1
       schema-dts: 2.1.0
       typescript: 7.0.2
-
-  react-timeago@8.3.0(react@19.3.1):
-    dependencies:
-      react: 19.3.1
 
   react-tweet@3.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
