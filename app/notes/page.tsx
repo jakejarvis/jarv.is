@@ -54,13 +54,13 @@ const Page = () => (
   <>
     <PageTitle canonical={`/${POSTS_DIR}`}>Notes</PageTitle>
 
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-section">
       {groupPostsByYear().map(([year, yearPosts]) => (
         <section key={year} aria-labelledby={`year-${year}`}>
-          <h2 id={`year-${year}`} className="mb-1.5 section-heading tabular-nums">
+          <h2 id={`year-${year}`} className="section-heading tabular-nums">
             {year}
           </h2>
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-list">
             {yearPosts.map(({ slug, dateISO, dateTitle, dateDisplay, title, htmlTitle }) => (
               <li key={slug} className="flex items-baseline gap-4">
                 <time

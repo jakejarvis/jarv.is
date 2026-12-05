@@ -155,9 +155,9 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
       <section
         id="comments"
         aria-labelledby="comments-heading"
-        className="isolate mt-12 w-full scroll-mt-12"
+        className="isolate mt-section w-full scroll-mt-12"
       >
-        <h2 id="comments-heading" className="mb-5 section-heading">
+        <h2 id="comments-heading" className="section-heading">
           Comments
         </h2>
         {post.noComments ? (

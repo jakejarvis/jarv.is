@@ -88,7 +88,7 @@ const contactLinks = [
 
 const RECENT_POSTS = 5;
 
-const sectionHeadingClassName = "mb-1.5 section-heading";
+const sectionHeadingClassName = "section-heading";
 const descriptorClassName =
   "text-muted-foreground transition-colors duration-120 ease-out group-hover:text-foreground";
 
@@ -96,7 +96,7 @@ const Page = () => {
   const posts = getFrontMatter();
 
   return (
-    <div className="flex flex-col gap-11">
+    <div className="flex flex-col gap-section">
       <header className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <Image
@@ -133,7 +133,7 @@ const Page = () => {
         <h2 id="projects" className={sectionHeadingClassName}>
           Projects
         </h2>
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-list">
           {projects.map((project) => (
             <li key={project.name}>
               <a
@@ -157,7 +157,7 @@ const Page = () => {
             </li>
           ))}
         </ul>
-        <Link href="/projects" className="mt-2.5 inline-block text-muted-foreground link-subtle">
+        <Link href="/projects" className="mt-stack inline-block text-muted-foreground link-subtle">
           More on GitHub
         </Link>
       </section>
@@ -166,7 +166,7 @@ const Page = () => {
         <h2 id="writing" className={sectionHeadingClassName}>
           Writing
         </h2>
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-list">
           {posts.slice(0, RECENT_POSTS).map(({ slug, title, htmlTitle, date }) => (
             <li key={slug}>
               <Link
@@ -190,7 +190,7 @@ const Page = () => {
             </li>
           ))}
         </ul>
-        <Link href="/notes" className="mt-2.5 inline-block text-muted-foreground link-subtle">
+        <Link href="/notes" className="mt-stack inline-block text-muted-foreground link-subtle">
           All {posts.length} notes
         </Link>
       </section>

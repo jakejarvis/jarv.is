@@ -24,6 +24,16 @@
   --text-title: 1.125rem;
   --text-title--line-height: 1.4;
   --text-title--letter-spacing: -0.0143em;
+
+  /*
+   * page rhythm for sectioned lists (home, notes, projects, comments): sections sit gap-section apart,
+   * a heading sits one stack step above its content (and a trailing "more" link one step below),
+   * and list rows sit gap-list apart
+   */
+  --spacing-section: 3rem;
+  --spacing-stack: 0.875rem;
+  --spacing-list: 0.375rem;
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -294,6 +304,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-bottom: var(--spacing-stack);
   font-weight: var(--font-weight-medium);
   color: var(--color-foreground);
 

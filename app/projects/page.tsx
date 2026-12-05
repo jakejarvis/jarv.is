@@ -14,7 +14,7 @@ export const metadata = createMetadata({
   canonical: "/projects",
 });
 
-const sectionHeadingClassName = "mb-2.5 section-heading";
+const sectionHeadingClassName = "section-heading";
 const numberFormat = new Intl.NumberFormat(process.env.NEXT_PUBLIC_SITE_LOCALE);
 
 const Page = async () => {
@@ -32,7 +32,7 @@ const Page = async () => {
     <>
       <PageTitle canonical="/projects">Projects</PageTitle>
 
-      <div className="flex flex-col gap-11">
+      <div className="flex flex-col gap-section">
         <section aria-labelledby="activity">
           <h2 id="activity" className={sectionHeadingClassName}>
             Activity
@@ -49,7 +49,7 @@ const Page = async () => {
             Repositories
           </h2>
           {repos && repos.length > 0 ? (
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-list">
               {repos.map((repo) => (
                 <li key={repo.name} className="flex items-baseline gap-4">
                   <a
@@ -114,7 +114,7 @@ const Page = async () => {
             href={`https://github.com/${process.env.NEXT_PUBLIC_GITHUB_USERNAME}?tab=repositories&type=source&sort=stargazers`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 inline-block text-muted-foreground link-subtle"
+            className="mt-stack inline-block text-muted-foreground link-subtle"
           >
             All repositories<span aria-hidden="true">&nbsp;↗</span>
           </a>
