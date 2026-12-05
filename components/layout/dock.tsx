@@ -28,16 +28,36 @@ const SHOW_THRESHOLD = 24;
 /** distance from the top or bottom of the page where the island always shows */
 const EDGE_ZONE = 64;
 
+/** the island's sliding, hiding and resizing curve */
+const islandEase = "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]";
+
 const itemClassName = cn(
-  "relative flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground",
-  "transition-[color,background-color] duration-120 ease-out",
-  "hover:bg-foreground/5 hover:text-foreground active:scale-[0.96]",
+  "relative flex size-10 shrink-0 items-center justify-center rounded-full text-foreground/55",
+  "transition-[color,scale] duration-100 ease-out hover:text-foreground active:scale-[0.96]",
   // zero offset keeps the ring inside the island's 4px padding, which clips anything further out
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-foreground",
   "aria-[current=page]:text-foreground",
 );
 
-const iconClassName = "size-4 shrink-0";
+/** 18px at a 1.5 stroke sits closer to Inter's 440 weight than Tabler's default 16px at 2 */
+const iconProps = { stroke: 1.5, className: "size-[18px] shrink-0", "aria-hidden": true } as const;
+/** message icons sit beside 13px text, so they stay at 16px with the same fine stroke */
+const messageIconProps = {
+  stroke: 1.5,
+  className: "size-4 shrink-0",
+  "aria-hidden": true,
+} as const;
+
+/**
+ * A 1px edge lit from above: masked down to the border ring of a `p-px` overlay, brightest at the
+ * top in dark mode and darkest at the bottom in light mode.
+ */
+const specularEdgeClassName = cn(
+  "pointer-events-none absolute rounded-[inherit] p-px",
+  "[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]",
+  "bg-linear-to-b from-foreground/6 via-foreground/9 to-foreground/16",
+  "dark:from-foreground/22 dark:via-foreground/8 dark:to-foreground/3",
+);
 
 const navItems = [
   {
@@ -74,7 +94,7 @@ const ThemeButton = () => {
       aria-label="Toggle light and dark theme"
       className={itemClassName}
     >
-      <IconCircleHalf2 className={iconClassName} aria-hidden="true" />
+      <IconCircleHalf2 {...iconProps} />
     </button>
   );
 };
@@ -101,21 +121,26 @@ const CopyLinkButton = () => {
       aria-label="Copy link to this page"
       className={itemClassName}
     >
-      <IconLink className={iconClassName} aria-hidden="true" />
+      <IconLink {...iconProps} />
     </button>
   );
 };
 
 const MessageIcon = ({ type }: { type: ToastMessage["type"] }) => {
   if (type === "error") {
-    return <IconAlertCircle className={cn(iconClassName, "text-destructive")} aria-hidden="true" />;
+    return (
+      <IconAlertCircle
+        {...messageIconProps}
+        className={cn(messageIconProps.className, "text-destructive")}
+      />
+    );
   }
 
   if (type === "success") {
-    return <IconCheck className={iconClassName} aria-hidden="true" />;
+    return <IconCheck {...messageIconProps} />;
   }
 
-  return <IconInfoCircle className={iconClassName} aria-hidden="true" />;
+  return <IconInfoCircle {...messageIconProps} />;
 };
 
 /** hides the island while the reader scrolls down and brings it back on the way up or near either end */
@@ -277,6 +302,9 @@ const Dock = () => {
   };
 
   const layerClassName = "transition-opacity ease-out";
+  // the island's layers fade on their own: opacity on the island itself would cut the glass off from
+  // what's behind it (a backdrop root) and flatten the blur mid-animation
+  const fadeClassName = cn("transition-opacity", islandEase, "group-data-hidden/island:opacity-0");
   const activeLayerClassName = "opacity-100 duration-200 delay-75";
   const inactiveLayerClassName = "pointer-events-none opacity-0 duration-150";
 
@@ -306,97 +334,129 @@ const Dock = () => {
         }}
         style={size}
         className={cn(
-          "pointer-events-auto relative box-content flex items-center justify-center overflow-hidden rounded-[1.5rem]",
-          "border border-border bg-background/70 backdrop-blur-xl backdrop-saturate-150",
-          "shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_1px_2px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
-          "dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.3),0_12px_32px_-8px_rgb(0_0_0/0.6)]",
-          "transition-[width,height,translate,opacity] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]",
-          "data-hidden:pointer-events-none data-hidden:translate-y-[calc(100%+2rem)] data-hidden:opacity-0",
-          "motion-reduce:transition-opacity motion-reduce:data-hidden:translate-y-0",
+          // 25px is concentric with the keys: their 20px radius, 4px of padding and this 1px edge
+          "group/island pointer-events-auto relative box-content rounded-[25px] p-px",
+          "transition-[width,height,translate]",
+          islandEase,
+          "data-hidden:pointer-events-none data-hidden:translate-y-[calc(100%+2rem)]",
+          "motion-reduce:transition-none motion-reduce:data-hidden:translate-y-0",
         )}
       >
-        <nav
-          ref={navRef}
-          aria-label="Site"
+        <span
+          aria-hidden="true"
           className={cn(
-            "relative flex shrink-0 items-center gap-0.5 p-1",
-            layerClassName,
-            mode === "nav" ? activeLayerClassName : inactiveLayerClassName,
+            "absolute inset-0 rounded-[inherit] bg-background/70 backdrop-blur-xl backdrop-saturate-150",
+            "shadow-[0_1px_2px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
+            "dark:shadow-[0_1px_2px_rgb(0_0_0/0.3),0_12px_32px_-8px_rgb(0_0_0/0.6)]",
+            fadeClassName,
           )}
-        >
-          <span
-            aria-hidden="true"
-            style={{ translate: `calc(${highlightIndex} * 2.625rem) 0` }}
-            className={cn(
-              "absolute top-1 left-1 size-10 rounded-full bg-foreground/8 dark:bg-foreground/12",
-              "transition-[translate,opacity] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-opacity",
-              currentIndex < 0 && "opacity-0",
-            )}
-          />
-
-          {navItems.map(({ label, href, Icon, isCurrent }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-label={label}
-              aria-current={isCurrent(pathname) ? "page" : undefined}
-              className={itemClassName}
-            >
-              <Icon className={iconClassName} aria-hidden="true" />
-            </Link>
-          ))}
-
-          <div aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border" />
-
-          <ThemeButton />
-          <CopyLinkButton />
-
-          {error && !errorOpen && (
-            <button
-              type="button"
-              onClick={openError}
-              aria-label="Show error message"
-              className={itemClassName}
-            >
-              <span aria-hidden="true" className="size-2 rounded-full bg-destructive" />
-            </button>
-          )}
-        </nav>
+        />
 
         <div
-          ref={messageRef}
-          inert={mode === "nav"}
           className={cn(
-            "absolute top-1/2 left-1/2 flex min-h-12 w-max max-w-[calc(100vw-2rem)] -translate-1/2 items-center gap-2.5 py-1 pl-4 text-sm",
-            shown?.type === "error" ? "pr-1" : "pr-4",
-            layerClassName,
-            mode === "message" ? activeLayerClassName : inactiveLayerClassName,
+            "relative flex size-full items-center justify-center overflow-hidden rounded-[24px]",
+            fadeClassName,
           )}
         >
-          {shown && (
-            <>
-              <MessageIcon type={shown.type} />
-              <span className="py-2 text-pretty">{shown.title}</span>
-              {shown.type === "error" && (
-                <button
-                  ref={dismissRef}
-                  type="button"
-                  onClick={dismissError}
-                  aria-label="Dismiss error message"
-                  className={itemClassName}
-                >
-                  <IconX className={iconClassName} aria-hidden="true" />
-                </button>
+          <nav
+            ref={navRef}
+            aria-label="Site"
+            className={cn(
+              "group/nav relative flex shrink-0 items-center gap-0.5 p-1",
+              layerClassName,
+              mode === "nav" ? activeLayerClassName : inactiveLayerClassName,
+            )}
+          >
+            {/* a raised key under the current page; it dips with the key when that link is pressed */}
+            <span
+              aria-hidden="true"
+              style={{ translate: `calc(${highlightIndex} * 2.625rem) 0` }}
+              className={cn(
+                "absolute top-1 left-1 size-10 rounded-full",
+                "bg-card shadow-[0_0_0_0.5px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.08),0_2px_6px_rgb(0_0_0/0.06)]",
+                "dark:bg-foreground/14 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.5)]",
+                "transition-[translate,opacity,scale]",
+                islandEase,
+                "group-has-[[aria-current=page]:active]/nav:scale-[0.96] group-has-[[aria-current=page]:active]/nav:duration-100",
+                "motion-reduce:transition-opacity",
+                currentIndex < 0 && "opacity-0",
               )}
-            </>
-          )}
+            />
+
+            {navItems.map(({ label, href, Icon, isCurrent }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-label={label}
+                aria-current={isCurrent(pathname) ? "page" : undefined}
+                className={itemClassName}
+              >
+                <Icon {...iconProps} />
+              </Link>
+            ))}
+
+            <div aria-hidden="true" className="mx-1.5 h-3.5 w-px shrink-0 bg-foreground/15" />
+
+            <ThemeButton />
+            <CopyLinkButton />
+
+            {error && !errorOpen && (
+              <button
+                type="button"
+                onClick={openError}
+                aria-label="Show error message"
+                className={itemClassName}
+              >
+                <span aria-hidden="true" className="size-2 rounded-full bg-destructive" />
+              </button>
+            )}
+          </nav>
+
+          <div
+            ref={messageRef}
+            inert={mode === "nav"}
+            className={cn(
+              "absolute top-1/2 left-1/2 flex min-h-12 w-max max-w-[calc(100vw-2rem)] -translate-1/2 items-center gap-2.5 py-1 pl-4 text-sm",
+              shown?.type === "error" ? "pr-1" : "pr-4",
+              layerClassName,
+              mode === "message" ? activeLayerClassName : inactiveLayerClassName,
+            )}
+          >
+            {shown && (
+              <>
+                <MessageIcon type={shown.type} />
+                <span className="py-2 text-pretty">{shown.title}</span>
+                {shown.type === "error" && (
+                  <button
+                    ref={dismissRef}
+                    type="button"
+                    onClick={dismissError}
+                    aria-label="Dismiss error message"
+                    className={itemClassName}
+                  >
+                    <IconX {...messageIconProps} />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
+        <span aria-hidden="true" className={cn(specularEdgeClassName, "inset-0", fadeClassName)} />
+
+        {/* reading progress runs inside the bottom edge, along its straight stretch between the curves */}
         {isNote && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-5 bottom-[3px] h-[1.5px] reading-progress rounded-full bg-foreground/50"
-          />
+            className={cn(
+              "pointer-events-none absolute inset-x-[25px] bottom-0 h-px overflow-hidden",
+              fadeClassName,
+              // a message changes the island's width, which would redraw the same percentage at a new length
+              mode === "message" && "opacity-0",
+            )}
+          >
+            <span className="block size-full reading-progress bg-foreground/70" />
+          </span>
         )}
       </div>
 
@@ -416,7 +476,8 @@ const Dock = () => {
         )}
       >
         {/* the island's own glass in miniature, so the bar stays legible over any content */}
-        <span className="flex h-3.5 w-14 items-center justify-center rounded-full border border-border bg-background/70 shadow-[0_2px_8px_rgb(0_0_0/0.12)] backdrop-blur-xl backdrop-saturate-150">
+        <span className="relative flex h-3.5 w-14 items-center justify-center rounded-full border border-transparent bg-background/70 shadow-[0_2px_8px_rgb(0_0_0/0.12)] backdrop-blur-xl backdrop-saturate-150">
+          <span aria-hidden="true" className={cn(specularEdgeClassName, "-inset-px")} />
           <span
             className={cn(
               "relative h-1 w-9 overflow-hidden rounded-full transition-colors duration-120 ease-out",
