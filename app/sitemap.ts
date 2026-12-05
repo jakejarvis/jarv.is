@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { glob } from "tinyglobby";
 
-import { getFrontMatter } from "@/lib/posts";
+import { getPosts } from "@/lib/posts";
 
 const getStaticRoutes = async (): Promise<string[]> => {
   "use cache";
@@ -34,7 +34,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   ];
 
   const staticRoutes = await getStaticRoutes();
-  const frontmatter = getFrontMatter();
+  const posts = getPosts();
 
   // normalize static routes and blog slugs to be absolute URLs
   staticRoutes.forEach((route) => {
@@ -49,8 +49,8 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     });
   });
 
-  // enrich blog entries with frontmatter dates
-  frontmatter.forEach((post) => {
+  // enrich blog entries with their dates
+  posts.forEach((post) => {
     routes.push({
       url: post.permalink,
       lastModified: new Date(post.date),

@@ -14,7 +14,7 @@ import { ViewCounter } from "@/components/view-counter";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
 import { createMetadata } from "@/lib/metadata";
-import { getFrontMatter, getPost, getSlugs, POSTS_DIR } from "@/lib/posts";
+import { getPost, getSlugs, POSTS_DIR } from "@/lib/posts";
 
 import { size as ogImageSize } from "./opengraph-image";
 
@@ -33,18 +33,18 @@ export const generateMetadata = async ({
   params,
 }: PageProps<"/notes/[slug]">): Promise<Metadata> => {
   const { slug } = await params;
-  const frontmatter = getFrontMatter(slug);
+  const post = getPost(slug);
 
   return createMetadata({
-    title: frontmatter?.title,
-    description: frontmatter?.description,
+    title: post?.title,
+    description: post?.description,
     canonical: `/${POSTS_DIR}/${slug}`,
     openGraph: {
       type: "article",
       authors: [authorConfig.name],
-      tags: frontmatter?.tags,
-      publishedTime: frontmatter?.date,
-      modifiedTime: frontmatter?.date,
+      tags: post?.tags,
+      publishedTime: post?.date,
+      modifiedTime: post?.date,
     },
     twitter: {
       card: "summary_large_image",

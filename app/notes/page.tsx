@@ -5,7 +5,7 @@ import { PageTitle } from "@/components/layout/page-title";
 import { PostStats, PostStatsSkeleton } from "@/components/post-stats";
 import authorConfig from "@/lib/config/author";
 import { createMetadata } from "@/lib/metadata";
-import { type FrontMatter, getFrontMatter, POSTS_DIR } from "@/lib/posts";
+import { getPosts, type Post, POSTS_DIR } from "@/lib/posts";
 
 export const metadata = createMetadata({
   title: "Notes",
@@ -13,7 +13,7 @@ export const metadata = createMetadata({
   canonical: `/${POSTS_DIR}`,
 });
 
-type FormattedPost = FrontMatter & {
+type FormattedPost = Post & {
   dateISO: string;
   dateTitle: string;
   dateDisplay: string;
@@ -23,7 +23,7 @@ const groupPostsByYear = (): [string, FormattedPost[]][] => {
   const postsByYear = new Map<string, FormattedPost[]>();
 
   // posts arrive reverse chronologically, and Map keeps insertion order, so years come out newest first
-  for (const post of getFrontMatter()) {
+  for (const post of getPosts()) {
     const d = new Date(post.date);
     const year = String(d.getUTCFullYear());
 

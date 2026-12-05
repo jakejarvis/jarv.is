@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import avatarImg from "@/app/avatar.jpg";
 import authorConfig from "@/lib/config/author";
-import { getFrontMatter, POSTS_DIR } from "@/lib/posts";
+import { getPosts, POSTS_DIR } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 import clickerIcon from "./icons/clicker.png";
@@ -93,7 +93,7 @@ const descriptorClassName =
   "text-muted-foreground transition-colors duration-120 ease-out group-hover:text-foreground";
 
 const Page = () => {
-  const posts = getFrontMatter();
+  const posts = getPosts();
 
   return (
     <div className="flex flex-col gap-section">
