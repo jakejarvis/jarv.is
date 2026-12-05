@@ -2,9 +2,6 @@
 
 import { useState } from "react";
 
-import { GitHubIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { signIn } from "@/lib/auth-client";
 
@@ -21,17 +18,26 @@ const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
       });
     } catch (error) {
       console.error("Error signing in:", error);
-      toast.add({ title: "There was a problem signing in.", type: "error" });
+      toast.add({
+        title: "Unable to sign in with GitHub. Try again in a moment.",
+        type: "error",
+        timeout: 0,
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <Button onClick={handleSignIn} disabled={isLoading} size="lg" variant="outline">
-      {isLoading ? <Spinner /> : <GitHubIcon />}
-      Sign in with GitHub
-    </Button>
+    <button
+      type="button"
+      onClick={handleSignIn}
+      disabled={isLoading}
+      aria-busy={isLoading}
+      className="rounded-sm text-foreground link-subtle outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-wait"
+    >
+      {isLoading ? "Signing in…" : "Sign in with GitHub"}
+    </button>
   );
 };
 

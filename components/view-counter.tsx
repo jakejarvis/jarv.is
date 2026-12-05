@@ -1,9 +1,10 @@
 "use client";
 
-import NumberFlow from "@number-flow/react";
 import { useEffect, useState } from "react";
 
 import { incrementViews } from "@/lib/server/views";
+
+const numberFormatter = new Intl.NumberFormat(process.env.NEXT_PUBLIC_SITE_LOCALE);
 
 const ViewCounter = ({ slug }: { slug: string }) => {
   const [views, setViews] = useState<number | null>(null);
@@ -22,15 +23,22 @@ const ViewCounter = ({ slug }: { slug: string }) => {
   }, [slug]);
 
   if (error) {
-    return <span title="Error getting views! :(">?</span>;
+    return <span title="Error getting views! :(">? views</span>;
+  }
+
+  // reserve roughly the final width while loading so the meta line doesn't jump
+  if (views === null) {
+    return (
+      <span className="text-muted-foreground/0" aria-hidden="true">
+        0,000 views
+      </span>
+    );
   }
 
   return (
-    <NumberFlow
-      className={views === null ? "motion-safe:animate-pulse" : undefined}
-      locales={process.env.NEXT_PUBLIC_SITE_LOCALE}
-      value={views ?? 0}
-    />
+    <span>
+      {numberFormatter.format(views)} {views === 1 ? "view" : "views"}
+    </span>
   );
 };
 

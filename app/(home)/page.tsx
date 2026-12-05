@@ -1,21 +1,13 @@
-import { IconArrowUpRight } from "@tabler/icons-react";
-import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
 
-import { FadeTransition } from "@/components/page-transition";
-
-import clickerIcon from "./icons/clicker.png";
-import domainstackIcon from "./icons/domainstack.png";
-import snoozleIcon from "./icons/snoozle.png";
-import sofaIcon from "./icons/sofa.png";
-import stanzaIcon from "./icons/stanza.png";
-import uiIcon from "./icons/ui.png";
-import versioneerIcon from "./icons/versioneer.png";
+import authorConfig from "@/lib/config/author";
+import { getFrontMatter, POSTS_DIR } from "@/lib/posts";
+import { cn } from "@/lib/utils";
 
 type Project = {
   name: string;
   url: string;
   tagline: string;
-  icon: StaticImageData;
 };
 
 const projects: readonly Project[] = [
@@ -23,97 +15,148 @@ const projects: readonly Project[] = [
     name: "Domainstack",
     url: "https://domainstack.io",
     tagline: "Domain intelligence made easy",
-    icon: domainstackIcon,
   },
   {
     name: "Sofa",
     url: "https://sofa.watch",
     tagline: "Self-hosted movie & TV show tracker",
-    icon: sofaIcon,
   },
   {
     name: "Clicker",
     url: "https://clicker.jarv.is",
     tagline: "The missing Apple TV remote for macOS",
-    icon: clickerIcon,
   },
   {
     name: "Stanza",
     url: "https://stanza.tools",
     tagline: "shadcn/ui for infrastructure",
-    icon: stanzaIcon,
   },
   {
     name: "Versioneer",
     url: "https://versioneer.app",
     tagline: "macOS app updater with privacy-friendly crowdsourcing",
-    icon: versioneerIcon,
   },
   {
     name: "Snoozle",
     url: "https://snoozle.ai",
     tagline: "AI-powered bedtime stories for kids",
-    icon: snoozleIcon,
   },
   {
     name: "Jarvis UI",
     url: "https://ui.jarv.is",
     tagline: "An obsessively pixel-perfect component library",
-    icon: uiIcon,
   },
 ] as const;
 
-const Page = () => (
-  <FadeTransition>
-    <h1 className="text-lg font-medium">
-      Hi there! I&rsquo;m Jake.{" "}
-      <span className="ml-0.5 inline-block origin-[65%_80%] text-[1.2rem] motion-safe:animate-wave">
-        👋
-      </span>
-    </h1>
+const contactLinks = [
+  { label: "Email", href: `mailto:${authorConfig.email}`, external: false },
+  { label: "GitHub", href: `https://github.com/${authorConfig.social.github}`, external: true },
+  {
+    label: "Bluesky",
+    href: `https://bsky.app/profile/${authorConfig.social.bluesky}`,
+    external: true,
+  },
+  {
+    label: "Mastodon",
+    href: authorConfig.social.mastodon.replace(/^@([^@]+)@(.+)$/, "https://$2/@$1"),
+    external: true,
+  },
+  {
+    label: "LinkedIn",
+    href: `https://www.linkedin.com/in/${authorConfig.social.linkedin}/`,
+    external: true,
+  },
+] as const;
 
-    <div className="markdown">
-      <p className="text-sm leading-normal">
-        I&rsquo;m a developer based in the Boston area working on some cool stuff:
-      </p>
-    </div>
+const RECENT_POSTS = 5;
 
-    <section className="my-3">
-      <ul className="flex flex-col gap-2 sm:gap-3">
-        {projects.map((project) => (
-          <li key={project.name}>
+const sectionHeadingClassName = "mb-1.5 text-body font-normal text-muted-foreground";
+const descriptorClassName =
+  "text-muted-foreground transition-colors duration-120 ease-out group-hover:text-foreground";
+
+const Page = () => {
+  const posts = getFrontMatter();
+
+  return (
+    <div className="flex flex-col gap-11">
+      <header className="flex flex-col gap-3">
+        <h1 className="text-title font-medium">{authorConfig.name}</h1>
+        <p className="text-pretty">
+          I&rsquo;m a developer based in the Boston area working on some cool stuff.
+        </p>
+        <nav aria-label="Contact" className="flex flex-wrap gap-x-[18px] gap-y-1">
+          {contactLinks.map(({ label, href, external }) => (
             <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex flex-col gap-1 rounded-md py-1 transition-colors sm:flex-row sm:items-center sm:gap-4"
+              key={label}
+              href={href}
+              target={external ? "_blank" : undefined}
+              rel={`me${external ? " noopener noreferrer" : ""}`}
+              className="link-subtle"
             >
-              <div className="flex items-center gap-3">
-                <Image
-                  src={project.icon}
-                  alt={project.name}
-                  width={64}
-                  height={64}
-                  decoding="async"
-                  className="size-6 shrink-0 rounded-[26%] ring-1 ring-border"
-                />
-                <span className="text-sm font-medium tracking-[-0.0125em] text-primary group-hover:underline group-hover:underline-offset-4">
-                  {project.name}
-                </span>
-              </div>
-              <span className="ml-9 text-xs text-muted-foreground sm:ml-auto">
-                {project.tagline}
-                <IconArrowUpRight
-                  className="ml-1 inline size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-                  aria-hidden="true"
-                />
-              </span>
+              {label}
+              {external && <span aria-hidden="true">&nbsp;↗</span>}
             </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  </FadeTransition>
-);
+          ))}
+        </nav>
+      </header>
+
+      <section aria-labelledby="projects">
+        <h2 id="projects" className={sectionHeadingClassName}>
+          Projects
+        </h2>
+        <ul className="flex flex-col gap-1">
+          {projects.map((project) => (
+            <li key={project.name}>
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-block"
+              >
+                {project.name} <span className={descriptorClassName}>{project.tagline}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <Link href="/projects" className="mt-2.5 inline-block text-muted-foreground link-subtle">
+          More on GitHub
+        </Link>
+      </section>
+
+      <section aria-labelledby="writing">
+        <h2 id="writing" className={sectionHeadingClassName}>
+          Writing
+        </h2>
+        <ul className="flex flex-col gap-1">
+          {posts.slice(0, RECENT_POSTS).map(({ slug, title, htmlTitle, date }) => (
+            <li key={slug}>
+              <Link
+                href={`/${POSTS_DIR}/${slug}`}
+                className="group flex items-baseline justify-between gap-4"
+              >
+                <span
+                  className={cn(
+                    "underline decoration-transparent decoration-1 underline-offset-4",
+                    "transition-[text-decoration-color] duration-120 ease-out group-hover:decoration-foreground",
+                  )}
+                  dangerouslySetInnerHTML={{ __html: htmlTitle || title }}
+                />
+                <time
+                  dateTime={new Date(date).toISOString()}
+                  className={cn(descriptorClassName, "shrink-0 tabular-nums")}
+                >
+                  {new Date(date).getUTCFullYear()}
+                </time>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href="/notes" className="mt-2.5 inline-block text-muted-foreground link-subtle">
+          All {posts.length} notes
+        </Link>
+      </section>
+    </div>
+  );
+};
 
 export default Page;

@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
 import { cn } from "@/lib/utils";
 
 const Video = ({
@@ -9,20 +13,32 @@ const Video = ({
 }: Omit<Partial<React.ComponentProps<"video">>, "src"> & {
   src: string | string[] | undefined;
 }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // "autoplay" only starts when the reader hasn't asked for reduced motion; the native controls
+  // stay available either way so a looping clip can always be paused
+  useEffect(() => {
+    if (!autoPlay || !videoRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      videoRef.current.play().catch(() => {
+        // blocked by the browser's autoplay policy; the controls still let the reader start it
+      });
+    }
+  }, [autoPlay]);
+
   return (
     <video
+      ref={videoRef}
       {...(typeof src === "string" ? { src } : {})}
       {...(autoPlay
         ? {
-            autoPlay: true,
             preload: "auto",
-            controls: false,
+            controls: true,
             playsInline: true, // safari autoplay workaround
             loop: true,
             muted: true,
           }
         : {
-            autoPlay: false,
             preload: "metadata",
             controls: true,
             playsInline: true,

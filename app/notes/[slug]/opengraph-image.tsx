@@ -77,8 +77,8 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
   const [postImage, avatarImage, sansRegular, sansMedium, monoRegular] = await Promise.all([
     frontmatter.image ? getLocalImage(`${POSTS_DIR}/${slug}/${frontmatter.image}`) : null,
     getLocalImage("app/avatar.jpg"),
-    loadGoogleFont("Schibsted Grotesk", 400),
-    loadGoogleFont("Schibsted Grotesk", 500),
+    loadGoogleFont("Inter", 400),
+    loadGoogleFont("Inter", 500),
     loadGoogleFont("JetBrains Mono", 400),
   ]);
 
@@ -113,7 +113,7 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
         padding: "52px 64px 46px",
         backgroundColor: "#ffffff",
         color: "#171717",
-        fontFamily: "Schibsted Grotesk",
+        fontFamily: "Inter",
       }}
     >
       <div
@@ -246,13 +246,13 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
       ...size,
       fonts: [
         {
-          name: "Schibsted Grotesk",
+          name: "Inter",
           data: sansRegular,
           style: "normal",
           weight: 400,
         },
         {
-          name: "Schibsted Grotesk",
+          name: "Inter",
           data: sansMedium,
           style: "normal",
           weight: 500,

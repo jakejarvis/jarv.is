@@ -1,6 +1,5 @@
 "use client";
 
-import { IconInfoCircle, IconMarkdown } from "@tabler/icons-react";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -40,16 +39,14 @@ const CommentTextarea = ({
     onChange={(e) => setContent(e.target.value)}
     placeholder={placeholder}
     aria-label={ariaLabel}
-    className="min-h-[4lh] w-full"
+    className="min-h-[4lh] w-full px-3 py-2 text-base md:text-body!"
     disabled={isPending}
   />
 );
 
 // Current user's avatar
 const CurrentUserAvatar = ({ user }: { user: CommentUser }) => (
-  <div className="shrink-0">
-    <CommentAvatar name={user.name} image={user.image} />
-  </div>
+  <CommentAvatar name={user.name} image={user.image} className="mt-1.5" />
 );
 
 // Submit button with pending state
@@ -64,7 +61,7 @@ const SubmitButton = ({
   pendingLabel: string;
   children: React.ReactNode;
 }) => (
-  <Button type="submit" disabled={isPending || disabled}>
+  <Button type="submit" size="sm" disabled={isPending || disabled}>
     {isPending ? (
       <>
         <Spinner />
@@ -78,15 +75,14 @@ const SubmitButton = ({
 
 // Markdown help popover (only shown for new comments)
 const MarkdownHelp = () => (
-  <div className="text-[0.8rem] leading-relaxed text-muted-foreground">
-    <IconMarkdown className="mr-1.5 inline-block size-4 align-text-top" />
+  <div className="text-sm text-muted-foreground">
     <span className="max-md:hidden">Basic&nbsp;</span>
     <Popover>
       <PopoverTrigger
         render={
           <button
             type="button"
-            className="cursor-pointer font-semibold text-primary no-underline decoration-primary/40 decoration-2 underline-offset-4 hover:underline"
+            className="rounded-sm link-subtle outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-expanded:text-foreground"
           >
             <span>Markdown</span>
             <span className="max-md:hidden">&nbsp;syntax</span>
@@ -94,42 +90,38 @@ const MarkdownHelp = () => (
         }
       />
       <PopoverContent align="start">
-        <p className="text-sm leading-loose">
-          <IconInfoCircle className="mr-1.5 inline size-4.5 align-text-top" />
-          Examples:
-        </p>
+        <p className="text-sm font-medium">Examples</p>
 
         <ul className="my-2 list-inside list-disc pl-1 text-sm [&>li]:my-1.5 [&>li]:pl-1 [&>li]:text-nowrap [&>li::marker]:font-normal [&>li::marker]:text-muted-foreground">
           <li>
-            <span className="font-bold">**bold**</span>
+            <span className="font-medium">**bold**</span>
           </li>
           <li>
             <span className="italic">_italics_</span>
           </li>
           <li>
             [
-            <a href="https://jarv.is" target="_blank" rel="noopener" className="hover:no-underline">
+            <a href="https://jarv.is" target="_blank" rel="noopener" className="link-subtle">
               links
             </a>
             ](https://jarv.is)
           </li>
           <li>
-            <span className="rounded-sm bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-medium">
-              `code`
-            </span>
+            <span className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]">`code`</span>
           </li>
           <li>
             ~~<span className="line-through">strikethrough</span>~~
           </li>
         </ul>
 
-        <p className="text-sm leading-loose">
+        <p className="text-sm">
           <a
             href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
             target="_blank"
             rel="noopener noreferrer"
+            className="link-subtle"
           >
-            Learn more.
+            Learn more
           </a>
         </p>
       </PopoverContent>
@@ -148,31 +140,32 @@ const NewCommentForm = ({ slug, currentUser }: { slug: string; currentUser: Comm
     e.preventDefault();
 
     if (!content.trim()) {
-      toast.add({ title: "Comment cannot be empty.", type: "error" });
+      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
       return;
     }
 
     startTransition(async () => {
       try {
         await createComment({ content, pageSlug: slug });
-        toast.add({ title: "Comment posted!", type: "success" });
+        toast.add({ title: "Comment posted", type: "success" });
         setContent("");
       } catch (error) {
         console.error("Error submitting comment:", error);
         toast.add({
-          title: "Failed to submit comment. Please try again.",
+          title: "Unable to post comment. Check your connection and try again.",
           type: "error",
+          timeout: 0,
         });
       }
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" data-intent="create">
-      <div className="flex gap-4">
+    <form onSubmit={handleSubmit} data-intent="create">
+      <div className="flex gap-3">
         <CurrentUserAvatar user={currentUser} />
 
-        <div className="min-w-0 flex-1 space-y-4">
+        <div className="min-w-0 flex-1 space-y-2.5">
           <CommentTextarea
             content={content}
             setContent={setContent}
@@ -181,14 +174,10 @@ const NewCommentForm = ({ slug, currentUser }: { slug: string; currentUser: Comm
             ariaLabel="Write a comment"
           />
 
-          <div className="flex justify-between gap-4">
+          <div className="flex items-center justify-between gap-4">
             <MarkdownHelp />
 
-            <SubmitButton
-              isPending={isPending}
-              disabled={!content.trim()}
-              pendingLabel="Posting..."
-            >
+            <SubmitButton isPending={isPending} disabled={!content.trim()} pendingLabel="Posting…">
               Comment
             </SubmitButton>
           </div>
@@ -218,32 +207,33 @@ const ReplyForm = ({
     e.preventDefault();
 
     if (!content.trim()) {
-      toast.add({ title: "Comment cannot be empty.", type: "error" });
+      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
       return;
     }
 
     startTransition(async () => {
       try {
         await createComment({ content, parentId, pageSlug: slug });
-        toast.add({ title: "Comment posted!", type: "success" });
+        toast.add({ title: "Comment posted", type: "success" });
         setContent("");
         onSuccess?.();
       } catch (error) {
         console.error("Error submitting comment:", error);
         toast.add({
-          title: "Failed to submit comment. Please try again.",
+          title: "Unable to post comment. Check your connection and try again.",
           type: "error",
+          timeout: 0,
         });
       }
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" data-intent="create">
-      <div className="flex gap-4">
+    <form onSubmit={handleSubmit} data-intent="create">
+      <div className="flex gap-3">
         <CurrentUserAvatar user={currentUser} />
 
-        <div className="min-w-0 flex-1 space-y-4">
+        <div className="min-w-0 flex-1 space-y-2.5">
           <CommentTextarea
             content={content}
             setContent={setContent}
@@ -252,16 +242,12 @@ const ReplyForm = ({
             ariaLabel="Write a reply"
           />
 
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
+          <div className="flex justify-end gap-1.5">
+            <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isPending}>
               Cancel
             </Button>
 
-            <SubmitButton
-              isPending={isPending}
-              disabled={!content.trim()}
-              pendingLabel="Posting..."
-            >
+            <SubmitButton isPending={isPending} disabled={!content.trim()} pendingLabel="Posting…">
               Reply
             </SubmitButton>
           </div>
@@ -291,28 +277,29 @@ const EditCommentForm = ({
     e.preventDefault();
 
     if (!content.trim()) {
-      toast.add({ title: "Comment cannot be empty.", type: "error" });
+      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
       return;
     }
 
     startTransition(async () => {
       try {
         await updateComment(commentId, content);
-        toast.add({ title: "Comment updated!", type: "success" });
+        toast.add({ title: "Comment updated", type: "success" });
         onSuccess?.();
       } catch (error) {
         console.error("Error updating comment:", error);
         toast.add({
-          title: "Failed to update comment. Please try again.",
+          title: "Unable to update comment. Check your connection and try again.",
           type: "error",
+          timeout: 0,
         });
       }
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" data-intent="edit" data-slug={slug}>
-      <div className="min-w-0 flex-1 space-y-4">
+    <form onSubmit={handleSubmit} data-intent="edit" data-slug={slug}>
+      <div className="min-w-0 flex-1 space-y-2.5">
         <CommentTextarea
           content={content}
           setContent={setContent}
@@ -321,13 +308,13 @@ const EditCommentForm = ({
           ariaLabel="Edit your comment"
         />
 
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
+        <div className="flex justify-end gap-1.5">
+          <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isPending}>
             Cancel
           </Button>
 
-          <SubmitButton isPending={isPending} disabled={!content.trim()} pendingLabel="Updating...">
-            Edit
+          <SubmitButton isPending={isPending} disabled={!content.trim()} pendingLabel="Saving…">
+            Save
           </SubmitButton>
         </div>
       </div>

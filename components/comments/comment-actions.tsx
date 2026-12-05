@@ -1,6 +1,5 @@
 "use client";
 
-import { IconDots, IconEdit, IconMessageReply, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 
 import {
@@ -13,19 +12,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import type { CommentUser, CommentWithUser } from "@/lib/data/comments";
 import { deleteComment } from "@/lib/server/comments";
+import { cn } from "@/lib/utils";
 
 import { EditCommentForm, ReplyForm } from "./comment-form";
+
+const actionClassName = cn(
+  "rounded-sm text-muted-foreground transition-colors duration-120 ease-out hover:text-foreground",
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+  "disabled:pointer-events-none disabled:opacity-50 aria-expanded:text-foreground",
+);
 
 type ActionMode =
   | { type: "idle" }
@@ -51,15 +49,16 @@ const CommentActions = ({
     try {
       await deleteComment(comment.id);
       toast.add({
-        title: "Your comment has been deleted successfully.",
+        title: "Comment deleted",
         type: "success",
       });
       setMode({ type: "idle" });
     } catch (error) {
       console.error("Error deleting comment:", error);
       toast.add({
-        title: "Failed to delete comment. Please try again.",
+        title: "Unable to delete comment. Check your connection and try again.",
         type: "error",
+        timeout: 0,
       });
       setMode({ type: "idle" });
     }
@@ -68,55 +67,54 @@ const CommentActions = ({
   const isDeleting = mode.type === "deleting";
 
   return (
-    <div className="mt-4">
+    <div className="mt-1.5">
       {mode.type === "editing" ? (
-        <EditCommentForm
-          slug={comment.pageSlug}
-          commentId={comment.id}
-          initialContent={comment.content}
-          onCancel={() => setMode({ type: "idle" })}
-          onSuccess={() => setMode({ type: "idle" })}
-        />
+        <div className="mt-2.5">
+          <EditCommentForm
+            slug={comment.pageSlug}
+            commentId={comment.id}
+            initialContent={comment.content}
+            onCancel={() => setMode({ type: "idle" })}
+            onSuccess={() => setMode({ type: "idle" })}
+          />
+        </div>
       ) : (
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
+        <div className="flex gap-3 text-sm">
+          <button
+            type="button"
+            aria-expanded={mode.type === "replying"}
             onClick={() =>
               setMode(mode.type === "replying" ? { type: "idle" } : { type: "replying" })
             }
+            className={actionClassName}
           >
-            <IconMessageReply />
             Reply
-          </Button>
+          </button>
 
           {currentUser.id === comment.user.id && (
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-                <IconDots />
-                <span className="sr-only">Actions Menu</span>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => setMode({ type: "editing" })}>
-                  <IconEdit />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => setMode({ type: "confirming-delete" })}
-                  disabled={isDeleting}
-                  variant="destructive"
-                >
-                  {isDeleting ? <Spinner /> : <IconTrash />}
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <>
+              <button
+                type="button"
+                onClick={() => setMode({ type: "editing" })}
+                className={actionClassName}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode({ type: "confirming-delete" })}
+                disabled={isDeleting}
+                className={actionClassName}
+              >
+                {isDeleting ? "Deleting…" : "Delete"}
+              </button>
+            </>
           )}
         </div>
       )}
 
       {mode.type === "replying" && (
-        <div className="mt-4">
+        <div className="mt-3">
           <ReplyForm
             slug={comment.pageSlug}
             parentId={comment.id}
@@ -139,7 +137,7 @@ const CommentActions = ({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={handleDelete}>
-              Delete
+              Delete comment
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

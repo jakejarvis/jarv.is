@@ -1,8 +1,8 @@
 const siteConfig = {
   name: "Jake Jarvis",
-  tagline: "Frontend Web Developer in Boston, MA",
+  tagline: "Frontend Developer in Boston, MA",
   description:
-    "Hi there! I'm a frontend web developer based in Boston, Massachusetts specializing in TypeScript, React, Next.js, and other JavaScript frameworks.",
+    "Hi there! I'm a frontend developer based in Boston, Massachusetts specializing in TypeScript, React, Next.js, and other JavaScript frameworks.",
   license: "CC-BY-4.0",
 } as const;
 

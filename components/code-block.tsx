@@ -64,7 +64,7 @@ const CodeBlock = async ({
         data-lang={lang}
         data-line-numbers={showLineNumbers || undefined}
         className={cn(
-          "overflow-x-auto overflow-y-hidden rounded-xl bg-code text-[13px] leading-normal text-code-foreground outline-none",
+          "overflow-x-auto overflow-y-hidden rounded-xl bg-code text-[12px] leading-normal text-code-foreground outline-none",
           "[&_span]:!bg-transparent [&_span[style*='color']]:dark:!text-(--shiki-dark)",
           "[&_pre]:m-0 [&_pre]:rounded-xl [&_pre]:!bg-transparent",
           "[&_code]:white-space-pre [&_code]:grid [&_code]:min-w-full [&_code]:px-4 [&_code]:py-3.5 [&_code]:[counter-reset:line]",
