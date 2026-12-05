@@ -1,11 +1,13 @@
 import { IconMessage } from "@tabler/icons-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "react-schemaorg";
 import type { BlogPosting, BreadcrumbList } from "schema-dts";
 
+import avatarImg from "@/app/avatar.jpg";
 import { CommentCount, CommentCountSkeleton } from "@/components/comment-count";
 import { Comments } from "@/components/comments/comments";
 import { CommentsSkeleton } from "@/components/comments/comments-skeleton";
@@ -145,7 +147,16 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         </h1>
 
         <p className="text-sm text-muted-foreground tabular-nums">
-          <Link href="/" rel="author" className="link-subtle">
+          <Link href="/" rel="author" className="inline-flex items-baseline gap-1.5 link-subtle">
+            <Image
+              src={avatarImg}
+              alt=""
+              width={32}
+              height={32}
+              quality={75}
+              loading="eager"
+              className="size-4 shrink-0 self-center rounded-full outline-1 -outline-offset-1 outline-foreground/10"
+            />
             {authorConfig.name}
           </Link>
           {"\u00a0· "}
