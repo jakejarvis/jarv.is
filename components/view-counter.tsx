@@ -24,7 +24,7 @@ const ViewCounter = ({ slug }: { slug: string }) => {
   }, [slug]);
 
   const label = error
-    ? "Error getting views! :("
+    ? "Unable to load view count"
     : views === null
       ? undefined
       : formatCount(views, "view");

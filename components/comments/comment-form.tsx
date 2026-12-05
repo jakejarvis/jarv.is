@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,38 +20,77 @@ import { createComment, updateComment } from "@/lib/server/comments";
 
 import { CommentAvatar } from "./comment-avatar";
 
+const EMPTY_COMMENT_ERROR = "Write a comment before posting.";
+
 // Local form state shared by the create/reply/edit forms
 const useCommentFormState = (initialContent: string = "") => {
-  const [content, setContent] = useState(initialContent);
+  const [content, setContentState] = useState(initialContent);
+  const [fieldError, setFieldError] = useState<string>();
   const [isPending, startTransition] = useTransition();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  return { content, setContent, isPending, startTransition };
+  const setContent = (value: string) => {
+    setContentState(value);
+    setFieldError(undefined);
+  };
+
+  /**
+   * Checks the comment on submit: an empty one marks the field invalid, shows why beneath it and moves focus there,
+   * so the message is in place before the field announces it. Returns whether the form can post.
+   */
+  const validate = () => {
+    if (content.trim()) return true;
+
+    flushSync(() => setFieldError(EMPTY_COMMENT_ERROR));
+    textareaRef.current?.focus();
+    return false;
+  };
+
+  return { content, setContent, fieldError, validate, textareaRef, isPending, startTransition };
 };
 
-// Shared textarea component
+// Shared textarea component, with its validation message beneath it
 const CommentTextarea = ({
   content,
   setContent,
+  error,
+  textareaRef,
   isPending,
   placeholder,
   ariaLabel,
 }: {
   content: string;
   setContent: (value: string) => void;
+  error?: string;
+  textareaRef: React.Ref<HTMLTextAreaElement>;
   isPending: boolean;
   placeholder: string;
   ariaLabel: string;
-}) => (
-  <Textarea
-    value={content}
-    onChange={(e) => setContent(e.target.value)}
-    placeholder={placeholder}
-    aria-label={ariaLabel}
-    // the size comments are shown at, from the same height they started at
-    className="min-h-[calc(4lh+--spacing(5))] text-md"
-    disabled={isPending}
-  />
-);
+}) => {
+  const errorId = useId();
+
+  return (
+    <>
+      <Textarea
+        ref={textareaRef}
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        // the size comments are shown at, from the same height they started at
+        className="min-h-[calc(4lh+--spacing(5))] text-md"
+        disabled={isPending}
+      />
+      {error && (
+        <p id={errorId} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </>
+  );
+};
 
 // Current user's avatar
 const CurrentUserAvatar = ({ user }: { user: CommentUser }) => (
@@ -60,19 +100,17 @@ const CurrentUserAvatar = ({ user }: { user: CommentUser }) => (
 // Submit button with pending state
 const SubmitButton = ({
   isPending,
-  disabled,
   pendingLabel,
   children,
 }: {
   isPending: boolean;
-  disabled?: boolean;
   pendingLabel: string;
   children: React.ReactNode;
 }) => (
   <Button
     type="submit"
-    disabled={isPending || disabled}
-    // keeps focus on the button while the comment sends (and after, when the emptied form disables it again)
+    disabled={isPending}
+    // keeps focus on the button while the comment sends
     focusableWhenDisabled
     aria-busy={isPending || undefined}
   >
@@ -149,15 +187,13 @@ const MarkdownHelp = () => (
 
 // New comment form - for creating top-level comments
 const NewCommentForm = ({ slug, currentUser }: { slug: string; currentUser: CommentUser }) => {
-  const { content, setContent, isPending, startTransition } = useCommentFormState();
+  const { content, setContent, fieldError, validate, textareaRef, isPending, startTransition } =
+    useCommentFormState();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!content.trim()) {
-      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
-      return;
-    }
+    if (!validate()) return;
 
     startTransition(async () => {
       try {
@@ -184,6 +220,8 @@ const NewCommentForm = ({ slug, currentUser }: { slug: string; currentUser: Comm
           <CommentTextarea
             content={content}
             setContent={setContent}
+            error={fieldError}
+            textareaRef={textareaRef}
             isPending={isPending}
             placeholder="Write your thoughts…"
             ariaLabel="Write a comment"
@@ -192,7 +230,7 @@ const NewCommentForm = ({ slug, currentUser }: { slug: string; currentUser: Comm
           <div className="flex items-center justify-between gap-4">
             <MarkdownHelp />
 
-            <SubmitButton isPending={isPending} disabled={!content.trim()} pendingLabel="Posting…">
+            <SubmitButton isPending={isPending} pendingLabel="Posting…">
               Comment
             </SubmitButton>
           </div>
@@ -216,15 +254,13 @@ const ReplyForm = ({
   onCancel: () => void;
   onSuccess?: () => void;
 }) => {
-  const { content, setContent, isPending, startTransition } = useCommentFormState();
+  const { content, setContent, fieldError, validate, textareaRef, isPending, startTransition } =
+    useCommentFormState();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!content.trim()) {
-      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
-      return;
-    }
+    if (!validate()) return;
 
     startTransition(async () => {
       try {
@@ -252,6 +288,8 @@ const ReplyForm = ({
           <CommentTextarea
             content={content}
             setContent={setContent}
+            error={fieldError}
+            textareaRef={textareaRef}
             isPending={isPending}
             placeholder="Reply to this comment…"
             ariaLabel="Write a reply"
@@ -262,7 +300,7 @@ const ReplyForm = ({
               Cancel
             </Button>
 
-            <SubmitButton isPending={isPending} disabled={!content.trim()} pendingLabel="Posting…">
+            <SubmitButton isPending={isPending} pendingLabel="Posting…">
               Reply
             </SubmitButton>
           </div>
@@ -286,15 +324,13 @@ const EditCommentForm = ({
   onCancel: () => void;
   onSuccess?: () => void;
 }) => {
-  const { content, setContent, isPending, startTransition } = useCommentFormState(initialContent);
+  const { content, setContent, fieldError, validate, textareaRef, isPending, startTransition } =
+    useCommentFormState(initialContent);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!content.trim()) {
-      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
-      return;
-    }
+    if (!validate()) return;
 
     startTransition(async () => {
       try {
@@ -318,6 +354,8 @@ const EditCommentForm = ({
         <CommentTextarea
           content={content}
           setContent={setContent}
+          error={fieldError}
+          textareaRef={textareaRef}
           isPending={isPending}
           placeholder="Edit your comment…"
           ariaLabel="Edit your comment"
@@ -328,7 +366,7 @@ const EditCommentForm = ({
             Cancel
           </Button>
 
-          <SubmitButton isPending={isPending} disabled={!content.trim()} pendingLabel="Saving…">
+          <SubmitButton isPending={isPending} pendingLabel="Saving…">
             Save
           </SubmitButton>
         </div>

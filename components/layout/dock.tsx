@@ -19,7 +19,7 @@ import { toast, useToasts } from "@/components/ui/toast";
 import type { ToastMessage } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
-/** an expanded error shrinks back to a dot after this long, unless the pointer or focus is on it */
+/** an expanded error shrinks back to an alert icon after this long, unless the pointer or focus is on it */
 const ERROR_COLLAPSE_MS = 6000;
 /** steady downward scroll before the island tucks away, so a short nudge leaves it in place */
 const HIDE_THRESHOLD = 160;
@@ -97,7 +97,12 @@ const ThemeButton = () => {
   );
 };
 
-const CopyLinkButton = () => {
+/** an icon swap on a nav key: the outgoing icon shrinks and blurs away as the incoming one settles in its place */
+const swapClassName =
+  "transition-[opacity,scale,filter] duration-200 ease-out-quint motion-reduce:transition-opacity";
+const swappedOutClassName = "opacity-0 motion-safe:scale-50 motion-safe:blur-[2px]";
+
+const CopyLinkButton = ({ copied }: { copied: boolean }) => {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -117,9 +122,17 @@ const CopyLinkButton = () => {
       type="button"
       onClick={handleCopy}
       aria-label="Copy link to this page"
-      className={itemClassName}
+      // the check shows the copy landed when the island keeps the navigation up for a keyboard user (see Dock)
+      className={cn(itemClassName, "grid place-items-center *:col-start-1 *:row-start-1")}
     >
-      <IconLink {...iconProps} />
+      <IconLink
+        {...iconProps}
+        className={cn(iconProps.className, swapClassName, copied && swappedOutClassName)}
+      />
+      <IconCheck
+        {...iconProps}
+        className={cn(iconProps.className, swapClassName, !copied && swappedOutClassName)}
+      />
     </button>
   );
 };
@@ -203,11 +216,16 @@ const Dock = () => {
   const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const [focusInMessage, setFocusInMessage] = useState(false);
+  const [keyboardInNav, setKeyboardInNav] = useState(false);
   const [sizes, setSizes] = useState<{ nav: Size; message: Size }>();
 
-  // the newest success (or info) shows briefly; the newest error opens, then shrinks to a dot
-  const transient = messages.findLast((message) => message.type !== "error");
+  // the newest success (or info) shows briefly; the newest error opens, then shrinks to an icon. a success waits
+  // while a keyboard user is in the navigation, since covering it would hide their focus ring: the live region
+  // still announces it, and copy link swaps to a check in place
+  const latestTransient = messages.findLast((message) => message.type !== "error");
+  const transient = keyboardInNav ? undefined : latestTransient;
   const error = messages.findLast((message) => message.type === "error");
+  const linkCopied = messages.some((message) => message.id === "dock-copy-link");
 
   const [seenErrorKey, setSeenErrorKey] = useState<number>();
   const [errorOpen, setErrorOpen] = useState(false);
@@ -275,20 +293,25 @@ const Dock = () => {
     return () => clearTimeout(timeout);
   }, [collapseKey]);
 
-  // reopening an error from its dot moves focus to the dismiss button, since the dot goes away
+  // an error covers the navigation, so focus there moves to its dismiss button: when it's reopened from its icon
+  // (which goes away), and when it arrives while focus is on a navigation control it would otherwise hide
   useEffect(() => {
-    if (errorOpen && focusDismissRef.current) {
+    // keyed on the error too, so a newer error that replaces an open one gets the same treatment
+    if (!errorOpen || seenErrorKey === undefined) return;
+    if (focusDismissRef.current || navRef.current?.contains(document.activeElement)) {
       focusDismissRef.current = false;
       dismissRef.current?.focus();
     }
-  }, [errorOpen]);
+  }, [errorOpen, seenErrorKey]);
 
   const handleFocus = (event: React.FocusEvent) => {
+    const inNav = Boolean(navRef.current?.contains(event.target));
     setFocusWithin(true);
     setFocusInMessage(Boolean(messageRef.current?.contains(event.target)));
+    setKeyboardInNav(inNav && event.target.matches(":focus-visible"));
 
     // moving focus into the navigation puts the navigation back in view
-    if (navRef.current?.contains(event.target)) {
+    if (inNav) {
       if (transient) toast.close(transient.id);
       setErrorOpen(false);
     }
@@ -338,6 +361,7 @@ const Dock = () => {
           if (event.currentTarget.contains(event.relatedTarget)) return;
           setFocusWithin(false);
           setFocusInMessage(false);
+          setKeyboardInNav(false);
         }}
         style={size}
         className={cn(
@@ -405,7 +429,7 @@ const Dock = () => {
             <div aria-hidden="true" className="mx-1.5 h-3.5 w-px shrink-0 bg-foreground/15" />
 
             <ThemeButton />
-            <CopyLinkButton />
+            <CopyLinkButton copied={linkCopied} />
 
             {error && !errorOpen && (
               <button
@@ -414,7 +438,10 @@ const Dock = () => {
                 aria-label="Show error message"
                 className={itemClassName}
               >
-                <span aria-hidden="true" className="size-2 rounded-full bg-destructive" />
+                <IconAlertCircle
+                  {...iconProps}
+                  className={cn(iconProps.className, "text-destructive")}
+                />
               </button>
             )}
           </nav>
@@ -514,7 +541,7 @@ const Dock = () => {
       </button>
 
       <output className="sr-only">
-        {transient && <span key={transient.key}>{transient.title}</span>}
+        {latestTransient && <span key={latestTransient.key}>{latestTransient.title}</span>}
       </output>
       <div role="alert" className="sr-only">
         {error && <span key={error.key}>{error.title}</span>}

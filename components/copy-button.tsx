@@ -90,7 +90,7 @@ const CopyButton = ({
             aria-hidden="true"
             className={cn(
               iconClassName,
-              "text-green-600 group-not-data-[status=copied]/button:opacity-0 motion-safe:group-not-data-[status=copied]/button:scale-50 motion-safe:group-not-data-[status=copied]/button:blur-[2px] dark:text-green-400",
+              "text-success group-not-data-[status=copied]/button:opacity-0 motion-safe:group-not-data-[status=copied]/button:scale-50 motion-safe:group-not-data-[status=copied]/button:blur-[2px]",
             )}
           />
           <IconX

@@ -75,7 +75,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-input-border: var(--input-border);
@@ -143,7 +143,7 @@
   --accent: oklch(0.961 0 0);
   --accent-foreground: oklch(0.134 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.97 0.01 17);
+  --success: oklch(0.627 0.194 149.214);
   --border: oklch(0 0 0 / 0.1);
   --input: oklch(0.913 0 0);
   --input-border: oklch(0.65 0 0); /* 3.18:1 on background (WCAG 1.4.11) */
@@ -224,7 +224,7 @@
   --accent: oklch(0.235 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.58 0.22 27);
+  --success: oklch(0.792 0.209 151.711);
   --border: oklch(1 0 0 / 0.1);
   --input: oklch(1 0 0 / 0.15);
   --input-border: oklch(1 0 0 / 0.35); /* 3.21:1 on background */
@@ -487,5 +487,10 @@
     margin-bottom: 0.75em;
     font-size: 1em;
     line-height: 1.5;
+  }
+
+  /* the same size as h3, so it steps down in color instead */
+  & h4 {
+    color: var(--color-muted-foreground);
   }
 }

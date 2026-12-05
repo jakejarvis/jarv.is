@@ -151,7 +151,11 @@ const Page = () => {
                   className="mt-[3px] size-4 shrink-0 rounded-[26%] outline-1 -outline-offset-1 outline-foreground/10"
                 />
                 <span>
-                  {project.name} <span className={descriptorClassName}>{project.tagline}</span>
+                  {project.name}{" "}
+                  <span className={descriptorClassName}>
+                    {project.tagline}
+                    <span aria-hidden="true">&nbsp;↗</span>
+                  </span>
                 </span>
               </a>
             </li>

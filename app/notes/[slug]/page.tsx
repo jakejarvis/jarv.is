@@ -148,7 +148,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
           <Link href="/" rel="author" className="link-subtle">
             {authorConfig.name}
           </Link>
-          {" · "}
+          {"\u00a0· "}
           <time
             dateTime={formattedDates.dateISO}
             title={formattedDates.dateTitle}
@@ -156,11 +156,11 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
           >
             {formattedDates.dateDisplay}
           </time>
-          {" · "}
+          {"\u00a0· "}
           <ViewCounter slug={`${POSTS_DIR}/${post.slug}`} />
           {!post.noComments && (
             <>
-              {" · "}
+              {"\u00a0· "}
               <Link
                 href={`/${POSTS_DIR}/${post.slug}#comments`}
                 className="inline-flex items-baseline gap-1 transition-colors duration-120 ease-out hover:text-foreground"
