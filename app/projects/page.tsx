@@ -6,7 +6,7 @@ import { PageTitle } from "@/components/layout/page-title";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { createMetadata } from "@/lib/metadata";
 
-import { getContributions, getRepos } from "./github";
+import { getGitHubData } from "./github";
 
 export const metadata = createMetadata({
   title: "Projects",
@@ -25,8 +25,7 @@ const Page = async () => {
     notFound();
   }
 
-  // fetch the repos and contributions in parallel
-  const [contributions, repos] = await Promise.all([getContributions(), getRepos()]);
+  const { contributions, repos } = await getGitHubData();
 
   return (
     <>
@@ -48,7 +47,7 @@ const Page = async () => {
           <h2 id="repositories" className={sectionHeadingClassName}>
             Repositories
           </h2>
-          {repos && repos.length > 0 ? (
+          {repos.length > 0 ? (
             <ul className="flex flex-col gap-list">
               {repos.map((repo) => (
                 <li key={repo.name} className="flex items-baseline gap-4">
