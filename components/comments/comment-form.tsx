@@ -140,20 +140,21 @@ const NewCommentForm = ({ slug, currentUser }: { slug: string; currentUser: Comm
     e.preventDefault();
 
     if (!content.trim()) {
-      toast.add({ title: "Comment cannot be empty.", type: "error" });
+      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
       return;
     }
 
     startTransition(async () => {
       try {
         await createComment({ content, pageSlug: slug });
-        toast.add({ title: "Comment posted!", type: "success" });
+        toast.add({ title: "Comment posted", type: "success" });
         setContent("");
       } catch (error) {
         console.error("Error submitting comment:", error);
         toast.add({
-          title: "Failed to submit comment. Please try again.",
+          title: "Unable to post comment. Check your connection and try again.",
           type: "error",
+          timeout: 0,
         });
       }
     });
@@ -206,21 +207,22 @@ const ReplyForm = ({
     e.preventDefault();
 
     if (!content.trim()) {
-      toast.add({ title: "Comment cannot be empty.", type: "error" });
+      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
       return;
     }
 
     startTransition(async () => {
       try {
         await createComment({ content, parentId, pageSlug: slug });
-        toast.add({ title: "Comment posted!", type: "success" });
+        toast.add({ title: "Comment posted", type: "success" });
         setContent("");
         onSuccess?.();
       } catch (error) {
         console.error("Error submitting comment:", error);
         toast.add({
-          title: "Failed to submit comment. Please try again.",
+          title: "Unable to post comment. Check your connection and try again.",
           type: "error",
+          timeout: 0,
         });
       }
     });
@@ -275,20 +277,21 @@ const EditCommentForm = ({
     e.preventDefault();
 
     if (!content.trim()) {
-      toast.add({ title: "Comment cannot be empty.", type: "error" });
+      toast.add({ title: "Write a comment before posting.", type: "error", timeout: 0 });
       return;
     }
 
     startTransition(async () => {
       try {
         await updateComment(commentId, content);
-        toast.add({ title: "Comment updated!", type: "success" });
+        toast.add({ title: "Comment updated", type: "success" });
         onSuccess?.();
       } catch (error) {
         console.error("Error updating comment:", error);
         toast.add({
-          title: "Failed to update comment. Please try again.",
+          title: "Unable to update comment. Check your connection and try again.",
           type: "error",
+          timeout: 0,
         });
       }
     });

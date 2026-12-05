@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import {
   type Activity,
   ActivityCalendar as ActivityCalendarPrimitive,
@@ -17,11 +18,30 @@ const ActivityCalendar = ({
   data: Activity[];
   noun?: string;
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // on narrow screens the calendar scrolls sideways: start at the most recent weeks, and make the
+  // scroller keyboard-focusable (Safari doesn't do this for scroll containers on its own)
+  useEffect(() => {
+    const scroller = containerRef.current?.querySelector<HTMLElement>(
+      ".react-activity-calendar__scroll-container",
+    );
+    if (!scroller) return;
+
+    scroller.scrollLeft = scroller.scrollWidth;
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region");
+    scroller.setAttribute("aria-label", `${noun[0].toUpperCase()}${noun.slice(1)} calendar`);
+  }, [noun]);
+
   // heavily inspired by https://github.com/grubersjoe/react-github-calendar
   return (
     <div
+      ref={containerRef}
       className={cn(
         String.raw`**:[.react-activity-calendar\_\_count,.react-activity-calendar\_\_legend-month,.react-activity-calendar\_\_legend-colors]:text-muted-foreground`,
+        // focus ring for the (now focusable) scroll container, matching links
+        String.raw`**:[.react-activity-calendar\_\_scroll-container]:rounded-sm **:[.react-activity-calendar\_\_scroll-container:focus-visible]:outline-2 **:[.react-activity-calendar\_\_scroll-container:focus-visible]:outline-offset-4 **:[.react-activity-calendar\_\_scroll-container:focus-visible]:outline-foreground`,
         // monochrome ramp: steps of the foreground color over the background, so it follows the theme
         "[--activity-0:var(--muted)] [--activity-1:color-mix(in_oklch,var(--foreground)_22%,transparent)] [--activity-2:color-mix(in_oklch,var(--foreground)_42%,transparent)] [--activity-3:color-mix(in_oklch,var(--foreground)_66%,transparent)] [--activity-4:var(--foreground)]",
         className,

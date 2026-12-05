@@ -49,6 +49,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -94,6 +95,7 @@
   --destructive-foreground: oklch(0.97 0.01 17);
   --border: oklch(0 0 0 / 0.1);
   --input: oklch(0.913 0 0);
+  --input-border: oklch(0.65 0 0); /* 3.18:1 on background (WCAG 1.4.11) */
   --ring: oklch(0.65 0 0);
   --underline: oklch(0.789 0 0);
   --chart-1: oklch(0.87 0 0);
@@ -138,6 +140,7 @@
   --destructive-foreground: oklch(0.58 0.22 27);
   --border: oklch(1 0 0 / 0.1);
   --input: oklch(1 0 0 / 0.15);
+  --input-border: oklch(1 0 0 / 0.35); /* 3.21:1 on background */
   --ring: oklch(0.528 0 0);
   --underline: oklch(0.42 0 0);
   --chart-1: oklch(0.87 0 0);
@@ -183,6 +186,8 @@
   html {
     font-weight: var(--font-weight-normal);
     text-rendering: geometricPrecision;
+    /* keeps focused and anchored elements clear of the fixed dock (bottom offset + height + breathing room) */
+    scroll-padding-block-end: 6rem;
   }
 
   /* the true italic is its own lazily-loaded family (see lib/fonts.ts) */
@@ -210,6 +215,20 @@
   }
 }
 
+/* reduced motion: keep tw-animate-css fades but drop the scale and travel on overlay enters and exits */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-scale: 1;
+    --tw-exit-scale: 1;
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+  }
+}
+
 @utility link-subtle {
   text-decoration-line: underline;
   text-decoration-color: var(--underline);
@@ -217,8 +236,10 @@
   text-underline-offset: 4px;
   transition: text-decoration-color 120ms ease;
 
-  &:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: currentColor;
+    }
   }
 }
 
@@ -236,8 +257,10 @@
     text-underline-offset: 4px;
     transition: text-decoration-color 120ms ease;
 
-    &:hover {
-      text-decoration-color: currentColor;
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-color: currentColor;
+      }
     }
   }
 

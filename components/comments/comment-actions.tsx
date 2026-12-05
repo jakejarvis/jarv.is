@@ -49,15 +49,16 @@ const CommentActions = ({
     try {
       await deleteComment(comment.id);
       toast.add({
-        title: "Your comment has been deleted successfully.",
+        title: "Comment deleted",
         type: "success",
       });
       setMode({ type: "idle" });
     } catch (error) {
       console.error("Error deleting comment:", error);
       toast.add({
-        title: "Failed to delete comment. Please try again.",
+        title: "Unable to delete comment. Check your connection and try again.",
         type: "error",
+        timeout: 0,
       });
       setMode({ type: "idle" });
     }
@@ -136,7 +137,7 @@ const CommentActions = ({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={handleDelete}>
-              Delete
+              Delete comment
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

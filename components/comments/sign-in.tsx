@@ -18,7 +18,11 @@ const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
       });
     } catch (error) {
       console.error("Error signing in:", error);
-      toast.add({ title: "There was a problem signing in.", type: "error" });
+      toast.add({
+        title: "Unable to sign in with GitHub. Try again in a moment.",
+        type: "error",
+        timeout: 0,
+      });
     } finally {
       setIsLoading(false);
     }

@@ -35,7 +35,7 @@ function CopyButton({
       setHasCopied(true);
 
       toast.add({
-        title: "Copied!",
+        title: "Copied",
         type: "success",
         timeout: 2000,
         id: "copy-button-toast-success",
@@ -44,8 +44,9 @@ function CopyButton({
       console.error("Failed to copy:", error);
 
       toast.add({
-        title: "Failed to copy; see console for details.",
+        title: "Unable to copy. Select the text and copy it manually.",
         type: "error",
+        timeout: 0,
         id: "copy-button-toast-error",
       });
     } finally {

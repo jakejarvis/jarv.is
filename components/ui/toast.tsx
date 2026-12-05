@@ -57,6 +57,10 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
         "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
         "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
         "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
+        // exits run shorter than the 500ms enter
+        "motion-safe:data-ending-style:[transition:transform_150ms_ease-out,opacity_150ms_ease-out]",
+        // reduced motion: fade in place instead of sliding
+        "motion-reduce:[transition:opacity_150ms_ease-out] motion-reduce:data-ending-style:[transform:none]! motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:opacity-0",
         className,
       )}
       {...props}

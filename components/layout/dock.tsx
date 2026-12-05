@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const itemClassName = cn(
@@ -63,6 +64,11 @@ const CopyLinkButton = () => {
       timeoutRef.current = setTimeout(() => setCopied(false), 1600);
     } catch (error) {
       console.error("[dock] failed to copy link:", error);
+      toast.add({
+        title: "Unable to copy the link. Copy it from the address bar.",
+        type: "error",
+        timeout: 0,
+      });
     }
   };
 
@@ -71,7 +77,8 @@ const CopyLinkButton = () => {
       <button
         type="button"
         onClick={handleCopy}
-        aria-label="Copy link to this page"
+        // the visible "Copied" stays part of the accessible name (WCAG 2.5.3)
+        aria-label={copied ? "Copied link to this page" : "Copy link to this page"}
         className={itemClassName}
       >
         {copied ? (
