@@ -21,8 +21,10 @@ import { cn } from "@/lib/utils";
 
 /** an expanded error shrinks back to a dot after this long, unless the pointer or focus is on it */
 const ERROR_COLLAPSE_MS = 6000;
-/** scroll distance in one direction before the island hides or returns */
-const SCROLL_THRESHOLD = 24;
+/** steady downward scroll before the island tucks away, so a short nudge leaves it in place */
+const HIDE_THRESHOLD = 160;
+/** upward scroll before it returns; kept short so it comes back as soon as the reader asks */
+const SHOW_THRESHOLD = 24;
 /** distance from the top or bottom of the page where the island always shows */
 const EDGE_ZONE = 64;
 
@@ -141,8 +143,8 @@ const useScrollHidden = () => {
 
       // travel resets whenever the direction flips, so small jitters never toggle the island
       travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
-      if (travel > SCROLL_THRESHOLD) setHidden(true);
-      if (travel < -SCROLL_THRESHOLD) setHidden(false);
+      if (travel > HIDE_THRESHOLD) setHidden(true);
+      if (travel < -SHOW_THRESHOLD) setHidden(false);
     };
 
     const handleScroll = () => {
