@@ -1,19 +1,9 @@
 // a weird system but makes it impossible to accidentally end up with multiple imports of the same font. see:
 // https://nextjs.org/docs/pages/building-your-application/optimizing/fonts#reusing-fonts
 
-import {
-  Comic_Neue as ComicNeueLoader,
-  JetBrains_Mono as JetBrainsMonoLoader,
-} from "next/font/google";
+import { Comic_Neue as ComicNeueLoader } from "next/font/google";
 import localFont from "next/font/local";
 
-// Self-hosted because Google Fonts and Fontsource builds of Inter strip its character variants
-// (cv05, cv08, cv11, ss03), which globals.css turns on site-wide. These are the official rsms/inter
-// v4.1 variable fonts (wght + opsz axes), subset to Latin with every layout feature kept:
-//   pyftsubset InterVariable.woff2 --layout-features='*' --flavor=woff2 \
-//     --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215,U+FEFF,U+FFFD" \
-//     --output-file=InterVariable.latin.woff2
-// (and the same for InterVariable-Italic.woff2). License: fonts/inter/LICENSE.txt (SIL OFL 1.1).
 export const Inter = localFont({
   src: "../fonts/inter/InterVariable.latin.woff2",
   weight: "100 900",
@@ -35,11 +25,15 @@ export const InterItalic = localFont({
   adjustFontFallback: false,
 });
 
-export const JetBrainsMono = JetBrainsMonoLoader({
-  subsets: ["latin"],
+export const MonaspaceNeon = localFont({
+  src: "../fonts/monaspace/MonaspaceNeonVariable.latin.woff2",
+  weight: "200 800",
+  style: "normal",
   display: "swap",
-  variable: "--font-jetbrains-mono",
+  variable: "--font-monaspace-neon",
   preload: true,
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
 });
 
 export const ComicNeue = ComicNeueLoader({

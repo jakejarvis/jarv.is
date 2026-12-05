@@ -6,7 +6,7 @@ import { Dock } from "@/components/layout/dock";
 import { Providers } from "@/components/providers";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
-import { Inter, InterItalic, JetBrainsMono } from "@/lib/fonts";
+import { Inter, InterItalic, MonaspaceNeon } from "@/lib/fonts";
 import { defaultMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ export const metadata = defaultMetadata;
 const RootLayout = ({ children }: LayoutProps<"/">) => (
   <html
     lang={process.env.NEXT_PUBLIC_SITE_LOCALE}
-    className={cn(Inter.variable, InterItalic.variable, JetBrainsMono.variable)}
+    className={cn(Inter.variable, InterItalic.variable, MonaspaceNeon.variable)}
     suppressHydrationWarning
   >
     <head>
