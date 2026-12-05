@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
@@ -8,11 +9,16 @@ import { CommentThread } from "./comment-thread";
 import { SignIn } from "./sign-in";
 
 const Comments = async ({ slug }: { slug: string }) => {
+  const requestHeaders = await headers();
+
+  // Better Auth checks session expiry with Date.now(). With partialPrefetching, headers() resolves
+  // during prefetch prerenders, so io() is what keeps that clock read (and the comments query) out
+  // of every prerender.
+  await io();
+
   // independent queries -- run them in parallel
   const [session, comments] = await Promise.all([
-    auth.api.getSession({
-      headers: await headers(),
-    }),
+    auth.api.getSession({ headers: requestHeaders }),
     getComments(slug),
   ]);
 
