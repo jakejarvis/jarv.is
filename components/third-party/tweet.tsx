@@ -36,6 +36,8 @@ const Tweet = async ({ id, className }: { id: string; className?: string }) => {
     <div
       className={cn(
         "my-6 min-h-30",
+        // react-tweet hard-codes 12px corners on the card and its media; match the site's radius scale instead
+        "*:rounded-md! **:[[class*=rounded]]:rounded-sm!",
         "*:[--tweet-body-font-size:var(--text-md)]! *:[--tweet-body-line-height:var(--leading-normal)]! *:[--tweet-container-margin:0_auto]! *:[--tweet-font-family:var(--font-sans)]! *:[--tweet-info-font-size:var(--text-sm)]! *:[--tweet-info-line-height:var(--leading-normal)]!",
         className,
       )}

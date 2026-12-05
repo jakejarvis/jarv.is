@@ -37,7 +37,7 @@ const ImageDiff = ({
 
   return (
     <ReactCompareSlider
-      className={cn("my-8 w-full max-w-full overflow-hidden rounded-sm", className)}
+      className={cn("my-8 w-full max-w-full overflow-hidden rounded-md", className)}
       style={{ aspectRatio }}
       itemOne={<ReactCompareSliderImage {...beforeImageProps} className="size-full object-cover" />}
       itemTwo={<ReactCompareSliderImage {...afterImageProps} className="size-full object-cover" />}

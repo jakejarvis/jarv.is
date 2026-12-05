@@ -95,7 +95,7 @@ const CodeBlock = async ({
       data-slot="code-block"
       data-language={lang}
       className={cn(
-        "group/code-block not-prose relative flex rounded-xl bg-code font-mono text-[12px] leading-5.5 text-code-foreground",
+        "group/code-block not-prose relative flex rounded-md bg-code font-mono text-[12px] leading-5.5 text-code-foreground",
         className,
       )}
     >

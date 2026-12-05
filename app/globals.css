@@ -37,13 +37,16 @@
   --spacing-stack: 0.875rem;
   --spacing-list: 0.375rem;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* Jarvis UI's scale (https://ui.jarv.is): 2, 4, 6, 8, 12, 16, 24 and 32px. inline chips (code, kbd) take xs,
+     controls and menu items sm, inputs and floating surfaces md */
+  --radius-xs: calc(var(--radius) * 0.25);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -108,7 +111,7 @@
    */
   --dock-clearance: calc(var(--dock-offset) + 3.125rem + 1rem);
 
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --background: oklch(0.994 0 0);
   --foreground: oklch(0.134 0 0);
   --card: oklch(1 0 0);
@@ -342,7 +345,7 @@
   a:focus-visible {
     outline: 2px solid var(--foreground);
     outline-offset: 3px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
   }
 }
 
@@ -414,7 +417,7 @@
 
 /* Prose */
 .markdown {
-  @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-sm prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
+  @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-xs prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
 
   font-size: var(--text-md);
   line-height: 1.65;

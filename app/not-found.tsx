@@ -27,7 +27,7 @@ const Page = () => (
     <Video
       src="https://ijyxfbpcm3itvdly.public.blob.vercel-storage.com/not-found-SAtLyNyc7gVhveYxr6o1ITd9CSXo5X.mp4"
       autoPlay
-      className="mt-8 aspect-[16/11] w-full rounded-lg"
+      className="mt-8 aspect-[16/11] w-full rounded-md"
     />
   </>
 );

@@ -35,7 +35,7 @@ const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
       onClick={handleSignIn}
       disabled={isLoading}
       aria-busy={isLoading}
-      className="rounded-sm text-foreground link-subtle outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-wait"
+      className="rounded-xs text-foreground link-subtle outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-wait"
     >
       <GitHubIcon className="mr-1.5 inline size-[1em] align-[-0.125em]" />
       {isLoading ? "Signing in…" : "Sign in with GitHub"}

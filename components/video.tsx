@@ -44,7 +44,7 @@ const Video = ({
             playsInline: true,
           })}
       crossOrigin="anonymous"
-      className={cn("mx-auto block h-auto max-h-[500px] w-full", className)}
+      className={cn("mx-auto block h-auto max-h-[500px] w-full rounded-md", className)}
       {...rest}
     >
       {Array.isArray(src) &&

@@ -9,6 +9,15 @@ const YouTube = ({
   ...rest
 }: Omit<React.ComponentProps<typeof YouTubeEmbed>, "title"> & {
   title?: string;
-}) => <YouTubeEmbed cookie={false} containerElement="div" title={title} {...rest} />;
+}) => (
+  <YouTubeEmbed
+    cookie={false}
+    containerElement="div"
+    title={title}
+    // the library's own class plus the radius every other piece of media on the site uses
+    wrapperClass="yt-lite overflow-hidden rounded-md"
+    {...rest}
+  />
+);
 
 export { YouTube };
