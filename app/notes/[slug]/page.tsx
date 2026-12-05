@@ -161,21 +161,18 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
           {!post.noComments && (
             <>
               {" · "}
-              {/* the underline runs under the number only, not the icon or the gap beside it */}
               <Link
                 href={`/${POSTS_DIR}/${post.slug}#comments`}
-                className="group/comments inline-flex items-baseline gap-1"
+                className="inline-flex items-baseline gap-1 transition-colors duration-120 ease-out hover:text-foreground"
               >
                 <IconMessage
                   stroke={1.5}
                   className="size-3.5 shrink-0 self-center"
                   aria-hidden="true"
                 />
-                <span className="link-subtle group-hover/comments:decoration-current">
-                  <Suspense fallback={<CommentCountSkeleton />}>
-                    <CommentCount slug={`${POSTS_DIR}/${post.slug}`} />
-                  </Suspense>
-                </span>
+                <Suspense fallback={<CommentCountSkeleton />}>
+                  <CommentCount slug={`${POSTS_DIR}/${post.slug}`} />
+                </Suspense>
               </Link>
             </>
           )}
