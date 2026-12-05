@@ -102,8 +102,8 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         }}
       />
 
-      <header className="mb-10 flex flex-col gap-1.5">
-        <h1 className="text-2xl font-medium text-balance">
+      <header className="mb-8 flex flex-col gap-1">
+        <h1 className="text-title font-medium text-balance">
           <Link
             href={`/${POSTS_DIR}/${post.slug}`}
             dangerouslySetInnerHTML={{
@@ -113,7 +113,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
           />
         </h1>
 
-        <p className="text-[15px] text-muted-foreground tabular-nums">
+        <p className="text-sm text-muted-foreground tabular-nums">
           <time
             dateTime={formattedDates.dateISO}
             title={formattedDates.dateTitle}
@@ -140,7 +140,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         <MDXContent />
       </article>
 
-      <p className="mt-12 text-[15px] text-muted-foreground">
+      <p className="mt-10 text-sm text-muted-foreground">
         <a
           href={`https://github.com/${process.env.NEXT_PUBLIC_GITHUB_REPO}/blob/main/${POSTS_DIR}/${post.slug}/index.mdx`}
           target="_blank"
@@ -151,7 +151,14 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         </a>
       </p>
 
-      <section id="comments" className="isolate mt-12 w-full scroll-mt-12 border-t pt-10">
+      <section
+        id="comments"
+        aria-labelledby="comments-heading"
+        className="isolate mt-12 w-full scroll-mt-12 border-t pt-8"
+      >
+        <h2 id="comments-heading" className="mb-5 text-muted-foreground">
+          Comments
+        </h2>
         {post.noComments ? (
           <p className="text-muted-foreground">Comments are closed.</p>
         ) : (

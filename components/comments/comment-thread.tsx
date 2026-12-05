@@ -19,11 +19,12 @@ const CommentThread = ({
   currentUser: CommentUser | null;
   level?: number;
 }) => (
-  <>
+  <div className="flex flex-col gap-5">
     <CommentSingle comment={comment} currentUser={currentUser} />
 
     {replies.length > 0 && (
-      <div className={cn("mt-6 space-y-6", level < MAX_NESTING_LEVEL && "ml-6 border-l-2 pl-6")}>
+      // replies line up with the parent's text column (avatar + gap)
+      <div className={cn("flex flex-col gap-5", level < MAX_NESTING_LEVEL && "pl-9")}>
         {replies.map((reply) => (
           <CommentThread
             key={reply.id}
@@ -36,7 +37,7 @@ const CommentThread = ({
         ))}
       </div>
     )}
-  </>
+  </div>
 );
 
 export { CommentThread };

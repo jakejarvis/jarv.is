@@ -62,7 +62,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
 
     <body className="bg-background font-sans text-foreground antialiased">
       <Providers>
-        <div className="mx-auto w-full max-w-[640px] px-6 pt-20 pb-36 sm:pt-28">
+        <div className="mx-auto w-full max-w-xl px-6 pt-16 pb-32 sm:pt-24">
           <main className="w-full text-body">{children}</main>
           <Footer />
         </div>

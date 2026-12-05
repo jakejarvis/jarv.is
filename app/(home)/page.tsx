@@ -78,9 +78,9 @@ const Page = () => {
   const posts = getFrontMatter();
 
   return (
-    <div className="flex flex-col gap-14">
-      <header className="flex flex-col gap-3.5">
-        <h1 className="text-2xl font-medium">{authorConfig.name}</h1>
+    <div className="flex flex-col gap-11">
+      <header className="flex flex-col gap-3">
+        <h1 className="text-title font-medium">{authorConfig.name}</h1>
         <p className="text-pretty">
           I&rsquo;m a developer based in the Boston area working on some cool stuff.
         </p>

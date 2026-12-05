@@ -40,14 +40,13 @@ const Comments = async ({ slug }: { slug: string }) => {
       {currentUser ? (
         <NewCommentForm slug={slug} currentUser={currentUser} />
       ) : (
-        <div className="flex flex-col items-center justify-center gap-y-4 rounded-lg bg-muted/40 p-6">
-          <p className="text-center font-medium">Join the discussion by signing in:</p>
-          <SignIn callbackPath={`/${slug}#comments`} />
-        </div>
+        <p className="text-muted-foreground">
+          <SignIn callbackPath={`/${slug}#comments`} /> to join the discussion.
+        </p>
       )}
 
       {rootComments.length > 0 ? (
-        <div className="space-y-6">
+        <div className="mt-8 flex flex-col gap-7">
           {rootComments.map((comment: CommentWithUser) => (
             <CommentThread
               key={comment.id}
@@ -59,9 +58,7 @@ const Comments = async ({ slug }: { slug: string }) => {
           ))}
         </div>
       ) : (
-        <div className="py-8 text-center text-lg font-medium text-foreground/80">
-          Be the first to comment!
-        </div>
+        <p className="mt-6 text-muted-foreground">No comments yet.</p>
       )}
     </>
   );

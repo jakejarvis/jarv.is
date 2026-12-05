@@ -11,7 +11,7 @@ const PageTitle = ({
   canonical: string;
 }) => (
   <h1
-    className={cn("not-prose mt-0 mb-10 text-left text-2xl font-medium text-balance", className)}
+    className={cn("not-prose mt-0 mb-8 text-left text-title font-medium text-balance", className)}
     {...rest}
   >
     <Link href={canonical} className="text-foreground no-underline">

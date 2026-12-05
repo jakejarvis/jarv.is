@@ -15,12 +15,15 @@
   /* Inter at intermediate weights, tracked per size with Inter's dynamic metrics */
   --font-weight-normal: 440;
   --font-weight-medium: 530;
-  --text-sm--letter-spacing: -0.0062em;
-  --text-body: 1.0625rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.5;
+  --text-sm--letter-spacing: -0.0032em;
+  --text-body: 0.875rem;
   --text-body--line-height: 1.6;
-  --text-body--letter-spacing: -0.0128em;
-  --text-2xl--line-height: 1.3;
-  --text-2xl--letter-spacing: -0.0195em;
+  --text-body--letter-spacing: -0.0062em;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.4;
+  --text-title--letter-spacing: -0.0143em;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -221,10 +224,10 @@
 
 /* Prose */
 .markdown {
-  @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-sm prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.85em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
+  @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-sm prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
 
   font-size: var(--text-body);
-  line-height: 1.7;
+  line-height: 1.65;
   letter-spacing: var(--text-body--letter-spacing);
 
   & a {

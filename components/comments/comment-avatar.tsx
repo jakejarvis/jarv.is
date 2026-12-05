@@ -10,20 +10,20 @@ type CommentAvatarProps = {
 };
 
 const CommentAvatar = ({ name, image, className }: CommentAvatarProps) => (
-  <Avatar className={cn("size-10", className)}>
+  <Avatar className={cn("size-6 shrink-0", className)}>
     {image && (
       <AvatarImage
         {...getImageProps({
           src: image,
-          alt: `@${name}'s avatar`,
-          width: 40,
-          height: 40,
+          alt: `${name}'s avatar`,
+          width: 24,
+          height: 24,
         }).props}
         width={undefined}
         height={undefined}
       />
     )}
-    <AvatarFallback>{name.charAt(0).toUpperCase()}</AvatarFallback>
+    <AvatarFallback className="text-xs">{name.charAt(0).toUpperCase()}</AvatarFallback>
   </Avatar>
 );
 

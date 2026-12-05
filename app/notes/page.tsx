@@ -54,7 +54,7 @@ const Page = () => (
   <>
     <PageTitle canonical={`/${POSTS_DIR}`}>Notes</PageTitle>
 
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-10">
       {groupPostsByYear().map(([year, yearPosts]) => (
         <section key={year} aria-labelledby={`year-${year}`}>
           <h2 id={`year-${year}`} className="mb-1.5 font-normal text-muted-foreground tabular-nums">

@@ -22,8 +22,8 @@ const ActivityCalendar = ({
     <div
       className={cn(
         String.raw`**:[.react-activity-calendar\_\_count,.react-activity-calendar\_\_legend-month,.react-activity-calendar\_\_legend-colors]:text-muted-foreground`,
-        "[--activity-0:#ebedf0] [--activity-1:#9be9a8] [--activity-2:#40c463] [--activity-3:#30a14e] [--activity-4:#216e39]",
-        "dark:[--activity-0:#252525] dark:[--activity-1:#033a16] dark:[--activity-2:#196c2e] dark:[--activity-3:#2ea043] dark:[--activity-4:#56d364]",
+        // monochrome ramp: steps of the foreground color over the background, so it follows the theme
+        "[--activity-0:var(--muted)] [--activity-1:color-mix(in_oklch,var(--foreground)_22%,transparent)] [--activity-2:color-mix(in_oklch,var(--foreground)_42%,transparent)] [--activity-3:color-mix(in_oklch,var(--foreground)_66%,transparent)] [--activity-4:var(--foreground)]",
         className,
       )}
       {...rest}
@@ -53,7 +53,11 @@ const ActivityCalendar = ({
             </TooltipContent>
           </Tooltip>
         )}
-        fontSize={13}
+        // 53 weeks of 8px blocks + 2px gaps fit the 528px text column without scrolling
+        blockSize={8}
+        blockMargin={2}
+        blockRadius={2}
+        fontSize={12}
       />
     </div>
   );

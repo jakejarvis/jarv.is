@@ -9,14 +9,14 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const itemClassName = cn(
-  "flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground",
+  "flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground",
   "transition-[color,background-color] duration-120 ease-out",
   "hover:bg-muted hover:text-foreground active:scale-[0.96]",
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
   "aria-[current=page]:bg-muted aria-[current=page]:text-foreground",
 );
 
-const iconClassName = "size-[18px] shrink-0";
+const iconClassName = "size-4 shrink-0";
 
 const navItems = [
   {
