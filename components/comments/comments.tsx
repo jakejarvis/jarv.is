@@ -1,6 +1,15 @@
+import { IconMessages } from "@tabler/icons-react";
 import { io } from "next/cache";
 import { headers } from "next/headers";
 
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { auth } from "@/lib/auth";
 import { type CommentUser, type CommentWithUser, getComments } from "@/lib/data/comments";
 
@@ -40,15 +49,19 @@ const Comments = async ({ slug }: { slug: string }) => {
   );
 
   const rootComments = commentsByParentId.root || [];
+  const callbackPath = `/${slug}#comments`;
 
   return (
     <>
       {currentUser ? (
         <NewCommentForm slug={slug} currentUser={currentUser} />
       ) : (
-        <p className="text-muted-foreground">
-          <SignIn callbackPath={`/${slug}#comments`} /> to join the discussion.
-        </p>
+        // with no comments yet, the empty state below offers sign-in instead
+        rootComments.length > 0 && (
+          <p className="text-muted-foreground">
+            <SignIn callbackPath={callbackPath} /> to join the discussion.
+          </p>
+        )
       )}
 
       {rootComments.length > 0 ? (
@@ -64,7 +77,20 @@ const Comments = async ({ slug }: { slug: string }) => {
           ))}
         </div>
       ) : (
-        <p className="mt-6 text-muted-foreground">No comments yet.</p>
+        <Empty className={currentUser ? "mt-4 py-7" : "py-7"}>
+          <EmptyHeader>
+            <EmptyMedia>
+              <IconMessages stroke={1.5} />
+            </EmptyMedia>
+            <EmptyTitle>No comments yet</EmptyTitle>
+            <EmptyDescription>Be the first to share your thoughts.</EmptyDescription>
+          </EmptyHeader>
+          {!currentUser && (
+            <EmptyContent>
+              <SignIn callbackPath={callbackPath} appearance="button" />
+            </EmptyContent>
+          )}
+        </Empty>
       )}
     </>
   );
