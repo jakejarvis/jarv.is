@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Markdown from "react-markdown";
+import rehypeExternalLinks from "rehype-external-links";
+import remarkGfm from "remark-gfm";
+import remarkSmartypants from "remark-smartypants";
 
 import { RelativeTime } from "@/components/relative-time";
 import type { CommentUser, CommentWithUser } from "@/lib/data/comments";
-import { rehypeExternalLinks } from "@/lib/rehype";
-import { remarkGfm, remarkSmartypants } from "@/lib/remark";
 import { cn } from "@/lib/utils";
 
 import { CommentActions } from "./comment-actions";

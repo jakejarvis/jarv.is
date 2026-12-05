@@ -1,18 +1,16 @@
 import { defineCollection, defineConfig } from "@content-collections/core";
 import nextEnv from "@next/env";
 import { decode } from "html-entities";
+import rehypeSanitize from "rehype-sanitize";
+import rehypeStringify from "rehype-stringify";
+import remarkFrontmatter from "remark-frontmatter";
+import remarkMdx from "remark-mdx";
+import remarkParse from "remark-parse";
+import remarkRehype from "remark-rehype";
+import remarkSmartypants from "remark-smartypants";
+import remarkStripMdxImportsExports from "remark-strip-mdx-imports-exports";
 import { unified } from "unified";
 import { z } from "zod";
-
-import { rehypeSanitize, rehypeStringify } from "@/lib/rehype";
-import {
-  remarkFrontmatter,
-  remarkMdx,
-  remarkParse,
-  remarkRehype,
-  remarkSmartypants,
-  remarkStripMdxImportsExports,
-} from "@/lib/remark";
 
 nextEnv.loadEnvConfig(process.cwd());
 
