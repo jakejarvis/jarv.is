@@ -4,7 +4,6 @@ import siteConfig from "@/lib/config/site";
 
 const Footer = () => (
   <footer className="mt-20 w-full text-sm text-muted-foreground">
-    Content{" "}
     <Link href="/license" className="link-subtle">
       {siteConfig.license}
     </Link>
