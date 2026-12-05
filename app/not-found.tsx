@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { Video } from "@/components/video";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 
 const Page = () => (
   <>
+    <Breadcrumb />
     <h1 className="mb-1 text-title font-medium">Page not found</h1>
     <p className="text-muted-foreground">
       Nothing lives at this address.{" "}

@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "react-schemaorg";
-import type { BlogPosting } from "schema-dts";
+import type { BlogPosting, BreadcrumbList } from "schema-dts";
 
 import { CommentCount } from "@/components/comment-count";
 import { Comments } from "@/components/comments/comments";
 import { CommentsSkeleton } from "@/components/comments/comments-skeleton";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { ViewCounter } from "@/components/view-counter";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
@@ -101,6 +102,35 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
           },
         }}
       />
+
+      <JsonLd<BreadcrumbList>
+        item={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: siteConfig.name,
+              item: `${process.env.NEXT_PUBLIC_BASE_URL}/`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Notes",
+              item: `${process.env.NEXT_PUBLIC_BASE_URL}/${POSTS_DIR}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: post.title,
+              item: post.permalink,
+            },
+          ],
+        }}
+      />
+
+      <Breadcrumb parents={[{ name: "Notes", href: `/${POSTS_DIR}` }]} />
 
       <header className="mb-8 flex flex-col gap-1">
         <h1 className="text-title font-medium text-balance">
