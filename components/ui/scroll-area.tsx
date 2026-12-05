@@ -10,6 +10,7 @@ const ScrollArea = ({
   className,
   children,
   scrollFade = true,
+  label,
   viewportProps,
   ...rest
 }: ScrollAreaPrimitive.Root.Props & {
@@ -18,6 +19,8 @@ const ScrollArea = ({
    * content clear of the fade. Set `--scroll-fade-size` on the root to change its size (1.5rem by default).
    */
   scrollFade?: boolean;
+  /** Names the viewport as a region while it can scroll, when screen readers can focus it to scroll by keyboard. */
+  label?: string;
   /** Props for the viewport, the element that scrolls. Pass `tabIndex: -1` to keep it out of the tab order when the content handles the keyboard itself, as a grid does. */
   viewportProps?: Omit<ScrollAreaPrimitive.Viewport.Props, "children">;
 }) => {
@@ -33,6 +36,16 @@ const ScrollArea = ({
       {...rest}
     >
       <ScrollAreaPrimitive.Viewport
+        render={
+          label
+            ? (props, { hasOverflowX, hasOverflowY }) => (
+                <div
+                  {...props}
+                  {...(hasOverflowX || hasOverflowY ? { role: "region", "aria-label": label } : {})}
+                />
+              )
+            : undefined
+        }
         {...viewportRest}
         data-slot="scroll-area-viewport"
         className={(state) =>

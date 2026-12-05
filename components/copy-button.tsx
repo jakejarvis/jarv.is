@@ -1,86 +1,113 @@
 "use client";
 
-import { IconCheck, IconCopy } from "@tabler/icons-react";
-import * as React from "react";
+import { IconCheck, IconCopy, IconX } from "@tabler/icons-react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-function CopyButton({
+// adapted from Jarvis UI's copy button (https://ui.jarv.is): the icon swaps to a check (or an x) and the tooltip says
+// what happened, in place of a toast
+
+type CopyStatus = "idle" | "copied" | "failed";
+
+const iconClassName =
+  "transition-[opacity,scale,filter] duration-200 ease-out-quint motion-reduce:transition-opacity";
+
+const CopyButton = ({
   value,
-  className,
+  resetAfter = 2000,
   variant = "secondary",
-  ...props
-}: React.ComponentProps<typeof Button> & {
+  size = "icon-sm",
+  "aria-label": ariaLabel = "Copy",
+  copiedLabel = "Copied",
+  failedLabel = "Couldn’t copy. Select the text to copy it.",
+  className,
+  ...rest
+}: Omit<React.ComponentProps<typeof Button>, "value" | "onClick" | "children"> & {
+  /** The text to copy. */
   value: string;
-}) {
-  const [hasCopied, setHasCopied] = React.useState(false);
-  const timeoutRef = React.useRef<NodeJS.Timeout | undefined>(undefined);
+  /** How long the copied or failed state lasts, in milliseconds. */
+  resetAfter?: number;
+  /** The button's accessible name, also shown in its tooltip until it's pressed. */
+  "aria-label"?: string;
+  copiedLabel?: string;
+  failedLabel?: string;
+}) => {
+  const [status, setStatus] = useState<CopyStatus>("idle");
+  // flips on every copy, so a repeat of the same message is still announced
+  const [repeat, setRepeat] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  React.useEffect(
-    () => () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    },
-    [],
-  );
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  const handleCopy = async () => {
-    if (hasCopied) return;
-
+  const copy = async () => {
+    let copied = true;
     try {
       await navigator.clipboard.writeText(value);
-      setHasCopied(true);
-
-      toast.add({
-        title: "Copied",
-        type: "success",
-        timeout: 2000,
-        id: "copy-button-toast-success",
-      });
     } catch (error) {
-      console.error("Failed to copy:", error);
-
-      toast.add({
-        title: "Unable to copy. Select the text and copy it manually.",
-        type: "error",
-        timeout: 0,
-        id: "copy-button-toast-error",
-      });
-    } finally {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-
-      timeoutRef.current = setTimeout(() => setHasCopied(false), 2000);
+      console.error("[copy-button] failed to copy:", error);
+      copied = false;
     }
+    setStatus(copied ? "copied" : "failed");
+    setRepeat((previous) => !previous);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus("idle"), resetAfter);
   };
 
+  const message = status === "copied" ? copiedLabel : status === "failed" ? failedLabel : "";
+
   return (
-    <Button
-      data-slot="copy-button"
-      data-copied={hasCopied}
-      size="icon"
-      variant={variant}
-      className={cn(
-        // the secondary fill is the code block's own surface, so the button covers code scrolling beneath it
-        "absolute top-3 right-2 z-10 size-7.5 text-muted-foreground hover:text-foreground",
-        hasCopied ? "cursor-default" : "cursor-pointer",
-        className,
-      )}
-      onClick={handleCopy}
-      aria-label={hasCopied ? "Copied" : "Copy to clipboard"}
-      {...props}
-    >
-      {hasCopied ? (
-        <IconCheck className="text-green-600 dark:text-green-400" aria-hidden="true" />
-      ) : (
-        <IconCopy aria-hidden="true" />
-      )}
-    </Button>
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          closeOnClick={false}
+          render={
+            <Button
+              data-slot="copy-button"
+              data-status={status}
+              variant={variant}
+              size={size}
+              aria-label={ariaLabel}
+              className={cn(
+                "inline-grid place-items-center *:col-start-1 *:row-start-1",
+                className,
+              )}
+              onClick={copy}
+              {...rest}
+            />
+          }
+        >
+          <IconCopy
+            aria-hidden="true"
+            className={cn(
+              iconClassName,
+              "group-not-data-[status=idle]/button:opacity-0 motion-safe:group-not-data-[status=idle]/button:scale-50 motion-safe:group-not-data-[status=idle]/button:blur-[2px]",
+            )}
+          />
+          <IconCheck
+            aria-hidden="true"
+            className={cn(
+              iconClassName,
+              "text-green-600 group-not-data-[status=copied]/button:opacity-0 motion-safe:group-not-data-[status=copied]/button:scale-50 motion-safe:group-not-data-[status=copied]/button:blur-[2px] dark:text-green-400",
+            )}
+          />
+          <IconX
+            aria-hidden="true"
+            className={cn(
+              iconClassName,
+              "text-destructive group-not-data-[status=failed]/button:opacity-0 motion-safe:group-not-data-[status=failed]/button:scale-50 motion-safe:group-not-data-[status=failed]/button:blur-[2px]",
+            )}
+          />
+        </TooltipTrigger>
+        <TooltipContent>{message || ariaLabel}</TooltipContent>
+      </Tooltip>
+      <span className="sr-only" aria-live="polite">
+        {message && repeat ? `${message} ` : message}
+      </span>
+    </>
   );
-}
+};
 
 export { CopyButton };
