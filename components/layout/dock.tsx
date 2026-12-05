@@ -280,6 +280,17 @@ const Dock = () => {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] print:hidden">
+      {/* softens the text running under the island; leaves with it so reading gets the full window */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-0 bottom-0 h-[calc(5rem+env(safe-area-inset-bottom))]",
+          "bg-linear-to-t from-background/85 via-background/45 via-45% to-transparent",
+          "transition-opacity duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+          isHidden && "opacity-0",
+        )}
+      />
+
       <div
         ref={islandRef}
         data-hidden={isHidden || undefined}
