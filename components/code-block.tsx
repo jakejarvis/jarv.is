@@ -1,6 +1,7 @@
+import "server-only";
+import { codeToTokens, githubDark, githubLight, isSupportedLanguage } from "@pierre/highlights";
 import { cacheLife } from "next/cache";
 import { isValidElement } from "react";
-import { bundledLanguages, codeToTokens, type BundledLanguage } from "shiki";
 
 import { CopyButton } from "@/components/copy-button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -25,18 +26,17 @@ const getTextContent = (node: React.ReactNode): string => {
 
 type Token = { content: string; style?: Record<string, string> };
 
-const isBundledLanguage = (lang: string): lang is BundledLanguage => lang in bundledLanguages;
-
-// a line of tokens per line of code, or null when Shiki can't highlight it (such as for a language it doesn't know),
+// a line of tokens per line of code, or null when Highlights can't highlight it (such as for a language it doesn't know),
 // so the block falls back to plain text rather than failing the build
 const highlight = async (code: string, lang: string): Promise<Token[][] | null> => {
   "use cache";
   cacheLife("max");
 
   try {
-    const { tokens } = await codeToTokens(code, {
-      lang: isBundledLanguage(lang) ? lang : "text",
-      themes: { light: "github-light", dark: "github-dark" },
+    // the light theme is applied inline; the dark one rides along as a --hls-dark custom property
+    const { tokens } = codeToTokens(code, {
+      lang: isSupportedLanguage(lang) ? lang : "text",
+      themes: { light: githubLight, dark: githubDark },
     });
     return tokens.map((line) =>
       line.map(({ content, htmlStyle }) => ({ content, style: htmlStyle })),
@@ -47,7 +47,7 @@ const highlight = async (code: string, lang: string): Promise<Token[][] | null> 
   }
 };
 
-// Shiki's style keys are CSS property names (font-style, --shiki-dark); React wants camelCase for all but custom ones
+// Highlights' style keys are CSS property names (font-style, --hls-dark); React wants camelCase for all but custom ones
 const toStyle = (style?: Record<string, string>): React.CSSProperties | undefined =>
   style &&
   Object.fromEntries(
@@ -121,7 +121,7 @@ const CodeBlock = async ({
       >
         <pre
           translate="no"
-          className="w-fit min-w-full py-3.5 [tab-size:2] dark:[&_[style]]:text-(--shiki-dark)!"
+          className="w-fit min-w-full py-3.5 [tab-size:2] dark:[&_[style]]:text-(--hls-dark)!"
         >
           <code className="block">
             {text.map((line, index) => {
