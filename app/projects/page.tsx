@@ -14,7 +14,7 @@ export const metadata = createMetadata({
   canonical: "/projects",
 });
 
-const sectionHeadingClassName = "mb-2.5 font-normal text-muted-foreground";
+const sectionHeadingClassName = "mb-2.5 section-heading";
 const numberFormat = new Intl.NumberFormat(process.env.NEXT_PUBLIC_SITE_LOCALE);
 
 const Page = async () => {

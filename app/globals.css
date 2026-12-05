@@ -289,6 +289,22 @@
   }
 }
 
+/* section headings, on pages and in prose: body size, medium weight, hairline running to the edge */
+@utility section-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+
+  &::after {
+    content: "";
+    flex: 1 1 2rem;
+    height: 1px;
+    background-color: var(--color-border);
+  }
+}
+
 /* Prose */
 .markdown {
   @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-sm prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
@@ -310,22 +326,12 @@
     }
   }
 
-  /* section headings: body size, medium weight, hairline running to the edge */
   & h2 {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+    @apply section-heading;
     margin-top: 2.5em;
     margin-bottom: 1em;
     font-size: 1em;
     line-height: 1.5;
-
-    &::after {
-      content: "";
-      flex: 1 1 2rem;
-      height: 1px;
-      background-color: var(--border);
-    }
   }
 
   & h3,

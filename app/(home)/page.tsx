@@ -88,7 +88,7 @@ const contactLinks = [
 
 const RECENT_POSTS = 5;
 
-const sectionHeadingClassName = "mb-1.5 text-body font-normal text-muted-foreground";
+const sectionHeadingClassName = "mb-1.5 section-heading";
 const descriptorClassName =
   "text-muted-foreground transition-colors duration-120 ease-out group-hover:text-foreground";
 

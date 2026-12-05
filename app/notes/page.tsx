@@ -57,7 +57,7 @@ const Page = () => (
     <div className="flex flex-col gap-10">
       {groupPostsByYear().map(([year, yearPosts]) => (
         <section key={year} aria-labelledby={`year-${year}`}>
-          <h2 id={`year-${year}`} className="mb-1.5 font-normal text-muted-foreground tabular-nums">
+          <h2 id={`year-${year}`} className="mb-1.5 section-heading tabular-nums">
             {year}
           </h2>
           <ul className="flex flex-col gap-1">
