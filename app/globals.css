@@ -280,6 +280,23 @@
   --animate-skeleton-in: skeleton-in 0.36s ease-out 0.12s both;
   --animate-skeleton: skeleton-shimmer 2.4s linear infinite;
   --animate-spinner-dash: spinner-dash 1.5s linear infinite;
+  /* the dock's handle nudges up twice once it has grown in, then sits still */
+  --animate-handle-peek: handle-peek 0.9s ease-out 0.55s both;
+
+  @keyframes handle-peek {
+    0%,
+    40%,
+    76%,
+    100% {
+      translate: 0 0;
+    }
+    20% {
+      translate: 0 -4px;
+    }
+    58% {
+      translate: 0 -2px;
+    }
+  }
 
   @keyframes skeleton-in {
     0% {

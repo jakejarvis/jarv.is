@@ -243,6 +243,16 @@ const Dock = () => {
 
   const isNote = isNotePath(pathname);
   const isHidden = scrollHidden && mode === "nav" && !focusWithin;
+
+  // the handle's peek teaches that it's there, so it plays once per visit: the dock stays mounted across pages, and
+  // a peek that has started counts as seen once the handle goes away again
+  const [peekStarted, setPeekStarted] = useState(false);
+  const [peeked, setPeeked] = useState(false);
+  const [wasHidden, setWasHidden] = useState(isHidden);
+  if (isHidden !== wasHidden) {
+    setWasHidden(isHidden);
+    if (!isHidden && peekStarted) setPeeked(true);
+  }
   const size = sizes?.[mode];
 
   // the island's width and height follow whichever layer is showing, so the glass can resize between them
@@ -468,25 +478,44 @@ const Dock = () => {
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setScrollHidden(false)}
         className={cn(
-          "group absolute bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.5rem))] left-1/2 flex h-6 w-16 -translate-x-1/2 items-center justify-center",
+          // a 96 by 40 target, centered where the bar sits, so it's easy to tap with a thumb
+          "group absolute bottom-[max(0px,calc(env(safe-area-inset-bottom)-1rem))] left-1/2 flex h-10 w-24 -translate-x-1/2 items-center justify-center",
           "transition-opacity ease-out",
           isHidden
             ? "pointer-events-auto opacity-100 delay-150 duration-200"
             : "pointer-events-none opacity-0 duration-100",
         )}
       >
-        {/* the island's own glass in miniature, so the bar stays legible over any content */}
-        <span className="relative flex h-3.5 w-14 items-center justify-center rounded-full border border-transparent bg-background/70 shadow-[0_2px_8px_rgb(0_0_0/0.12)] backdrop-blur-xl backdrop-saturate-150">
-          <span aria-hidden="true" className={cn(specularEdgeClassName, "-inset-px")} />
+        {/* grows out from its middle as the island slides away, in step with the handle fading in */}
+        <span
+          className={cn(
+            "relative flex transition-[scale] motion-reduce:transition-none",
+            islandEase,
+            isHidden ? "scale-x-100 delay-150" : "scale-x-50",
+          )}
+        >
+          {/* a bar ringed in the page's color and lifted on a soft shadow, so it stays clear over any content. It
+          nudges up twice to catch the eye once, and stretches a little under the pointer */}
           <span
             className={cn(
-              "relative h-1 w-9 overflow-hidden rounded-full transition-colors duration-120 ease-out",
+              "relative h-[5px] w-11 overflow-hidden rounded-full transition-[width,background-color] duration-200 ease-out group-hover:w-13",
+              "shadow-[0_0_0_2.5px_var(--background),0_2px_8px_2px_rgb(0_0_0/0.18)]",
+              "dark:shadow-[0_0_0_2.5px_var(--background),0_2px_8px_2px_rgb(0_0_0/0.7)]",
+              // whatever shows through the bar's fill is frosted, like the island's glass
+              "backdrop-blur-md backdrop-saturate-150",
+              // on notes the bar is a track that fills with reading progress, at the solid bar's strength
               isNote
-                ? "bg-foreground/20 group-hover:bg-foreground/30"
-                : "bg-foreground/45 group-hover:bg-foreground/65",
+                ? "bg-foreground/25 group-hover:bg-foreground/35 dark:bg-foreground/25 dark:group-hover:bg-foreground/35"
+                : "bg-foreground/85 group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground",
+              isHidden && !peeked && "motion-safe:animate-handle-peek",
             )}
+            onAnimationStart={(event) => {
+              if (event.animationName === "handle-peek") setPeekStarted(true);
+            }}
           >
-            {isNote && <span className="absolute inset-0 reading-progress bg-foreground/70" />}
+            {isNote && (
+              <span className="absolute inset-0 reading-progress bg-foreground/85 transition-colors duration-200 ease-out group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground" />
+            )}
           </span>
         </span>
       </button>
