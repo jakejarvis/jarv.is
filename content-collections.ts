@@ -3,7 +3,6 @@ import nextEnv from "@next/env";
 import { decode } from "html-entities";
 import rehypeSanitize from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
-import remarkFrontmatter from "remark-frontmatter";
 import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
@@ -39,7 +38,6 @@ const contentToFeedHtml = async (content: string): Promise<string> => {
     .use(remarkParse)
     .use(remarkMdx)
     .use(remarkStripMdxImportsExports)
-    .use(remarkFrontmatter)
     .use(remarkSmartypants)
     .use(remarkRehype)
     .use(rehypeSanitize, {

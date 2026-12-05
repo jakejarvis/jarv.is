@@ -1,10 +1,18 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 @import "react-lite-youtube-embed/dist/LiteYouTubeEmbed.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark *));
+
+/* Base UI state variants, as shadcn defines them */
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]),
+  &:where([data-disabled]:not([data-disabled="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
 @theme inline {
   --font-sans: var(--font-inter);
@@ -361,20 +369,6 @@
     outline: 2px solid var(--foreground);
     outline-offset: 3px;
     border-radius: var(--radius-xs);
-  }
-}
-
-/* reduced motion: keep tw-animate-css fades but drop the scale and travel on overlay enters and exits */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    --tw-enter-scale: 1;
-    --tw-exit-scale: 1;
-    --tw-enter-translate-x: 0;
-    --tw-enter-translate-y: 0;
-    --tw-exit-translate-x: 0;
-    --tw-exit-translate-y: 0;
   }
 }
 

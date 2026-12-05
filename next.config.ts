@@ -126,18 +126,8 @@ const nextConfig = {
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [
-      "remark-frontmatter",
-      "remark-mdx-frontmatter",
-      "remark-gfm",
-      "remark-smartypants",
-    ],
-    rehypePlugins: [
-      "rehype-unwrap-images",
-      "rehype-slug",
-      "rehype-mdx-code-props",
-      "rehype-mdx-import-media",
-    ],
+    remarkPlugins: ["remark-frontmatter", "remark-gfm", "remark-smartypants"],
+    rehypePlugins: ["rehype-unwrap-images", "rehype-slug", "rehype-mdx-import-media"],
   },
 });
 
