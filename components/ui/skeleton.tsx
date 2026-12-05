@@ -20,6 +20,11 @@ const Skeleton = ({ className, ...rest }: React.ComponentProps<"div">) => {
  * Stands in for a few characters inside a line of text, such as a count. It's a capital letter tall and sits on the
  * baseline, so it reads as a word that hasn't arrived yet; `chars` sets its width in `ch`, which matches digits set
  * with `tabular-nums` exactly.
+ *
+ * The plain outer span gives it a line box, as real text would have. Without it, as a flex item (e.g. beside an icon in
+ * an `inline-flex items-baseline` row) the empty bar would be blockified and have no line of its own: the row would
+ * shrink to the icon's height, take its baseline from the bar's bottom edge, and the icon would jump a couple of
+ * pixels when the text replaced it.
  */
 const SkeletonText = ({
   chars,
@@ -28,17 +33,18 @@ const SkeletonText = ({
   ...rest
 }: React.ComponentProps<"span"> & { chars: number }) => {
   return (
-    <span
-      data-slot="skeleton-text"
-      aria-hidden="true"
-      className={cn(
-        skeletonClassName,
-        "inline-block h-[1cap] rounded-xs align-baseline",
-        className,
-      )}
-      style={{ width: `${chars}ch`, ...style }}
-      {...rest}
-    />
+    <span aria-hidden="true">
+      <span
+        data-slot="skeleton-text"
+        className={cn(
+          skeletonClassName,
+          "inline-block h-[1cap] rounded-xs align-baseline",
+          className,
+        )}
+        style={{ width: `${chars}ch`, ...style }}
+        {...rest}
+      />
+    </span>
   );
 };
 
