@@ -76,6 +76,14 @@
 }
 
 :root {
+  /* the dock floats this far above the bottom edge (or the home indicator, whichever is taller) */
+  --dock-offset: max(1.5rem, env(safe-area-inset-bottom));
+  /*
+   * room content needs below it to sit clear of the dock: the offset, the 50px island and a 1rem gap.
+   * kept tight on purpose: every pixel past the island is scroll a page that already fits would gain.
+   */
+  --dock-clearance: calc(var(--dock-offset) + 3.125rem + 1rem);
+
   --radius: 0.625rem;
   --background: oklch(0.994 0 0);
   --foreground: oklch(0.134 0 0);
@@ -119,6 +127,7 @@
   --code-number: oklch(0.528 0 0);
   --selection: oklch(0.134 0 0);
   --selection-foreground: oklch(1 0 0);
+  --scrollbar: oklch(0 0 0 / 0.2);
 }
 
 .dark {
@@ -164,6 +173,7 @@
   --code-number: oklch(0.65 0 0);
   --selection: oklch(0.985 0 0);
   --selection-foreground: oklch(0.182 0 0);
+  --scrollbar: oklch(1 0 0 / 0.2);
 }
 
 @theme {
@@ -186,8 +196,21 @@
   html {
     font-weight: var(--font-weight-normal);
     text-rendering: geometricPrecision;
-    /* keeps focused and anchored elements clear of the fixed dock (bottom offset + height + breathing room) */
-    scroll-padding-block-end: 6rem;
+    /* keeps focused and anchored elements clear of the fixed dock */
+    scroll-padding-block-end: var(--dock-clearance);
+    /* a centered column shouldn't jump sideways between pages that scroll and pages that don't */
+    scrollbar-gutter: stable;
+  }
+
+  /*
+   * scrollbars: a thin neutral thumb on no track, tinted from the foreground so it reads the same over
+   * the page and over code blocks; inherited, so every scroll container picks it up
+   */
+  :root {
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+  * {
+    scrollbar-width: thin;
   }
 
   /* the true italic is its own lazily-loaded family (see lib/fonts.ts) */

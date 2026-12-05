@@ -309,7 +309,7 @@ const Dock = () => {
   const inactiveLayerClassName = "pointer-events-none opacity-0 duration-150";
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] print:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-(--dock-offset) print:hidden">
       {/* softens the text running under the island; leaves with it so reading gets the full window */}
       <div
         aria-hidden="true"
