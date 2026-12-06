@@ -535,9 +535,6 @@
       &:where(p) {
         margin-block: 1.25em;
       }
-      &:where(p, li, blockquote) {
-        text-wrap: pretty;
-      }
 
       &:where(a) {
         @apply link-subtle;
@@ -569,7 +566,6 @@
       }
       &:where(h2, h3, h4) {
         line-height: 1.5;
-        text-wrap: balance;
       }
       /* the same size as h3, so it steps down in color instead */
       &:where(h4) {
