@@ -84,7 +84,7 @@ const CodeBlock = async ({
     );
   }
 
-  const code = getTextContent(children.props.children).trim();
+  const code = getTextContent(children.props.children).replace(/\r?\n$/, "");
   const lang = children.props.className?.split("language-")[1] ?? "text";
   const text = code.split(/\r?\n/);
   const tokens = await highlight(code, lang);
