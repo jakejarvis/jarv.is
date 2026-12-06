@@ -9,6 +9,7 @@ import siteConfig from "@/lib/config/site";
 import { Inter, InterItalic, MonaspaceNeon } from "@/lib/fonts";
 import { defaultMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
+import { webShareScript } from "@/lib/web-share";
 
 import "./globals.css";
 
@@ -21,6 +22,8 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
     suppressHydrationWarning
   >
     <head>
+      <script dangerouslySetInnerHTML={{ __html: webShareScript }} />
+
       <JsonLd<Person>
         item={{
           "@context": "https://schema.org",

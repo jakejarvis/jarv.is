@@ -9,12 +9,22 @@ import {
   IconInfoCircle,
   IconLink,
   IconNotes,
+  IconShare2,
   IconX,
 } from "@tabler/icons-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
 
 import { toast, useToasts } from "@/components/ui/toast";
@@ -28,6 +38,7 @@ import {
 } from "@/components/ui/tooltip";
 import type { TooltipHandle } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { canWebShare } from "@/lib/web-share";
 
 /** an expanded error shrinks back to an alert icon after this long, unless the pointer or focus is on it */
 const ERROR_COLLAPSE_MS = 6000;
@@ -174,10 +185,21 @@ const swapClassName =
   "transition-[opacity,scale,filter] duration-200 ease-out-quint motion-reduce:transition-opacity";
 const swappedOutClassName = "opacity-0 motion-safe:scale-50 motion-safe:blur-[2px]";
 
-const CopyLinkButton = () => {
+const noop = () => () => {};
+
+/** opens the system share sheet where the browser has one, and copies the link where it doesn't */
+const ShareButton = () => {
+  // the server can't tell, so the label hydrates as copy link and settles right after; the icons follow
+  // `data-share-supported` on <html>, which is already set before first paint
+  const share = useSyncExternalStore(noop, canWebShare, () => false);
   const copied = useToasts().some((message) => message.id === "dock-copy-link");
 
-  const handleCopy = async () => {
+  // React's development remount resets <html> to the attributes it renders, dropping the one the head script set
+  useLayoutEffect(() => {
+    if (canWebShare()) document.documentElement.setAttribute("data-share-supported", "");
+  }, []);
+
+  const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
       toast.add({ title: "Link copied", type: "success", id: "dock-copy-link" });
@@ -191,27 +213,56 @@ const CopyLinkButton = () => {
     }
   };
 
+  const handleClick = async () => {
+    if (!canWebShare()) return copyLink();
+
+    try {
+      await navigator.share({ title: document.title, url: window.location.href });
+    } catch (error) {
+      // closing the sheet rejects, as does a second press while it's still open
+      if (
+        error instanceof DOMException &&
+        (error.name === "AbortError" || error.name === "InvalidStateError")
+      ) {
+        return;
+      }
+      console.error("[dock] failed to share link:", error);
+      await copyLink();
+    }
+  };
+
+  const iconClassName = cn(iconProps.className, swapClassName);
+
   return (
     <DockKey
-      tip="Copy link"
+      tip={share ? "Share" : "Copy link"}
       render={
         <button
           type="button"
-          onClick={handleCopy}
-          aria-label="Copy link to this page"
+          onClick={handleClick}
+          aria-label={share ? "Share this page" : "Copy link to this page"}
           // the check shows the copy landed when the island keeps the navigation up for a keyboard user (see Dock)
           className={cn(itemClassName, "grid place-items-center *:col-start-1 *:row-start-1")}
         />
       }
     >
+      <IconShare2
+        {...iconProps}
+        className={cn(
+          iconClassName,
+          "hidden [[data-share-supported]_&]:block",
+          copied && swappedOutClassName,
+        )}
+      />
       <IconLink
         {...iconProps}
-        className={cn(iconProps.className, swapClassName, copied && swappedOutClassName)}
+        className={cn(
+          iconClassName,
+          "[[data-share-supported]_&]:hidden",
+          copied && swappedOutClassName,
+        )}
       />
-      <IconCheck
-        {...iconProps}
-        className={cn(iconProps.className, swapClassName, !copied && swappedOutClassName)}
-      />
+      <IconCheck {...iconProps} className={cn(iconClassName, !copied && swappedOutClassName)} />
     </DockKey>
   );
 };
@@ -311,8 +362,8 @@ const useScrollHidden = (pathname: string) => {
 
 /**
  * Frosted-glass island fixed to the bottom of every page. It holds site navigation, theme and
- * copy link; changes shape to show messages from `toast`; follows reading progress on notes; and
- * tucks away behind a handle while the reader scrolls down.
+ * share (copy link where the browser can't share); changes shape to show messages from `toast`;
+ * follows reading progress on notes; and tucks away behind a handle while the reader scrolls down.
  */
 const Dock = () => {
   const pathname = usePathname();
@@ -542,7 +593,7 @@ const Dock = () => {
               <div aria-hidden="true" className="mx-1.5 h-3.5 w-px shrink-0 bg-foreground/15" />
 
               <ThemeButton />
-              <CopyLinkButton />
+              <ShareButton />
 
               {error && !errorOpen && (
                 <DockKey
