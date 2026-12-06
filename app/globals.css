@@ -122,14 +122,14 @@
   /* the dock floats this far above the bottom edge (or the home indicator, whichever is taller) */
   --dock-offset: max(1.5rem, env(safe-area-inset-bottom));
   /*
-   * room content needs below it to sit clear of the dock: the offset, the 50px island and a 1rem gap.
+   * room content needs below it to sit clear of the dock: the offset, the 50px island and a 2rem gap.
    * kept tight on purpose: every pixel past the island is scroll a page that already fits would gain.
    */
-  --dock-clearance: calc(var(--dock-offset) + 3.125rem + 1rem);
+  --dock-clearance: calc(var(--dock-offset) + 3.125rem + 2rem);
 
-  --section-gap: 2.5rem;
+  --section-gap: 2rem;
   @media (width >= 40rem) {
-    --section-gap: 3rem;
+    --section-gap: 2.5rem;
   }
 
   --radius: 0.5rem;
