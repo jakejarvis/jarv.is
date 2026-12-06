@@ -387,10 +387,10 @@ const Dock = () => {
   const [messageSize, messageMeasureRef] = useMeasuredSize(messageRef);
 
   // the newest success (or info) shows briefly; the newest error opens, then shrinks to an icon. a success waits
-  // while a keyboard user is in the navigation, since covering it would hide their focus ring: the live region
-  // still announces it, and copy link swaps to a check in place
+  // while a keyboard user is in the island, since covering the navigation or an open error would take their focus
+  // away: the live region still announces it, and copy link swaps to a check in place
   const latestTransient = messages.findLast((message) => message.type !== "error");
-  const transient = keyboardInNav ? undefined : latestTransient;
+  const transient = keyboardInNav || keyboardInMessage ? undefined : latestTransient;
   const error = messages.findLast((message) => message.type === "error");
 
   const [seenErrorKey, setSeenErrorKey] = useState<number>();
@@ -443,7 +443,7 @@ const Dock = () => {
 
   // an error covers the navigation, so one that arrives while a keyboard user is on a navigation control moves their
   // focus to its dismiss button. Keyed on the error too, so a newer error that replaces an open one does the same
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!errorOpen || seenErrorKey === undefined) return;
     const focused = document.activeElement;
     if (navRef.current?.contains(focused) && focused?.matches(":focus-visible")) {
@@ -475,8 +475,10 @@ const Dock = () => {
     if (!error) return;
 
     const hadFocus = islandRef.current?.contains(document.activeElement);
-    toast.close(error.id);
-    setErrorOpen(false);
+    flushSync(() => {
+      toast.close(error.id);
+      setErrorOpen(false);
+    });
     if (hadFocus) navRef.current?.querySelector<HTMLElement>("a, button")?.focus();
   };
 
@@ -551,6 +553,7 @@ const Dock = () => {
             <nav
               ref={navMeasureRef}
               aria-label="Site"
+              inert={mode !== "nav"}
               className={cn(
                 "group/nav relative flex shrink-0 items-center gap-0.5 p-1",
                 layerClassName,
