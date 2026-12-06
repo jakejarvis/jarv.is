@@ -1,24 +1,25 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-const CommentsSkeleton = () => (
-  <>
-    <Skeleton className="h-32 w-full" />
-
-    <div className="flex gap-4">
-      <Skeleton className="size-8 rounded-full md:size-10" />
-      <div className="flex-1 space-y-2">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-3 w-16" />
-        </div>
-        <Skeleton className="h-20 w-full" />
-        <div className="flex gap-2">
-          <Skeleton className="h-8 w-16" />
-          <Skeleton className="h-8 w-8" />
-        </div>
-      </div>
+const CommentSkeleton = ({ lines }: { lines: number }) => (
+  <div className="flex gap-3">
+    <Skeleton className="mt-px size-6 shrink-0 rounded-full" />
+    <div className="flex flex-1 flex-col gap-2 pt-1">
+      <Skeleton className="h-3.5 w-32" />
+      {Array.from({ length: lines }, (_, i) => (
+        <Skeleton key={i} className={i === lines - 1 ? "h-3.5 w-2/3" : "h-3.5 w-full"} />
+      ))}
     </div>
-  </>
+  </div>
+);
+
+const CommentsSkeleton = () => (
+  <div aria-hidden="true">
+    <Skeleton className="h-[22px] w-64" />
+    <div className="mt-8 flex flex-col gap-7">
+      <CommentSkeleton lines={2} />
+      <CommentSkeleton lines={1} />
+    </div>
+  </div>
 );
 
 export { CommentsSkeleton };

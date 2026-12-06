@@ -1,22 +1,65 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 @import "react-lite-youtube-embed/dist/LiteYouTubeEmbed.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark *));
 
+/* Base UI state variants, as shadcn defines them */
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]),
+  &:where([data-disabled]:not([data-disabled="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
+/* on a page whose content opts into reading progress (see data-reading-progress below), e.g. reading:block.
+   Next.js keeps visited pages mounted but hidden (React's <Activity> sets display: none on their top-level
+   elements), so content inside a hidden page doesn't count */
+@custom-variant reading (&:where(:root:has([data-reading-progress]:not([style*="display: none"], [style*="display: none"] *)) *));
+
 @theme inline {
-  --font-sans: var(--font-schibsted-grotesk);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-mono--font-feature-settings: "liga" 0;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: var(--font-inter);
+  --font-sans--font-feature-settings: "cv11", "cv05", "cv08", "ss03";
+  --font-mono: var(--font-monaspace-neon);
+  --font-mono--font-feature-settings: "calt";
+
+  /* Inter at intermediate weights, tracked per size with Inter's dynamic metrics */
+  --font-weight-normal: 440;
+  --font-weight-medium: 530;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: calc(16 / 11);
+  --text-2xs--letter-spacing: calc(0.05em / 11);
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.5;
+  --text-sm--letter-spacing: -0.0032em;
+  --text-md: 0.875rem;
+  --text-md--line-height: 1.6;
+  --text-md--letter-spacing: -0.0062em;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.4;
+  --text-lg--letter-spacing: -0.0143em;
+
+  /*
+   * page rhythm for sectioned lists (home, notes, projects, comments): a page's header and its sections sit
+   * gap-section apart, a heading sits one stack step above its content (and a trailing "more" link one step
+   * below), and list rows sit gap-list apart
+   */
+  --spacing-section: var(--section-gap);
+  --spacing-stack: 0.875rem;
+  --spacing-list: 0.5rem;
+
+  /* Jarvis UI's scale (https://ui.jarv.is): 2, 4, 6, 8, 12, 16, 24 and 32px. inline chips (code, kbd) take xs,
+     controls and menu items sm, inputs and floating surfaces md */
+  --radius-xs: calc(var(--radius) * 0.25);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -32,9 +75,10 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -52,133 +96,245 @@
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);
   --color-code: var(--code);
+  --color-border-muted: var(--border-muted);
   --color-code-foreground: var(--code-foreground);
   --color-code-highlight: var(--code-highlight);
   --color-code-number: var(--code-number);
   --color-selection: var(--selection);
   --color-selection-foreground: var(--selection-foreground);
+  --color-underline: var(--underline);
+  --shadow-floating: var(--elevation-floating);
+  --shadow-overlay: var(--elevation-overlay);
+  --color-scrim: var(--scrim);
+  --color-hover: var(--hover);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-shine: var(--skeleton-shine);
+  --color-pressed: var(--pressed);
+  --shadow-input: var(--elevation-input);
+  --shadow-button: var(--elevation-button);
+  --shadow-button-primary: var(--elevation-button-primary);
+  /* light text and icons on a glossy fill, such as a primary button */
+  --text-shadow-raised: 0 0.5px 0.5px oklch(0 0 0 / 0.3);
+  --drop-shadow-raised: 0 0.5px 0.5px oklch(0 0 0 / 0.3);
 }
 
 :root {
-  --radius: 0.625rem;
-  --duration-exit: 150ms;
-  --duration-enter: 210ms;
-  --duration-move: 400ms;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* the dock floats this far above the bottom edge (or the home indicator, whichever is taller) */
+  --dock-offset: max(1.5rem, env(safe-area-inset-bottom));
+  /*
+   * room content needs below it to sit clear of the dock: the offset, the 50px island and a 1rem gap.
+   * kept tight on purpose: every pixel past the island is scroll a page that already fits would gain.
+   */
+  --dock-clearance: calc(var(--dock-offset) + 3.125rem + 1rem);
+
+  --section-gap: 2.5rem;
+  @media (width >= 40rem) {
+    --section-gap: 3rem;
+  }
+
+  --radius: 0.5rem;
+  --background: oklch(0.994 0 0);
+  --foreground: oklch(0.134 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.134 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.134 0 0);
+  --primary: oklch(0.134 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.961 0 0);
+  --secondary-foreground: oklch(0.134 0 0);
+  --muted: oklch(0.961 0 0);
+  --muted-foreground: oklch(0.51 0 0);
+  --accent: oklch(0.961 0 0);
+  --accent-foreground: oklch(0.134 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.97 0.01 17);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --success: oklch(0.627 0.194 149.214);
+  --border: oklch(0 0 0 / 0.1);
+  --input: oklch(0.913 0 0);
+  --input-border: oklch(0.65 0 0); /* 3.18:1 on background (WCAG 1.4.11) */
+  --ring: oklch(0.65 0 0);
+  --underline: oklch(0.789 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --surface: oklch(0.98 0 0);
+  --sidebar-foreground: oklch(0.134 0 0);
+  --sidebar-primary: oklch(0.134 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.961 0 0);
+  --sidebar-accent-foreground: oklch(0.134 0 0);
+  --sidebar-border: oklch(0.913 0 0);
+  --sidebar-ring: oklch(0.65 0 0);
+  --surface: oklch(0.961 0 0);
   --surface-foreground: var(--foreground);
-  --code: var(--surface);
+  /* Jarvis UI's layer-0: a hair off the page, so a hairline (border-muted) defines code blocks rather than a fill */
+  --code: oklch(1 0 0);
   --code-foreground: var(--surface-foreground);
-  --code-highlight: oklch(0.96 0 0);
-  --code-number: oklch(0.56 0 0);
-  --selection: oklch(0.145 0 0);
+  --border-muted: oklch(0 0 0 / 0.08);
+  --code-highlight: oklch(0.93 0 0);
+  --code-number: oklch(0.528 0 0);
+  --selection: oklch(0.134 0 0);
   --selection-foreground: oklch(1 0 0);
-}
-
-@keyframes via-blur {
-  30% {
-    filter: blur(3px);
-  }
+  --scrollbar: oklch(0 0 0 / 0.2);
+  /* tints laid over a control's own background on hover and press, so they work on any surface */
+  --hover: oklch(0 0 0 / 0.04);
+  --skeleton: oklch(0 0 0 / 0.06);
+  --skeleton-shine: oklch(1 0 0 / 0.5);
+  --pressed: oklch(0 0 0 / 0.08);
+  --primary-hover: oklch(1 0 0 / 0.12);
+  --primary-pressed: oklch(1 0 0 / 0.24);
+  /*
+   * raised buttons (adapted from Jarvis UI): a filled primary, and a lighter surface for the rest. dark mode's primary
+   * is a mid grey rather than the near-white --primary, so the sheen and the light label still read on it
+   */
+  /* secondary text on popovers and tooltips; dark mode's needs to be lighter than --muted-foreground on their surface */
+  --popover-muted-foreground: oklch(0.51 0 0);
+  --button-primary: var(--primary);
+  --button-primary-foreground: var(--primary-foreground);
+  --button-surface: oklch(1 0 0);
+  --elevation-input: 0 1px 1.5px 0 oklch(0 0 0 / 0.1), 0 0 0 0.5px oklch(0 0 0 / 0.14);
+  --elevation-button: 0 1px 1.5px 0 oklch(0 0 0 / 0.1), 0 0 0 0.5px oklch(0 0 0 / 0.14);
+  --elevation-button-primary:
+    0 1px 1.5px 0 oklch(0 0 0 / 0.2), 0 0 0 0.5px oklch(0.348 0 0),
+    inset 0 1px 2px 0 oklch(1 0 0 / 0.14), inset 0 -1px 2px 0 oklch(0 0 0 / 0.06);
+  /* sheens on raised controls, used as background images */
+  --gloss: linear-gradient(oklch(1 0 0 / 0.04), oklch(0 0 0 / 0.03));
+  --gloss-strong: linear-gradient(oklch(1 0 0 / 0.2), oklch(1 0 0 / 0));
+  /* popups that float over the page (tooltips): a soft drop plus a hairline edge */
+  --elevation-floating:
+    0 8px 16px 0 oklch(0 0 0 / 0.04), 0 4px 8px 0 oklch(0 0 0 / 0.08),
+    0 0 0 0.5px oklch(0 0 0 / 0.12);
+  /* dialogs: a deeper shadow than floating popups, over a scrim */
+  --elevation-overlay:
+    0 16px 32px 0 oklch(0 0 0 / 0.04), 0 8px 16px 0 oklch(0 0 0 / 0.08),
+    0 0 0 0.5px oklch(0 0 0 / 0.12);
+  --scrim: oklch(0 0 0 / 0.4);
 }
 
 .dark {
-  --background: oklch(0 0 0);
+  --background: oklch(0.182 0 0);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.2 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.2 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.182 0 0);
+  --secondary: oklch(0.235 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --muted: oklch(0.235 0 0);
+  --muted-foreground: oklch(0.6 0 0);
+  --accent: oklch(0.235 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.58 0.22 27);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --success: oklch(0.792 0.209 151.711);
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.15);
+  --input-border: oklch(1 0 0 / 0.35); /* 3.21:1 on background */
+  --ring: oklch(0.528 0 0);
+  --underline: oklch(0.42 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.2 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-primary: oklch(0.985 0 0);
+  --sidebar-primary-foreground: oklch(0.182 0 0);
+  --sidebar-accent: oklch(0.218 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --surface: oklch(0.2 0 0);
-  --surface-foreground: oklch(0.708 0 0);
-  --code: var(--surface);
+  --sidebar-border: oklch(0.285 0 0);
+  --sidebar-ring: oklch(0.528 0 0);
+  --surface: oklch(0.235 0 0);
+  --surface-foreground: var(--foreground);
+  --code: oklch(0.2 0 0);
   --code-foreground: var(--surface-foreground);
+  --border-muted: oklch(1 0 0 / 0.08);
   --code-highlight: oklch(0.27 0 0);
-  --code-number: oklch(0.72 0 0);
-  --selection: oklch(0.922 0 0);
-  --selection-foreground: oklch(0.205 0 0);
+  --code-number: oklch(0.65 0 0);
+  --selection: oklch(0.985 0 0);
+  --selection-foreground: oklch(0.182 0 0);
+  --scrollbar: oklch(1 0 0 / 0.2);
+  --hover: oklch(1 0 0 / 0.06);
+  --skeleton: oklch(1 0 0 / 0.06);
+  --skeleton-shine: oklch(1 0 0 / 0.04);
+  --pressed: oklch(1 0 0 / 0.1);
+  --primary-hover: oklch(0 0 0 / 0.24);
+  --primary-pressed: oklch(0 0 0 / 0.4);
+  --popover-muted-foreground: oklch(0.7 0 0); /* 6.8:1 on --popover */
+  --button-primary: oklch(0.475 0 0);
+  --button-primary-foreground: oklch(1 0 0);
+  --button-surface: oklch(0.26 0 0);
+  --elevation-input: 0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
+  --elevation-button:
+    0 1px 2px 0 oklch(0 0 0 / 0.4), 0 0 0 0.5px oklch(1 0 0 / 0.2), 0 -0.5px 0 0 oklch(1 0 0 / 0.1);
+  --elevation-button-primary:
+    0 1px 2px 0 oklch(0 0 0 / 0.4), 0 0 0 0.5px oklch(1 0 0 / 0.4), 0 -0.5px 0 0 oklch(1 0 0 / 0.3);
+  --elevation-floating:
+    0 8px 16px 0 oklch(0 0 0 / 0.3), 0 4px 8px 0 oklch(0 0 0 / 0.3),
+    0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
+  --elevation-overlay:
+    0 16px 32px 0 oklch(0 0 0 / 0.3), 0 8px 16px 0 oklch(0 0 0 / 0.3),
+    0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
+  --scrim: oklch(0 0 0 / 0.6);
 }
 
 @theme {
-  --animate-wave: wave 5s ease 1s infinite;
-  --animate-marquee: marquee 30s linear infinite;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
-  @keyframes wave {
+  --animate-marquee: marquee 30s linear infinite;
+  /* a skeleton waits a moment before fading in, so one that's replaced quickly never flashes */
+  --animate-skeleton-in: skeleton-in 0.36s ease-out 0.12s both;
+  --animate-skeleton: skeleton-shimmer 2.4s linear infinite;
+  --animate-spinner-dash: spinner-dash 1.5s linear infinite;
+  /* the dock's handle nudges up twice once it has grown in, then sits still */
+  --animate-handle-peek: handle-peek 0.9s ease-out 0.55s both;
+
+  @keyframes handle-peek {
     0%,
-    30%,
+    40%,
+    76%,
     100% {
-      transform: rotate(0deg);
-    }
-    5% {
-      transform: rotate(14deg);
-    }
-    10% {
-      transform: rotate(-8deg);
-    }
-    15% {
-      transform: rotate(14deg);
+      translate: 0 0;
     }
     20% {
-      transform: rotate(-4deg);
+      translate: 0 -4px;
     }
-    25% {
-      transform: rotate(10deg);
+    58% {
+      translate: 0 -2px;
+    }
+  }
+
+  @keyframes skeleton-in {
+    0% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes skeleton-shimmer {
+    0% {
+      translate: 0 0;
+    }
+    to {
+      translate: calc(200vw * var(--skeleton-direction, 1)) 0;
+    }
+  }
+
+  @keyframes spinner-dash {
+    0% {
+      stroke-dasharray: 0 150;
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: 42 150;
+      stroke-dashoffset: -16;
+    }
+    to {
+      stroke-dasharray: 42 150;
+      stroke-dashoffset: -59;
     }
   }
 
@@ -196,8 +352,34 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-weight: var(--font-weight-normal);
+    text-rendering: geometricPrecision;
+    /* keeps focused and anchored elements clear of the fixed dock */
+    scroll-padding-block-end: var(--dock-clearance);
+    /* a centered column shouldn't jump sideways between pages that scroll and pages that don't */
+    scrollbar-gutter: stable;
+  }
+
+  /*
+   * scrollbars: a thin neutral thumb on no track, tinted from the foreground so it reads the same over
+   * the page and over code blocks; inherited, so every scroll container picks it up
+   */
+  :root {
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+  * {
+    scrollbar-width: thin;
+  }
+
+  /* the true italic is its own lazily-loaded family (see lib/fonts.ts) */
+  :is(em, i, cite, dfn, var, address, .italic):not(:where(code, pre, kbd, samp) *) {
+    font-family: var(--font-inter-italic), var(--font-sans);
+  }
   body {
     @apply bg-background text-foreground;
+    /* lets the dock follow a note's article timeline from outside it */
+    timeline-scope: --article;
   }
 
   ::selection {
@@ -210,130 +392,169 @@
     cursor: pointer;
   }
 
-  /*
-   * Live root: hide the frozen old snapshot and show the new one un-animated, so unnamed content
-   * swaps instantly instead of stacking both snapshots at full opacity (they blend with
-   * plus-lighter) while page-level groups animate above it.
-   */
-  ::view-transition-old(root) {
-    display: none;
+  a:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
   }
-  ::view-transition-new(root) {
-    animation: none;
-  }
+}
 
-  ::view-transition-old(.fade-out) {
-    --tw-exit-blur: 3px;
-    --tw-exit-opacity: 0;
-    animation: var(--duration-exit) ease-in forwards exit;
-  }
-  ::view-transition-new(.fade-in) {
-    --tw-enter-blur: 3px;
-    --tw-enter-opacity: 0;
-    animation: var(--duration-enter) ease-out var(--duration-exit) both enter;
-  }
+/* content that opts into reading progress names the timeline the progress bars follow; the dock shows them only
+   while such content is on the page (the reading: variant) */
+[data-reading-progress] {
+  view-timeline-name: --article;
+}
 
-  ::view-transition-new(.slide-from-right) {
-    --tw-enter-opacity: 0;
-    --tw-enter-translate-x: 60px;
-    animation: var(--duration-move) ease-in-out both enter;
+/* fills as the reader moves through that content; browsers without scroll-driven animations leave it empty */
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
   }
-  ::view-transition-old(.slide-to-left) {
-    --tw-exit-opacity: 0;
-    --tw-exit-translate-x: -60px;
-    animation: var(--duration-exit) ease-in both exit;
+  to {
+    transform: scaleX(1);
   }
+}
 
-  ::view-transition-new(.slide-from-left) {
-    --tw-enter-opacity: 0;
-    --tw-enter-translate-x: -60px;
-    animation: var(--duration-move) ease-in-out both enter;
-  }
-  ::view-transition-old(.slide-to-right) {
-    --tw-exit-opacity: 0;
-    --tw-exit-translate-x: 60px;
-    animation: var(--duration-exit) ease-in both exit;
-  }
+@utility reading-progress {
+  transform: scaleX(0);
+  transform-origin: left;
 
-  ::view-transition-old(.nav-forward) {
-    --tw-exit-opacity: 0;
-    --tw-exit-translate-x: -60px;
-    animation: var(--duration-exit) ease-in both exit;
+  @supports (animation-timeline: view()) {
+    animation: reading-progress linear both;
+    animation-timeline: --article;
+    animation-range: contain 0% contain 100%;
   }
-  ::view-transition-new(.nav-forward) {
-    --tw-enter-opacity: 0;
-    --tw-enter-translate-x: 60px;
-    animation: var(--duration-move) ease-in-out both enter;
-  }
+}
 
-  ::view-transition-old(.nav-back) {
-    --tw-exit-opacity: 0;
-    --tw-exit-translate-x: 60px;
-    animation: var(--duration-exit) ease-in both exit;
-  }
-  ::view-transition-new(.nav-back) {
-    --tw-enter-opacity: 0;
-    --tw-enter-translate-x: -60px;
-    animation: var(--duration-move) ease-in-out both enter;
-  }
+@utility link-subtle {
+  text-decoration-line: underline;
+  text-decoration-color: var(--underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: text-decoration-color 120ms ease;
 
-  ::view-transition-group(.morph) {
-    animation-duration: var(--duration-move);
-  }
-
-  ::view-transition-image-pair(.morph) {
-    animation-name: via-blur;
-  }
-
-  ::view-transition-group(.text-morph) {
-    animation-duration: var(--duration-move);
-  }
-  ::view-transition-old(.text-morph) {
-    display: none;
-  }
-  ::view-transition-new(.text-morph) {
-    animation: none;
-    object-fit: none;
-    object-position: left top;
-  }
-
-  ::view-transition-old(.scale-out) {
-    --tw-exit-opacity: 0;
-    --tw-exit-scale: 85%;
-    animation: var(--duration-exit) ease-in exit;
-  }
-  ::view-transition-new(.scale-in) {
-    --tw-enter-opacity: 0;
-    --tw-enter-scale: 85%;
-    animation: var(--duration-enter) ease-out var(--duration-exit) both enter;
-  }
-
-  ::view-transition-group(persistent-nav),
-  ::view-transition-group(persistent-footer) {
-    animation: none;
-    z-index: 100;
-  }
-
-  ::view-transition-old(persistent-nav),
-  ::view-transition-old(persistent-footer) {
-    display: none;
-  }
-  ::view-transition-new(persistent-nav),
-  ::view-transition-new(persistent-footer) {
-    animation: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(*),
-    ::view-transition-new(*),
-    ::view-transition-group(*) {
-      animation-delay: 0s !important;
-      animation-duration: 0s !important;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: currentColor;
     }
+  }
+}
+
+/* section headings, on pages and in prose: body size, medium weight, hairline running to the edge */
+@utility section-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: var(--spacing-stack);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+
+  &::after {
+    content: "";
+    flex: 1 1 2rem;
+    height: 1px;
+    background-color: var(--color-border);
+  }
+}
+
+/* widen what a user can press without changing how a part looks: draws the part's ::after (so the part needs a position
+   and no other after:) at least 24px each way, or reaching past its edges by a spacing step with hit-area-*, -x-* and
+   -y-*. based on Kian Bazza's hit-area utilities (https://bazza.dev/craft/2026/hit-area), by way of strudel-ui */
+@utility hit-area {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + var(--hit-area-x, 0px) * 2, --spacing(6));
+    height: max(100% + var(--hit-area-y, 0px) * 2, --spacing(6));
+    translate: -50% -50%;
+    pointer-events: inherit;
+  }
+}
+
+@utility hit-area-* {
+  &::after {
+    --hit-area-x: --spacing(--value(number));
+    --hit-area-y: --spacing(--value(number));
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + var(--hit-area-x, 0px) * 2, --spacing(6));
+    height: max(100% + var(--hit-area-y, 0px) * 2, --spacing(6));
+    translate: -50% -50%;
+    pointer-events: inherit;
+  }
+}
+
+@utility hit-area-x-* {
+  &::after {
+    --hit-area-x: --spacing(--value(number));
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + var(--hit-area-x, 0px) * 2, --spacing(6));
+    height: max(100% + var(--hit-area-y, 0px) * 2, --spacing(6));
+    translate: -50% -50%;
+    pointer-events: inherit;
+  }
+}
+
+@utility hit-area-y-* {
+  &::after {
+    --hit-area-y: --spacing(--value(number));
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + var(--hit-area-x, 0px) * 2, --spacing(6));
+    height: max(100% + var(--hit-area-y, 0px) * 2, --spacing(6));
+    translate: -50% -50%;
+    pointer-events: inherit;
   }
 }
 
 /* Prose */
 .markdown {
-  @apply prose prose-sm max-w-none prose-neutral dark:prose-invert prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-primary prose-p:text-foreground/90 prose-a:font-medium prose-a:text-primary prose-a:underline prose-a:underline-offset-4 prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:text-primary prose-code:rounded-sm prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground/80 prose-hr:border-foreground/20 prose-blockquote:[&_p]:text-foreground/75 [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
+  @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-xs prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
+
+  font-size: var(--text-md);
+  line-height: 1.65;
+  letter-spacing: var(--text-md--letter-spacing);
+
+  & a {
+    text-decoration-color: var(--underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    transition: text-decoration-color 120ms ease;
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+  }
+
+  & h2 {
+    @apply section-heading;
+    margin-top: 2.5em;
+    margin-bottom: 1em;
+    font-size: 1em;
+    line-height: 1.5;
+  }
+
+  & h3,
+  & h4 {
+    margin-top: 2em;
+    margin-bottom: 0.75em;
+    font-size: 1em;
+    line-height: 1.5;
+  }
+
+  /* the same size as h3, so it steps down in color instead */
+  & h4 {
+    color: var(--color-muted-foreground);
+  }
 }

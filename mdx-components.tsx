@@ -14,6 +14,10 @@ import { cn } from "@/lib/utils";
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
   return {
     ...components,
+    // wraps the whole compiled document, on standalone MDX pages and notes alike
+    wrapper: ({ children }: { children?: React.ReactNode }) => (
+      <div className="markdown">{children}</div>
+    ),
     a: ({ href, rel, target, children, ...rest }: React.ComponentProps<typeof Link>) => {
       const isExternal = typeof href === "string" && !["/", "#"].includes(href[0]);
       if (isExternal) {
@@ -45,7 +49,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
           width={imageWidth}
           height={imageHeight}
           className={cn(
-            "mx-auto my-8 block h-auto max-w-full rounded-sm",
+            "mx-auto my-8 block h-auto max-w-full rounded-md",
             "[&+em]:-mt-4 [&+em]:block [&+em]:text-center [&+em]:text-[0.875em] [&+em]:leading-normal [&+em]:font-medium [&+em]:text-muted-foreground [&+em]:not-italic",
             className,
           )}

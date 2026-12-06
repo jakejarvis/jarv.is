@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 
 import { PageTitle } from "@/components/layout/page-title";
-import { DirectionalTransition } from "@/components/page-transition";
 import { PostStats, PostStatsSkeleton } from "@/components/post-stats";
 import authorConfig from "@/lib/config/author";
 import { createMetadata } from "@/lib/metadata";
-import { type FrontMatter, getFrontMatter, POSTS_DIR } from "@/lib/posts";
+import { getPosts, type Post, POSTS_DIR } from "@/lib/posts";
 
 export const metadata = createMetadata({
   title: "Notes",
@@ -14,13 +13,23 @@ export const metadata = createMetadata({
   canonical: `/${POSTS_DIR}`,
 });
 
-const PostsList = () => {
-  const posts = getFrontMatter();
+type FormattedPost = Post & {
+  dateISO: string;
+  dateTitle: string;
+  dateDisplay: string;
+};
 
-  const formattedPosts = posts.map((post) => {
+const groupPostsByYear = (): [string, FormattedPost[]][] => {
+  const postsByYear = new Map<string, FormattedPost[]>();
+
+  // posts arrive reverse chronologically, and Map keeps insertion order, so years come out newest first
+  for (const post of getPosts()) {
     const d = new Date(post.date);
-    return Object.assign(post, {
-      year: d.getUTCFullYear(),
+    const year = String(d.getUTCFullYear());
+
+    const yearPosts = postsByYear.get(year) ?? [];
+    yearPosts.push({
+      ...post,
       dateISO: d.toISOString(),
       dateTitle: d.toLocaleString("en-US", {
         month: "short",
@@ -35,70 +44,50 @@ const PostsList = () => {
         day: "numeric",
       }),
     });
-  });
-
-  const postsByYear: {
-    [year: string]: (FrontMatter & {
-      year: number;
-      dateISO: string;
-      dateTitle: string;
-      dateDisplay: string;
-    })[];
-  } = {};
-
-  for (const post of formattedPosts) {
-    if (!postsByYear[post.year]) {
-      postsByYear[post.year] = [];
-    }
-    postsByYear[post.year].push(post);
+    postsByYear.set(year, yearPosts);
   }
 
-  const sections: React.ReactNode[] = [];
-
-  Object.entries(postsByYear).forEach(([year, yearPosts]) => {
-    sections.push(
-      <section className="my-8 first-of-type:mt-0 last-of-type:mb-0" key={year}>
-        <h2 id={year} className="mt-0 mb-4 text-xl font-semibold">
-          {year}
-        </h2>
-        <ul className="space-y-4">
-          {yearPosts.map(({ slug, dateISO, dateTitle, dateDisplay, title, htmlTitle }) => (
-            <li className="flex text-sm leading-relaxed" key={slug}>
-              <span className="w-18 shrink-0 text-muted-foreground md:w-22">
-                <time dateTime={dateISO} title={dateTitle} suppressHydrationWarning>
-                  {dateDisplay}
-                </time>
-              </span>
-              <div className="space-x-2">
-                <ViewTransition name={`note-title-${slug}`} share="text-morph" default="none">
-                  <Link
-                    href={`/${POSTS_DIR}/${slug}`}
-                    transitionTypes={["nav-forward"]}
-                    dangerouslySetInnerHTML={{ __html: htmlTitle || title }}
-                    className="mr-2.5 underline-offset-4 hover:underline"
-                  />
-                </ViewTransition>
-
-                <Suspense fallback={<PostStatsSkeleton />}>
-                  <PostStats slug={`${POSTS_DIR}/${slug}`} />
-                </Suspense>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>,
-    );
-  });
-
-  // grouped posts enter this component ordered chronologically -- we want reverse chronological
-  return <>{sections.toReversed()}</>;
+  return [...postsByYear.entries()];
 };
 
 const Page = () => (
-  <DirectionalTransition>
-    <PageTitle canonical="/notes">Notes</PageTitle>
-    <PostsList />
-  </DirectionalTransition>
+  <>
+    <PageTitle canonical={`/${POSTS_DIR}`}>Notes</PageTitle>
+
+    <div className="flex flex-col gap-section">
+      {groupPostsByYear().map(([year, yearPosts]) => (
+        <section key={year} aria-labelledby={`year-${year}`}>
+          <h2 id={`year-${year}`} className="section-heading tabular-nums">
+            {year}
+          </h2>
+          <ul className="flex flex-col gap-list">
+            {yearPosts.map(({ slug, dateISO, dateTitle, dateDisplay, title, htmlTitle }) => (
+              <li key={slug} className="flex items-baseline gap-4">
+                <time
+                  dateTime={dateISO}
+                  title={dateTitle}
+                  className="w-16 shrink-0 whitespace-nowrap text-muted-foreground tabular-nums"
+                  suppressHydrationWarning
+                >
+                  {dateDisplay}
+                </time>
+                <Link
+                  href={`/${POSTS_DIR}/${slug}`}
+                  dangerouslySetInnerHTML={{ __html: htmlTitle || title }}
+                  className="min-w-0 flex-1 underline decoration-transparent decoration-1 underline-offset-2 transition-[text-decoration-color] duration-120 ease-out hover:decoration-foreground"
+                />
+                <span className="hidden shrink-0 text-right text-muted-foreground sm:block">
+                  <Suspense fallback={<PostStatsSkeleton />}>
+                    <PostStats slug={`${POSTS_DIR}/${slug}`} />
+                  </Suspense>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </>
 );
 
 export default Page;

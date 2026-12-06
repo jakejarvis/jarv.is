@@ -65,6 +65,7 @@ No test suite exists. Validate changes via `pnpm lint`, `pnpm fmt:check` and `pn
 - Arrow function components, **named exports** gathered at the end of the file (`export { Button, buttonVariants };`). Default exports only where Next.js requires them (`page.tsx`, `layout.tsx`, route files) and for config objects in `lib/config/`.
 - Props destructured in parameters
 - Use `cn()` from `@/lib/utils` for className merging
+- Color icons with a solid token (`text-foreground`, `text-muted-foreground`), never an alpha color like `text-foreground/55`: an alpha color paints each stroke translucent, so overlapping strokes show as brighter seams. To fade a whole icon, use `opacity-*` on the element, which composites it as one layer
 - Follow shadcn/ui patterns for UI components
 
 ```typescript
@@ -167,3 +168,21 @@ drizzle/              # Generated SQL migrations (do not hand-edit)
 - **Zod** for schema validation
 - **MDX** for blog content with remark/rehype plugins
 - **content-collections** for loading and validating MDX notes
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -1,5 +1,15 @@
+import { IconMessages } from "@tabler/icons-react";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { auth } from "@/lib/auth";
 import { type CommentUser, type CommentWithUser, getComments } from "@/lib/data/comments";
 
@@ -8,11 +18,16 @@ import { CommentThread } from "./comment-thread";
 import { SignIn } from "./sign-in";
 
 const Comments = async ({ slug }: { slug: string }) => {
+  const requestHeaders = await headers();
+
+  // Better Auth checks session expiry with Date.now(). With partialPrefetching, headers() resolves
+  // during prefetch prerenders, so io() is what keeps that clock read (and the comments query) out
+  // of every prerender.
+  await io();
+
   // independent queries -- run them in parallel
   const [session, comments] = await Promise.all([
-    auth.api.getSession({
-      headers: await headers(),
-    }),
+    auth.api.getSession({ headers: requestHeaders }),
     getComments(slug),
   ]);
 
@@ -34,20 +49,25 @@ const Comments = async ({ slug }: { slug: string }) => {
   );
 
   const rootComments = commentsByParentId.root || [];
+  const callbackPath = `/${slug}#comments`;
 
   return (
     <>
       {currentUser ? (
         <NewCommentForm slug={slug} currentUser={currentUser} />
       ) : (
-        <div className="flex flex-col items-center justify-center gap-y-4 rounded-lg bg-muted/40 p-6">
-          <p className="text-center font-medium">Join the discussion by signing in:</p>
-          <SignIn callbackPath={`/${slug}#comments`} />
-        </div>
+        // stands where the comment box would be, on the same surface; with no comments yet, the empty state below
+        // offers sign-in instead
+        rootComments.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-md bg-card py-2.5 pr-2.5 pl-3.5 shadow-input">
+            <p className="text-muted-foreground">Sign in to join the discussion.</p>
+            <SignIn callbackPath={callbackPath} />
+          </div>
+        )
       )}
 
       {rootComments.length > 0 ? (
-        <div className="space-y-6">
+        <div className="mt-8 flex flex-col gap-7">
           {rootComments.map((comment: CommentWithUser) => (
             <CommentThread
               key={comment.id}
@@ -59,9 +79,20 @@ const Comments = async ({ slug }: { slug: string }) => {
           ))}
         </div>
       ) : (
-        <div className="py-8 text-center text-lg font-medium text-foreground/80">
-          Be the first to comment!
-        </div>
+        <Empty className={currentUser ? "mt-4 py-7" : "py-7"}>
+          <EmptyHeader>
+            <EmptyMedia>
+              <IconMessages stroke={1.5} />
+            </EmptyMedia>
+            <EmptyTitle>No comments yet</EmptyTitle>
+            <EmptyDescription>Be the first to share your thoughts.</EmptyDescription>
+          </EmptyHeader>
+          {!currentUser && (
+            <EmptyContent>
+              <SignIn callbackPath={callbackPath} />
+            </EmptyContent>
+          )}
+        </Empty>
       )}
     </>
   );

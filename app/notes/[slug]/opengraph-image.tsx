@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 
 import authorConfig from "@/lib/config/author";
-import { getFrontMatter, getSlugs, POSTS_DIR } from "@/lib/posts";
+import { getPost, getSlugs, POSTS_DIR } from "@/lib/posts";
 
 const loadGoogleFont = async (font: string, weight: number): Promise<ArrayBuffer> => {
   const url = `https://fonts.googleapis.com/css2?family=${font}:wght@${weight}`;
@@ -71,19 +71,19 @@ export const generateStaticParams = () =>
 
 const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
   const { slug } = await params;
-  const frontmatter = getFrontMatter(slug);
-  if (!frontmatter) notFound();
+  const post = getPost(slug);
+  if (!post) notFound();
 
   const [postImage, avatarImage, sansRegular, sansMedium, monoRegular] = await Promise.all([
-    frontmatter.image ? getLocalImage(`${POSTS_DIR}/${slug}/${frontmatter.image}`) : null,
+    post.image ? getLocalImage(`${POSTS_DIR}/${slug}/${post.image}`) : null,
     getLocalImage("app/avatar.jpg"),
-    loadGoogleFont("Schibsted Grotesk", 400),
-    loadGoogleFont("Schibsted Grotesk", 500),
+    loadGoogleFont("Inter", 400),
+    loadGoogleFont("Inter", 500),
     loadGoogleFont("JetBrains Mono", 400),
   ]);
 
   const hasImage = Boolean(postImage);
-  const titleLength = frontmatter.title.length;
+  const titleLength = post.title.length;
   const titleSize = hasImage
     ? titleLength > 76
       ? 38
@@ -95,14 +95,11 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
       : titleLength > 60
         ? 64
         : 72;
-  const publishedAt = new Date(frontmatter.date).toLocaleDateString(
-    process.env.NEXT_PUBLIC_SITE_LOCALE,
-    {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    },
-  );
+  const publishedAt = new Date(post.date).toLocaleDateString(process.env.NEXT_PUBLIC_SITE_LOCALE, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   return new ImageResponse(
     <div
@@ -113,7 +110,7 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
         padding: "52px 64px 46px",
         backgroundColor: "#ffffff",
         color: "#171717",
-        fontFamily: "Schibsted Grotesk",
+        fontFamily: "Inter",
       }}
     >
       <div
@@ -176,7 +173,7 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
               lineClamp: 5,
             }}
           >
-            {frontmatter.title}
+            {post.title}
           </div>
         </div>
 
@@ -246,13 +243,13 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
       ...size,
       fonts: [
         {
-          name: "Schibsted Grotesk",
+          name: "Inter",
           data: sansRegular,
           style: "normal",
           weight: 400,
         },
         {
-          name: "Schibsted Grotesk",
+          name: "Inter",
           data: sansMedium,
           style: "normal",
           weight: 500,

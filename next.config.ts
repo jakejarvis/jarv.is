@@ -1,10 +1,12 @@
+import { withContentCollections } from "@content-collections/next";
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
-  pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
+  pageExtensions: ["js", "jsx", "ts", "tsx", "mdx"],
   images: {
     qualities: [50, 75, 100],
     remotePatterns: [
@@ -122,37 +124,12 @@ const nextConfig = {
   ],
 } satisfies NextConfig;
 
-const nextPlugins: Array<
-  (config: NextConfig) => NextConfig | [(config: NextConfig) => NextConfig, any]
-> = [
-  require("@next/mdx")({
-    options: {
-      remarkPlugins: [
-        "remark-frontmatter",
-        "remark-mdx-frontmatter",
-        "remark-gfm",
-        "remark-smartypants",
-      ],
-      rehypePlugins: [
-        "rehype-unwrap-images",
-        "rehype-slug",
-        [
-          "rehype-wrapper",
-          {
-            className: "markdown",
-          },
-        ],
-        "rehype-mdx-code-props",
-        "rehype-mdx-import-media",
-      ],
-    },
-  }),
-  // content-collections must be last; see https://www.content-collections.dev/docs/adapter/next#installation
-  require("@content-collections/next").withContentCollections,
-];
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ["remark-frontmatter", "remark-gfm", "remark-smartypants"],
+    rehypePlugins: ["rehype-unwrap-images", "rehype-slug", "rehype-mdx-import-media"],
+  },
+});
 
-export default (): NextConfig =>
-  nextPlugins.reduce(
-    (acc, plugin) => (Array.isArray(plugin) ? plugin[0](acc, plugin[1]) : plugin(acc)),
-    nextConfig,
-  );
+// content-collections must be outermost; see https://www.content-collections.dev/docs/adapter/next#installation
+export default withContentCollections(withMDX(nextConfig));

@@ -1,23 +1,21 @@
+import { glob } from "node:fs/promises";
 import path from "node:path";
 
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
-import { glob } from "tinyglobby";
 
-import { getFrontMatter } from "@/lib/posts";
+import { getPosts } from "@/lib/posts";
 
 const getStaticRoutes = async (): Promise<string[]> => {
   "use cache";
   cacheLife("max");
 
-  return glob("**/page.{tsx,mdx}", {
-    cwd: path.join(process.cwd(), "app"),
-    expandDirectories: false,
-    ignore: [
-      // don't include dynamic routes or route groups
-      "**/{\\[*\\],\\(*\\)}/page.{tsx,mdx}",
-    ],
-  });
+  const pages = await Array.fromAsync(
+    glob("**/page.{tsx,mdx}", { cwd: path.join(process.cwd(), "app") }),
+  );
+
+  // don't include dynamic routes or route groups
+  return pages.filter((page) => !/(^|\/)(\[[^/]*\]|\([^/]*\))\/page\.(tsx|mdx)$/.test(page));
 };
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
@@ -34,7 +32,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   ];
 
   const staticRoutes = await getStaticRoutes();
-  const frontmatter = getFrontMatter();
+  const posts = getPosts();
 
   // normalize static routes and blog slugs to be absolute URLs
   staticRoutes.forEach((route) => {
@@ -49,8 +47,8 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     });
   });
 
-  // enrich blog entries with frontmatter dates
-  frontmatter.forEach((post) => {
+  // enrich blog entries with their dates
+  posts.forEach((post) => {
     routes.push({
       url: post.permalink,
       lastModified: new Date(post.date),

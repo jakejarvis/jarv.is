@@ -1,8 +1,10 @@
 "use client";
 
-import NumberFlow from "@number-flow/react";
+import { IconEye } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
+import { SkeletonText } from "@/components/ui/skeleton";
+import { formatCount, formatNumber, pluralize } from "@/lib/format";
 import { incrementViews } from "@/lib/server/views";
 
 const ViewCounter = ({ slug }: { slug: string }) => {
@@ -21,16 +23,36 @@ const ViewCounter = ({ slug }: { slug: string }) => {
       });
   }, [slug]);
 
-  if (error) {
-    return <span title="Error getting views! :(">?</span>;
-  }
+  const label = error
+    ? "Unable to load view count"
+    : views === null
+      ? undefined
+      : formatCount(views, "view");
 
+  // the eye shows from the first frame, so only the number is ever missing
   return (
-    <NumberFlow
-      className={views === null ? "motion-safe:animate-pulse" : undefined}
-      locales={process.env.NEXT_PUBLIC_SITE_LOCALE}
-      value={views ?? 0}
-    />
+    <span
+      className="inline-flex items-baseline gap-1"
+      title={label}
+      aria-busy={views === null && !error ? true : undefined}
+    >
+      <IconEye stroke={1.5} className="size-3.5 shrink-0 self-center" aria-hidden="true" />
+      {error ? (
+        <>
+          ?<span className="sr-only"> views</span>
+        </>
+      ) : views === null ? (
+        <>
+          <SkeletonText chars={3} />
+          <span className="sr-only">Loading views</span>
+        </>
+      ) : (
+        <>
+          {formatNumber(views)}
+          <span className="sr-only"> {pluralize(views, "view")}</span>
+        </>
+      )}
+    </span>
   );
 };
 

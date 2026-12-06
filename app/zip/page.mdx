@@ -3,8 +3,6 @@ import { createMetadata } from "@/lib/metadata";
 
 import backgroundImg from "./sundar.jpg";
 
-export { FadeTransition as default } from "@/components/page-transition";
-
 export const metadata = createMetadata({
   title: "fuckyougoogle.zip 🖕",
   description: "This is a horrible idea.",
@@ -13,12 +11,12 @@ export const metadata = createMetadata({
 
 export const Terminal = () => (
   <div
-    className="not-prose relative mx-auto my-6 w-full rounded-lg bg-center bg-no-repeat"
+    className="not-prose relative mx-auto my-6 w-full rounded-md bg-center bg-no-repeat"
     style={{
       backgroundImage: `url(${backgroundImg.src})`,
     }}
   >
-    <code className="border-ring block rounded-lg border border-solid bg-black/60 p-4 text-sm break-all text-white/90 backdrop-blur-sm backdrop-saturate-150">
+    <code className="border-ring block rounded-md border border-solid bg-black/60 p-4 text-sm break-all text-white/90 backdrop-blur-sm backdrop-saturate-150">
       <span style={{ color: "#f95757" }}>sundar</span>@
       <span style={{ color: "#3b9dd2" }}>google</span>:<span style={{ color: "#78df55" }}>~</span>${" "}
       <span style={{ color: "#d588fb" }}>mv</span> /root

@@ -1,0 +1,615 @@
+"use client";
+
+import {
+  IconAlertCircle,
+  IconCheck,
+  IconCircleHalf2,
+  IconCode,
+  IconHome,
+  IconInfoCircle,
+  IconLink,
+  IconNotes,
+  IconX,
+} from "@tabler/icons-react";
+import { useTheme } from "next-themes";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import { toast, useToasts } from "@/components/ui/toast";
+import type { ToastMessage } from "@/components/ui/toast";
+import {
+  createTooltipHandle,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  TooltipViewport,
+} from "@/components/ui/tooltip";
+import type { TooltipHandle } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+
+/** an expanded error shrinks back to an alert icon after this long, unless the pointer or focus is on it */
+const ERROR_COLLAPSE_MS = 6000;
+/** steady downward scroll before the island tucks away, so a short nudge leaves it in place */
+const HIDE_THRESHOLD = 160;
+/** upward scroll before it returns; kept short so it comes back as soon as the reader asks */
+const SHOW_THRESHOLD = 24;
+/** distance from the top or bottom of the page where the island always shows */
+const EDGE_ZONE = 64;
+
+/** hover this long before a key's label shows; once one shows, the label follows the pointer between keys at once */
+const TOOLTIP_DELAY_MS = 500;
+/** clears the glass: keys sit 5px inside the island's edge */
+const TOOLTIP_OFFSET = 9;
+
+/** the island's sliding, hiding and resizing curve */
+const islandEase = "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]";
+
+const itemClassName = cn(
+  "relative flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground",
+  "transition-[color,scale] duration-100 ease-out hover:text-foreground active:scale-[0.96]",
+  // zero offset keeps the ring inside the island's 4px padding, which clips anything further out
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-foreground",
+  "aria-[current=page]:text-foreground",
+);
+
+/** 18px at a 1.75 stroke sits closer to Inter's 440 weight than Tabler's default 16px at 2 */
+const iconProps = { stroke: 1.75, className: "size-[18px] shrink-0", "aria-hidden": true } as const;
+/** message icons sit beside 13px text, so they stay at 16px with the same stroke */
+const messageIconProps = {
+  stroke: 1.75,
+  className: "size-4 shrink-0",
+  "aria-hidden": true,
+} as const;
+
+/**
+ * A 1px edge lit from above: masked down to the border ring of a `p-px` overlay, brightest at the
+ * top in dark mode and darkest at the bottom in light mode.
+ */
+const specularEdgeClassName = cn(
+  "pointer-events-none absolute rounded-[inherit] p-px",
+  "[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]",
+  "bg-linear-to-b from-foreground/6 via-foreground/9 to-foreground/16",
+  "dark:from-foreground/22 dark:via-foreground/8 dark:to-foreground/3",
+);
+
+const navItems = [
+  {
+    label: "Home",
+    href: "/",
+    Icon: IconHome,
+    isCurrent: (pathname: string) => pathname === "/",
+  },
+  {
+    label: "Notes",
+    href: "/notes",
+    Icon: IconNotes,
+    isCurrent: (pathname: string) => pathname === "/notes" || pathname.startsWith("/notes/"),
+  },
+  {
+    label: "Projects",
+    href: "/projects",
+    Icon: IconCode,
+    isCurrent: (pathname: string) => pathname === "/projects",
+  },
+] as const;
+
+type Size = { width: number; height: number };
+
+const measure = (element: HTMLElement): Size => ({
+  width: element.offsetWidth,
+  height: element.offsetHeight,
+});
+
+type DockTooltip = TooltipHandle<string>;
+
+const ThemeButton = ({ tooltip }: { tooltip: DockTooltip }) => {
+  const { resolvedTheme, setTheme } = useTheme();
+  const next = resolvedTheme === "dark" ? "light" : "dark";
+
+  // the resolved theme is unknown on the server, so the label stays theme-neutral to hydrate cleanly; the
+  // tooltip only renders on the client, so it can name the theme
+  return (
+    <TooltipTrigger
+      handle={tooltip}
+      payload={`Switch to ${next} theme`}
+      delay={TOOLTIP_DELAY_MS}
+      render={
+        <button
+          type="button"
+          onClick={() => setTheme(next)}
+          aria-label="Toggle light and dark theme"
+          className={itemClassName}
+        />
+      }
+    >
+      <IconCircleHalf2 {...iconProps} />
+    </TooltipTrigger>
+  );
+};
+
+/** an icon swap on a nav key: the outgoing icon shrinks and blurs away as the incoming one settles in its place */
+const swapClassName =
+  "transition-[opacity,scale,filter] duration-200 ease-out-quint motion-reduce:transition-opacity";
+const swappedOutClassName = "opacity-0 motion-safe:scale-50 motion-safe:blur-[2px]";
+
+const CopyLinkButton = ({ copied, tooltip }: { copied: boolean; tooltip: DockTooltip }) => {
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.add({ title: "Link copied", type: "success", id: "dock-copy-link" });
+    } catch (error) {
+      console.error("[dock] failed to copy link:", error);
+      toast.add({
+        title: "Unable to copy the link. Copy it from the address bar.",
+        type: "error",
+        id: "dock-copy-link-error",
+      });
+    }
+  };
+
+  return (
+    <TooltipTrigger
+      handle={tooltip}
+      payload="Copy link"
+      delay={TOOLTIP_DELAY_MS}
+      render={
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label="Copy link to this page"
+          // the check shows the copy landed when the island keeps the navigation up for a keyboard user (see Dock)
+          className={cn(itemClassName, "grid place-items-center *:col-start-1 *:row-start-1")}
+        />
+      }
+    >
+      <IconLink
+        {...iconProps}
+        className={cn(iconProps.className, swapClassName, copied && swappedOutClassName)}
+      />
+      <IconCheck
+        {...iconProps}
+        className={cn(iconProps.className, swapClassName, !copied && swappedOutClassName)}
+      />
+    </TooltipTrigger>
+  );
+};
+
+const MessageIcon = ({ type }: { type: ToastMessage["type"] }) => {
+  if (type === "error") {
+    return (
+      <IconAlertCircle
+        {...messageIconProps}
+        className={cn(messageIconProps.className, "text-destructive")}
+      />
+    );
+  }
+
+  if (type === "success") {
+    return <IconCheck {...messageIconProps} />;
+  }
+
+  return <IconInfoCircle {...messageIconProps} />;
+};
+
+/** hides the island while the reader scrolls down and brings it back on the way up or near either end */
+const useScrollHidden = () => {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY);
+    let travel = 0;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      lastY = y;
+
+      const nearTop = y < EDGE_ZONE;
+      const nearEnd = y + window.innerHeight >= document.documentElement.scrollHeight - EDGE_ZONE;
+      if (nearTop || nearEnd) {
+        travel = 0;
+        setHidden(false);
+        return;
+      }
+
+      // travel resets whenever the direction flips, so small jitters never toggle the island
+      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
+      if (travel > HIDE_THRESHOLD) setHidden(true);
+      if (travel < -SHOW_THRESHOLD) setHidden(false);
+    };
+
+    const handleScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return [hidden, setHidden] as const;
+};
+
+/**
+ * Frosted-glass island fixed to the bottom of every page. It holds site navigation, theme and
+ * copy link; changes shape to show messages from `toast`; follows reading progress on notes; and
+ * tucks away behind a handle while the reader scrolls down.
+ */
+const Dock = () => {
+  const pathname = usePathname();
+  const messages = useToasts();
+  // one tooltip for every key, so it glides from key to key instead of each waiting out its own delay
+  const [tooltip] = useState(() => createTooltipHandle<string>());
+
+  const islandRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const messageRef = useRef<HTMLDivElement>(null);
+  const dismissRef = useRef<HTMLButtonElement>(null);
+  const focusDismissRef = useRef(false);
+
+  const [scrollHidden, setScrollHidden] = useScrollHidden();
+  const [hovered, setHovered] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [focusInMessage, setFocusInMessage] = useState(false);
+  const [keyboardInNav, setKeyboardInNav] = useState(false);
+  const [sizes, setSizes] = useState<{ nav: Size; message: Size }>();
+
+  // the newest success (or info) shows briefly; the newest error opens, then shrinks to an icon. a success waits
+  // while a keyboard user is in the navigation, since covering it would hide their focus ring: the live region
+  // still announces it, and copy link swaps to a check in place
+  const latestTransient = messages.findLast((message) => message.type !== "error");
+  const transient = keyboardInNav ? undefined : latestTransient;
+  const error = messages.findLast((message) => message.type === "error");
+  const linkCopied = messages.some((message) => message.id === "dock-copy-link");
+
+  const [seenErrorKey, setSeenErrorKey] = useState<number>();
+  const [errorOpen, setErrorOpen] = useState(false);
+  if (error && error.key !== seenErrorKey) {
+    setSeenErrorKey(error.key);
+    setErrorOpen(true);
+  }
+
+  const active = transient ?? (error && errorOpen ? error : undefined);
+  const mode = active ? "message" : "nav";
+
+  // keeps the last message rendered while it fades out
+  const [shown, setShown] = useState<ToastMessage>();
+  if (active && active.key !== shown?.key) {
+    setShown(active);
+  }
+
+  // a new page starts with the island in view
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setScrollHidden(false);
+  }
+
+  // the highlight stays where it last was on pages outside the nav, so it fades instead of sliding
+  const currentIndex = navItems.findIndex(({ isCurrent }) => isCurrent(pathname));
+  const [highlightIndex, setHighlightIndex] = useState(Math.max(currentIndex, 0));
+  if (currentIndex >= 0 && currentIndex !== highlightIndex) {
+    setHighlightIndex(currentIndex);
+  }
+
+  const isHidden = scrollHidden && mode === "nav" && !focusWithin;
+
+  // the handle's peek teaches that it's there, so it plays once per visit: the dock stays mounted across pages, and
+  // a peek that has started counts as seen once the handle goes away again
+  const [peekStarted, setPeekStarted] = useState(false);
+  const [peeked, setPeeked] = useState(false);
+  const [wasHidden, setWasHidden] = useState(isHidden);
+  if (isHidden !== wasHidden) {
+    setWasHidden(isHidden);
+    if (!isHidden && peekStarted) setPeeked(true);
+  }
+  const size = sizes?.[mode];
+
+  // the island's width and height follow whichever layer is showing, so the glass can resize between them
+  useEffect(() => {
+    const nav = navRef.current;
+    const message = messageRef.current;
+    const observer = new ResizeObserver(() => {
+      if (nav && message) setSizes({ nav: measure(nav), message: measure(message) });
+    });
+    if (nav) observer.observe(nav);
+    if (message) observer.observe(message);
+    return () => observer.disconnect();
+  }, []);
+
+  // keyed on the error, so a newer error gets its own full countdown
+  const collapseKey =
+    errorOpen && !transient && !hovered && !focusInMessage ? seenErrorKey : undefined;
+  useEffect(() => {
+    const timeout =
+      collapseKey === undefined
+        ? undefined
+        : setTimeout(() => setErrorOpen(false), ERROR_COLLAPSE_MS);
+    return () => clearTimeout(timeout);
+  }, [collapseKey]);
+
+  // an error covers the navigation, so focus there moves to its dismiss button: when it's reopened from its icon
+  // (which goes away), and when it arrives while focus is on a navigation control it would otherwise hide
+  useEffect(() => {
+    // keyed on the error too, so a newer error that replaces an open one gets the same treatment
+    if (!errorOpen || seenErrorKey === undefined) return;
+    if (focusDismissRef.current || navRef.current?.contains(document.activeElement)) {
+      focusDismissRef.current = false;
+      dismissRef.current?.focus();
+    }
+  }, [errorOpen, seenErrorKey]);
+
+  const handleFocus = (event: React.FocusEvent) => {
+    const inNav = Boolean(navRef.current?.contains(event.target));
+    setFocusWithin(true);
+    setFocusInMessage(Boolean(messageRef.current?.contains(event.target)));
+    setKeyboardInNav(inNav && event.target.matches(":focus-visible"));
+
+    // moving focus into the navigation puts the navigation back in view
+    if (inNav) {
+      if (transient) toast.close(transient.id);
+      setErrorOpen(false);
+    }
+  };
+
+  const openError = () => {
+    focusDismissRef.current = true;
+    setErrorOpen(true);
+  };
+
+  const dismissError = () => {
+    if (!error) return;
+
+    const hadFocus = islandRef.current?.contains(document.activeElement);
+    toast.close(error.id);
+    setErrorOpen(false);
+    if (hadFocus) navRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+  };
+
+  const layerClassName = "transition-opacity ease-out";
+  // the island's layers fade on their own: opacity on the island itself would cut the glass off from
+  // what's behind it (a backdrop root) and flatten the blur mid-animation
+  const fadeClassName = cn("transition-opacity", islandEase, "group-data-hidden/island:opacity-0");
+  const activeLayerClassName = "opacity-100 duration-200 delay-75";
+  const inactiveLayerClassName = "pointer-events-none opacity-0 duration-150";
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-(--dock-offset) print:hidden">
+      {/* softens the text running under the island; leaves with it so reading gets the full window */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-0 bottom-0 h-[calc(5rem+env(safe-area-inset-bottom))]",
+          "bg-linear-to-t from-background/85 via-background/45 via-45% to-transparent",
+          "transition-opacity duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+          isHidden && "opacity-0",
+        )}
+      />
+
+      <div
+        ref={islandRef}
+        data-hidden={isHidden || undefined}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={handleFocus}
+        onBlur={(event) => {
+          if (event.currentTarget.contains(event.relatedTarget)) return;
+          setFocusWithin(false);
+          setFocusInMessage(false);
+          setKeyboardInNav(false);
+        }}
+        style={size}
+        className={cn(
+          // 25px is concentric with the keys: their 20px radius, 4px of padding and this 1px edge
+          "group/island pointer-events-auto relative box-content rounded-[25px] p-px",
+          "transition-[width,height,translate]",
+          islandEase,
+          "data-hidden:pointer-events-none data-hidden:translate-y-[calc(100%+2rem)]",
+          "motion-reduce:transition-none motion-reduce:data-hidden:translate-y-0",
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0 rounded-[inherit] bg-background/70 backdrop-blur-xl backdrop-saturate-150",
+            "shadow-[0_1px_2px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
+            "dark:shadow-[0_1px_2px_rgb(0_0_0/0.3),0_12px_32px_-8px_rgb(0_0_0/0.6)]",
+            fadeClassName,
+          )}
+        />
+
+        <div
+          className={cn(
+            "relative flex size-full items-center justify-center overflow-hidden rounded-[24px]",
+            fadeClassName,
+          )}
+        >
+          <nav
+            ref={navRef}
+            aria-label="Site"
+            className={cn(
+              "group/nav relative flex shrink-0 items-center gap-0.5 p-1",
+              layerClassName,
+              mode === "nav" ? activeLayerClassName : inactiveLayerClassName,
+            )}
+          >
+            {/* a raised key under the current page; it dips with the key when that link is pressed */}
+            <span
+              aria-hidden="true"
+              style={{ translate: `calc(${highlightIndex} * 2.625rem) 0` }}
+              className={cn(
+                "absolute top-1 left-1 size-10 rounded-full",
+                "bg-card shadow-[0_0_0_0.5px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.08),0_2px_6px_rgb(0_0_0/0.06)]",
+                "dark:bg-foreground/14 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.5)]",
+                "transition-[translate,opacity,scale]",
+                islandEase,
+                "group-has-[[aria-current=page]:active]/nav:scale-[0.96] group-has-[[aria-current=page]:active]/nav:duration-100",
+                "motion-reduce:transition-opacity",
+                currentIndex < 0 && "opacity-0",
+              )}
+            />
+
+            {navItems.map(({ label, href, Icon, isCurrent }) => (
+              <TooltipTrigger
+                key={href}
+                handle={tooltip}
+                payload={label}
+                delay={TOOLTIP_DELAY_MS}
+                render={
+                  <Link
+                    href={href}
+                    aria-label={label}
+                    aria-current={isCurrent(pathname) ? "page" : undefined}
+                    className={itemClassName}
+                  />
+                }
+              >
+                <Icon {...iconProps} />
+              </TooltipTrigger>
+            ))}
+
+            <div aria-hidden="true" className="mx-1.5 h-3.5 w-px shrink-0 bg-foreground/15" />
+
+            <ThemeButton tooltip={tooltip} />
+            <CopyLinkButton copied={linkCopied} tooltip={tooltip} />
+
+            {error && !errorOpen && (
+              <TooltipTrigger
+                handle={tooltip}
+                payload="Show error"
+                delay={TOOLTIP_DELAY_MS}
+                render={
+                  <button
+                    type="button"
+                    onClick={openError}
+                    aria-label="Show error message"
+                    className={itemClassName}
+                  />
+                }
+              >
+                <IconAlertCircle
+                  {...iconProps}
+                  className={cn(iconProps.className, "text-destructive")}
+                />
+              </TooltipTrigger>
+            )}
+          </nav>
+
+          <Tooltip handle={tooltip}>
+            {({ payload }) => (
+              <TooltipContent sideOffset={TOOLTIP_OFFSET}>
+                <TooltipViewport>{payload}</TooltipViewport>
+              </TooltipContent>
+            )}
+          </Tooltip>
+
+          <div
+            ref={messageRef}
+            inert={mode === "nav"}
+            className={cn(
+              "absolute top-1/2 left-1/2 flex min-h-12 w-max max-w-[calc(100vw-2rem)] -translate-1/2 items-center gap-2.5 py-1 pl-4 text-sm",
+              shown?.type === "error" ? "pr-1" : "pr-4",
+              layerClassName,
+              mode === "message" ? activeLayerClassName : inactiveLayerClassName,
+            )}
+          >
+            {shown && (
+              <>
+                <MessageIcon type={shown.type} />
+                <span className="py-2 text-pretty">{shown.title}</span>
+                {shown.type === "error" && (
+                  <button
+                    ref={dismissRef}
+                    type="button"
+                    onClick={dismissError}
+                    aria-label="Dismiss error message"
+                    className={itemClassName}
+                  >
+                    <IconX {...messageIconProps} />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+
+        <span aria-hidden="true" className={cn(specularEdgeClassName, "inset-0", fadeClassName)} />
+
+        {/* reading progress runs inside the bottom edge, along its straight stretch between the curves, on pages
+        whose content opts in (the reading: variant) */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-x-[25px] bottom-0 hidden h-px overflow-hidden reading:block",
+            fadeClassName,
+            // a message changes the island's width, which would redraw the same percentage at a new length
+            mode === "message" && "opacity-0",
+          )}
+        >
+          <span className="block size-full reading-progress bg-foreground/70" />
+        </span>
+      </div>
+
+      {/* a pointer shortcut only: keyboard focus reaches the island's controls directly and reveals it */}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => setScrollHidden(false)}
+        className={cn(
+          // a 96 by 40 target, centered where the bar sits, so it's easy to tap with a thumb
+          "group absolute bottom-[max(0px,calc(env(safe-area-inset-bottom)-1rem))] left-1/2 flex h-10 w-24 -translate-x-1/2 items-center justify-center",
+          "transition-opacity ease-out",
+          isHidden
+            ? "pointer-events-auto opacity-100 delay-150 duration-200"
+            : "pointer-events-none opacity-0 duration-100",
+        )}
+      >
+        {/* grows out from its middle as the island slides away, in step with the handle fading in */}
+        <span
+          className={cn(
+            "relative flex transition-[scale] motion-reduce:transition-none",
+            islandEase,
+            isHidden ? "scale-x-100 delay-150" : "scale-x-50",
+          )}
+        >
+          {/* a bar ringed in the page's color and lifted on a soft shadow, so it stays clear over any content. It
+          nudges up twice to catch the eye once, and stretches a little under the pointer */}
+          <span
+            className={cn(
+              "relative h-[5px] w-11 overflow-hidden rounded-full transition-[width,background-color] duration-200 ease-out group-hover:w-13",
+              "shadow-[0_0_0_2.5px_var(--background),0_2px_8px_2px_rgb(0_0_0/0.18)]",
+              "dark:shadow-[0_0_0_2.5px_var(--background),0_2px_8px_2px_rgb(0_0_0/0.7)]",
+              // whatever shows through the bar's fill is frosted, like the island's glass
+              "backdrop-blur-md backdrop-saturate-150",
+              "bg-foreground/85 group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground",
+              // where content opts into reading progress, the bar is a track that fills at the solid bar's strength
+              "reading:bg-foreground/25 reading:group-hover:bg-foreground/35",
+              isHidden && !peeked && "motion-safe:animate-handle-peek",
+            )}
+            onAnimationStart={(event) => {
+              if (event.animationName === "handle-peek") setPeekStarted(true);
+            }}
+          >
+            <span className="absolute inset-0 hidden reading-progress bg-foreground/85 transition-colors duration-200 ease-out group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground reading:block" />
+          </span>
+        </span>
+      </button>
+
+      <output className="sr-only">
+        {latestTransient && <span key={latestTransient.key}>{latestTransient.title}</span>}
+      </output>
+      <div role="alert" className="sr-only">
+        {error && <span key={error.key}>{error.title}</span>}
+      </div>
+    </div>
+  );
+};
+
+export { Dock };

@@ -2,20 +2,6 @@ import { allPosts } from "content-collections";
 
 export type Post = (typeof allPosts)[number];
 
-/** The subset of a post's fields used for listings, metadata and the OG image (everything except the body). */
-export type FrontMatter = Pick<
-  Post,
-  | "slug"
-  | "permalink"
-  | "date"
-  | "title"
-  | "htmlTitle"
-  | "description"
-  | "tags"
-  | "image"
-  | "noComments"
->;
-
 /** Path to directory with .mdx files, relative to project root. */
 export const POSTS_DIR = "notes" as const;
 
@@ -44,36 +30,3 @@ export const getPosts = (): Post[] =>
   allPosts.toSorted(
     (post1, post2) => new Date(post2.date).getTime() - new Date(post1.date).getTime(),
   );
-
-/**
- * Returns the front matter of ALL posts, sorted reverse chronologically.
- */
-export function getFrontMatter(): FrontMatter[];
-/**
- * Returns the front matter of a given slug, or undefined if the slug does not exist.
- */
-export function getFrontMatter(slug: string): FrontMatter | undefined;
-export function getFrontMatter(slug?: string): FrontMatter[] | FrontMatter | undefined {
-  const toFrontMatter = (post: Post): FrontMatter => ({
-    slug: post.slug,
-    permalink: post.permalink,
-    date: post.date,
-    title: post.title,
-    htmlTitle: post.htmlTitle,
-    description: post.description,
-    tags: post.tags,
-    image: post.image,
-    noComments: post.noComments,
-  });
-
-  if (typeof slug === "string") {
-    const matchedPost = allPosts.find((candidate) => candidate.slug === slug);
-    return matchedPost ? toFrontMatter(matchedPost) : undefined;
-  }
-
-  if (!slug) {
-    return getPosts().map(toFrontMatter);
-  }
-
-  throw new Error("getFrontMatter() called with invalid argument.");
-}

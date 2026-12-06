@@ -1,26 +1,33 @@
 import Link from "next/link";
 
+import { Breadcrumb } from "@/components/layout/breadcrumb";
+import type { Crumb } from "@/components/layout/breadcrumb";
 import { cn } from "@/lib/utils";
 
 const PageTitle = ({
   canonical,
+  parent,
   className,
   children,
   ...rest
 }: React.ComponentProps<"h1"> & {
   canonical: string;
+  parent?: Crumb;
 }) => (
-  <h1
-    className={cn("not-prose mt-0 mb-6 text-left text-2xl font-medium lowercase", className)}
-    {...rest}
-  >
-    <Link
-      href={canonical}
-      className="text-foreground no-underline before:tracking-wider before:text-muted-foreground before:content-['./']"
+  <>
+    <Breadcrumb parent={parent} />
+    <h1
+      className={cn(
+        "not-prose mt-0 mb-section text-left text-lg font-medium text-balance",
+        className,
+      )}
+      {...rest}
     >
-      {children}
-    </Link>
-  </h1>
+      <Link href={canonical} className="text-foreground no-underline">
+        {children}
+      </Link>
+    </h1>
+  </>
 );
 
 export { PageTitle };
