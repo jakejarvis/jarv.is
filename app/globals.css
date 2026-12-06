@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "react-lite-youtube-embed/dist/LiteYouTubeEmbed.css";
-@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark *));
 
@@ -517,44 +516,141 @@
   }
 }
 
-/* Prose */
-.markdown {
-  @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-xs prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
+/*
+ * long-form content (MDX pages and notes). sizes are in em, so the whole block scales from its own font size.
+ * scoped from .prose down to any .not-prose, which embeds and components use to keep these element styles off
+ * their insides; in the components layer, so a utility class on an element inside always wins.
+ */
+@layer components {
+  .prose {
+    font-size: var(--text-md);
+    line-height: 1.65;
+    letter-spacing: var(--text-md--letter-spacing);
+    color: var(--color-foreground);
+  }
 
-  font-size: var(--text-md);
-  line-height: 1.65;
-  letter-spacing: var(--text-md--letter-spacing);
-
-  & :where(a):not(:where(.not-prose, .not-prose *)) {
-    text-decoration-color: var(--underline);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
-    transition: text-decoration-color 120ms ease;
-
-    @media (hover: hover) {
-      &:hover {
-        text-decoration-color: currentColor;
-      }
+  @scope (.prose) to (.not-prose) {
+    p {
+      margin-block: 1.25em;
     }
-  }
 
-  & :where(h2):not(:where(.not-prose, .not-prose *)) {
-    @apply section-heading;
-    margin-top: 2.5em;
-    margin-bottom: 1em;
-    font-size: 1em;
-    line-height: 1.5;
-  }
+    a {
+      @apply link-subtle;
+    }
+    a,
+    strong,
+    code {
+      color: var(--color-foreground);
+    }
+    strong {
+      font-weight: var(--font-weight-medium);
+    }
 
-  & :where(h3, h4):not(:where(.not-prose, .not-prose *)) {
-    margin-top: 2em;
-    margin-bottom: 0.75em;
-    font-size: 1em;
-    line-height: 1.5;
-  }
+    code {
+      padding: --spacing(0.5) --spacing(1);
+      border-radius: var(--radius-xs);
+      background-color: var(--color-muted);
+      font-size: 0.9em;
+    }
 
-  /* the same size as h3, so it steps down in color instead */
-  & :where(h4):not(:where(.not-prose, .not-prose *)) {
-    color: var(--color-muted-foreground);
+    h2 {
+      @apply section-heading;
+      margin-top: 2.5em;
+      margin-bottom: 1em;
+    }
+    h3,
+    h4 {
+      margin-top: 2em;
+      margin-bottom: 0.75em;
+      font-weight: var(--font-weight-medium);
+    }
+    h2,
+    h3,
+    h4 {
+      line-height: 1.5;
+    }
+    /* the same size as h3, so it steps down in color instead */
+    h4 {
+      color: var(--color-muted-foreground);
+    }
+
+    ul,
+    ol {
+      margin-block: 1.25em;
+      padding-inline-start: 1.625em;
+    }
+    ul {
+      list-style-type: disc;
+    }
+    ol {
+      list-style-type: decimal;
+    }
+    :is(ul, ol) :is(ul, ol) {
+      margin-block: 0.75em;
+    }
+    li {
+      margin-block: 0.5em;
+      padding-inline-start: 0.375em;
+    }
+    ul > li::marker {
+      color: var(--underline);
+    }
+    ol > li::marker {
+      color: var(--color-muted-foreground);
+      font-variant-numeric: tabular-nums;
+    }
+    blockquote {
+      margin-block: 1.6em;
+      padding-inline-start: 1em;
+      border-inline-start-width: 0.25rem;
+      color: var(--color-muted-foreground);
+    }
+
+    hr {
+      margin-block: 3em;
+    }
+
+    img,
+    video {
+      margin-block: 2em;
+    }
+
+    table {
+      width: 100%;
+      margin-block: 2em;
+      font-size: 0.875em;
+      line-height: 1.7;
+    }
+    thead,
+    tbody tr:not(:last-child) {
+      border-bottom-width: 1px;
+    }
+    th {
+      font-weight: var(--font-weight-medium);
+      text-align: start;
+      vertical-align: bottom;
+    }
+    th,
+    td {
+      padding: 0.5em;
+    }
+    :is(th, td):first-child {
+      padding-inline-start: 0;
+    }
+    :is(th, td):last-child {
+      padding-inline-end: 0;
+    }
+
+    /* last, so they win over the element rules above: content starts flush after a heading or rule, and the first and
+       last blocks sit flush with whatever surrounds the content */
+    :is(h2, h3, h4, hr) + * {
+      margin-top: 0;
+    }
+    :scope > :first-child {
+      margin-top: 0;
+    }
+    :scope > :last-child {
+      margin-bottom: 0;
+    }
   }
 }
