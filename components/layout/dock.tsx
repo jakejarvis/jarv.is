@@ -541,7 +541,8 @@ const Dock = () => {
         <span aria-hidden="true" className={cn(specularEdgeClassName, "inset-0", fadeClassName)} />
 
         {/* reading progress runs inside the bottom edge, along its straight stretch between the curves, on pages
-        whose content opts in (the reading: variant) */}
+        whose content opts in (the reading: variant). Both progress bars remount per page, so each binds afresh to
+        that page's article */}
         <span
           aria-hidden="true"
           className={cn(
@@ -551,7 +552,7 @@ const Dock = () => {
             mode === "message" && "opacity-0",
           )}
         >
-          <span className="block size-full reading-progress bg-foreground/70" />
+          <span key={pathname} className="block size-full reading-progress bg-foreground/70" />
         </span>
       </div>
 
@@ -597,7 +598,10 @@ const Dock = () => {
               if (event.animationName === "handle-peek") setPeekStarted(true);
             }}
           >
-            <span className="absolute inset-0 hidden reading-progress bg-foreground/85 transition-colors duration-200 ease-out group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground reading:block" />
+            <span
+              key={pathname}
+              className="absolute inset-0 hidden reading-progress bg-foreground/85 transition-colors duration-200 ease-out group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground reading:block"
+            />
           </span>
         </span>
       </button>

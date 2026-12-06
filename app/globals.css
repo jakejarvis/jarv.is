@@ -400,8 +400,9 @@
 }
 
 /* content that opts into reading progress names the timeline the progress bars follow; the dock shows them only
-   while such content is on the page (the reading: variant) */
-[data-reading-progress] {
+   while such content is on the page (the reading: variant). Content inside a hidden page leaves the name alone, so
+   exactly one element ever declares it */
+[data-reading-progress]:not([style*="display: none"], [style*="display: none"] *) {
   view-timeline-name: --article;
 }
 
