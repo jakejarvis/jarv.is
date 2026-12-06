@@ -67,6 +67,7 @@ No test suite exists. Validate changes via `pnpm lint`, `pnpm fmt:check` and `pn
 - Use `cn()` from `@/lib/utils` for className merging
 - Color icons with a solid token (`text-foreground`, `text-muted-foreground`), never an alpha color like `text-foreground/55`: an alpha color paints each stroke translucent, so overlapping strokes show as brighter seams. To fade a whole icon, use `opacity-*` on the element, which composites it as one layer
 - Follow shadcn/ui patterns for UI components
+- Nothing `position: fixed` (or an absolute child of one) may touch the bottom edge of the viewport, however narrow or transparent: iOS Safari 26+ then stops drawing the page under its floating toolbar and fills that area with a solid band. A 96px-wide, `opacity: 0` button flush with the edge was enough to trigger it, and so was the dock island sliding out across the edge (Safari keeps the band even after the element turns invisible). Keep such elements at least ~0.75rem off the edge at every point of their animations (the dock sits at `bottom: var(--dock-offset)`, its reveal handle at least `0.75rem` up, and on iOS the tucked-away island only sinks `0.75rem`), and hide edge-hugging decoration on iOS with `supports-[-webkit-touch-callout:none]:hidden`. `theme-color` no longer affects this. Check changes in the iOS Simulator's Safari: Chromium can't show it
 
 ```typescript
 const Button = ({

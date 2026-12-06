@@ -352,6 +352,7 @@
     @apply border-border outline-ring/50;
   }
   html {
+    @apply bg-background;
     font-weight: var(--font-weight-normal);
     text-rendering: geometricPrecision;
     /* keeps focused and anchored elements clear of the fixed dock */

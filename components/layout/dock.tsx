@@ -494,12 +494,13 @@ const Dock = () => {
   const inactiveLayerClassName = "pointer-events-none opacity-0 duration-150";
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-(--dock-offset) print:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-(--dock-offset) z-50 flex justify-center px-4 print:hidden">
       {/* softens the text running under the island; leaves with it so reading gets the full window */}
       <div
         aria-hidden="true"
         className={cn(
-          "absolute inset-x-0 bottom-0 h-[calc(5rem+env(safe-area-inset-bottom))]",
+          "absolute inset-x-0 -bottom-(--dock-offset) h-[calc(5rem+env(safe-area-inset-bottom))]",
+          "supports-[-webkit-touch-callout:none]:hidden",
           "bg-linear-to-t from-background/85 via-background/45 via-45% to-transparent",
           "transition-opacity motion-reduce:transition-none",
           islandEase,
@@ -530,6 +531,7 @@ const Dock = () => {
           "transition-[width,height,translate]",
           islandEase,
           "data-hidden:pointer-events-none data-hidden:translate-y-[calc(100%+2rem)] data-hidden:duration-300",
+          "supports-[-webkit-touch-callout:none]:data-hidden:translate-y-3",
           "motion-reduce:transition-none motion-reduce:data-hidden:translate-y-0",
         )}
       >
@@ -697,7 +699,7 @@ const Dock = () => {
         onClick={revealIsland}
         className={cn(
           // a 96 by 40 target, centered where the bar sits, so it's easy to tap with a thumb
-          "group absolute bottom-[max(0px,calc(env(safe-area-inset-bottom)-1rem))] left-1/2 flex h-10 w-24 -translate-x-1/2 items-center justify-center",
+          "group absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom)-1rem)-var(--dock-offset))] left-1/2 flex h-10 w-24 -translate-x-1/2 items-center justify-center",
           "transition-opacity ease-out",
           isHidden
             ? "pointer-events-auto opacity-100 delay-150 duration-200"

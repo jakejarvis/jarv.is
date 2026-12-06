@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/next";
+import type { Viewport } from "next";
 import { JsonLd } from "react-schemaorg";
 import type { Person, WebSite } from "schema-dts";
 
@@ -14,6 +15,11 @@ import { webShareScript } from "@/lib/web-share";
 import "./globals.css";
 
 export const metadata = defaultMetadata;
+
+// lets the page run under iOS Safari's floating toolbar, with env(safe-area-inset-*) reporting what it covers
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
 
 const RootLayout = ({ children }: LayoutProps<"/">) => (
   <html
