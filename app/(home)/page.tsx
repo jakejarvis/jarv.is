@@ -89,8 +89,25 @@ const contactLinks = [
 const RECENT_POSTS = 5;
 
 const sectionHeadingClassName = "section-heading";
+const headingLinkClassName =
+  "underline decoration-transparent decoration-1 underline-offset-2 transition-[text-decoration-color] duration-120 ease-out hover:decoration-foreground";
 const descriptorClassName =
   "text-muted-foreground transition-colors duration-120 ease-out group-hover:text-foreground";
+
+const MoreLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <Link
+    href={href}
+    className="group mt-stack inline-flex items-center gap-1.5 text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:text-foreground"
+  >
+    {children}
+    <span
+      aria-hidden="true"
+      className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5"
+    >
+      →
+    </span>
+  </Link>
+);
 
 const Page = () => {
   const posts = getPosts();
@@ -131,7 +148,9 @@ const Page = () => {
 
       <section aria-labelledby="projects">
         <h2 id="projects" className={sectionHeadingClassName}>
-          Projects
+          <Link href="/projects" className={headingLinkClassName}>
+            Projects
+          </Link>
         </h2>
         <ul className="flex flex-col gap-list">
           {projects.map((project) => (
@@ -161,14 +180,14 @@ const Page = () => {
             </li>
           ))}
         </ul>
-        <Link href="/projects" className="mt-stack inline-block text-muted-foreground link-subtle">
-          More on GitHub
-        </Link>
+        <MoreLink href="/projects">All projects</MoreLink>
       </section>
 
       <section aria-labelledby="writing">
         <h2 id="writing" className={sectionHeadingClassName}>
-          Writing
+          <Link href={`/${POSTS_DIR}`} className={headingLinkClassName}>
+            Writing
+          </Link>
         </h2>
         <ul className="flex flex-col gap-list">
           {posts.slice(0, RECENT_POSTS).map(({ slug, title, htmlTitle, date }) => (
@@ -194,9 +213,7 @@ const Page = () => {
             </li>
           ))}
         </ul>
-        <Link href="/notes" className="mt-stack inline-block text-muted-foreground link-subtle">
-          All {posts.length} notes
-        </Link>
+        <MoreLink href={`/${POSTS_DIR}`}>All notes</MoreLink>
       </section>
     </div>
   );
