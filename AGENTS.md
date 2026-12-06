@@ -65,6 +65,7 @@ No test suite exists. Validate changes via `pnpm lint`, `pnpm fmt:check` and `pn
 - Arrow function components, **named exports** gathered at the end of the file (`export { Button, buttonVariants };`). Default exports only where Next.js requires them (`page.tsx`, `layout.tsx`, route files) and for config objects in `lib/config/`.
 - Props destructured in parameters
 - Use `cn()` from `@/lib/utils` for className merging
+- Color icons with a solid token (`text-foreground`, `text-muted-foreground`), never an alpha color like `text-foreground/55`: an alpha color paints each stroke translucent, so overlapping strokes show as brighter seams. To fade a whole icon, use `opacity-*` on the element, which composites it as one layer
 - Follow shadcn/ui patterns for UI components
 
 ```typescript

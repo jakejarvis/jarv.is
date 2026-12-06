@@ -32,7 +32,7 @@ const EDGE_ZONE = 64;
 const islandEase = "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]";
 
 const itemClassName = cn(
-  "relative flex size-10 shrink-0 items-center justify-center rounded-full text-foreground/55",
+  "relative flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground",
   "transition-[color,scale] duration-100 ease-out hover:text-foreground active:scale-[0.96]",
   // zero offset keeps the ring inside the island's 4px padding, which clips anything further out
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-foreground",
