@@ -518,7 +518,7 @@
 
 /*
  * long-form content (MDX pages and notes). sizes are in em, so the whole block scales from its own font size.
- * scoped from .prose down to any .not-prose, which embeds and components use to keep these element styles off
+ * styles run from .prose down to any .not-prose, which embeds and components use to keep these element styles off
  * their insides; in the components layer, so a utility class on an element inside always wins.
  */
 @layer components {
@@ -528,134 +528,129 @@
     letter-spacing: var(--text-md--letter-spacing);
     color: var(--color-foreground);
     overflow-wrap: break-word;
-  }
 
-  @scope (.prose) to (.not-prose) {
-    p {
-      margin-block: 1.25em;
-    }
-    :is(p, li, blockquote) {
-      text-wrap: pretty;
+    /* every element inside, short of any .not-prose and its insides. :where() keeps each rule at one class's
+       specificity, so the rules below cascade in source order */
+    & *:not(:where(.not-prose, .not-prose *)) {
+      &:where(p) {
+        margin-block: 1.25em;
+      }
+      &:where(p, li, blockquote) {
+        text-wrap: pretty;
+      }
+
+      &:where(a) {
+        @apply link-subtle;
+      }
+      &:where(a, strong, code) {
+        color: var(--color-foreground);
+      }
+      &:where(strong) {
+        font-weight: var(--font-weight-medium);
+      }
+
+      &:where(code) {
+        padding: --spacing(0.5) --spacing(1);
+        border-radius: var(--radius-xs);
+        background-color: var(--color-muted);
+        font-size: 0.9em;
+        letter-spacing: normal;
+      }
+
+      &:where(h2) {
+        @apply section-heading;
+        margin-top: 2.5em;
+        margin-bottom: 1em;
+      }
+      &:where(h3, h4) {
+        margin-top: 2em;
+        margin-bottom: 0.75em;
+        font-weight: var(--font-weight-medium);
+      }
+      &:where(h2, h3, h4) {
+        line-height: 1.5;
+        text-wrap: balance;
+      }
+      /* the same size as h3, so it steps down in color instead */
+      &:where(h4) {
+        color: var(--color-muted-foreground);
+      }
+
+      &:where(ul, ol) {
+        margin-block: 1.25em;
+        padding-inline-start: 1.625em;
+      }
+      &:where(ul) {
+        list-style-type: disc;
+      }
+      &:where(ol) {
+        list-style-type: decimal;
+      }
+      &:where(:is(ul, ol) :is(ul, ol)) {
+        margin-block: 0.75em;
+      }
+      &:where(li) {
+        margin-block: 0.5em;
+        padding-inline-start: 0.375em;
+      }
+      &:where(ul > li)::marker {
+        color: var(--underline);
+      }
+      &:where(ol > li)::marker {
+        color: var(--color-muted-foreground);
+        font-variant-numeric: tabular-nums;
+      }
+      &:where(blockquote) {
+        margin-block: 1.6em;
+        padding-inline-start: 1em;
+        border-inline-start-width: 0.25rem;
+        color: var(--color-muted-foreground);
+      }
+
+      &:where(hr) {
+        margin-block: 3em;
+      }
+
+      &:where(img, video) {
+        margin-block: 2em;
+      }
+
+      &:where(table) {
+        width: 100%;
+        margin-block: 2em;
+        font-size: 0.875em;
+        line-height: 1.7;
+      }
+      &:where(thead, tbody tr:not(:last-child)) {
+        border-bottom-width: 1px;
+      }
+      &:where(th) {
+        font-weight: var(--font-weight-medium);
+        text-align: start;
+        vertical-align: bottom;
+      }
+      &:where(th, td) {
+        padding: 0.5em;
+        overflow-wrap: anywhere;
+      }
+      &:where(:is(th, td):first-child) {
+        padding-inline-start: 0;
+      }
+      &:where(:is(th, td):last-child) {
+        padding-inline-end: 0;
+      }
+
+      /* last, so they win over the element rules above: content starts flush after a heading or rule */
+      &:where(:is(h2, h3, h4, hr) + *) {
+        margin-top: 0;
+      }
     }
 
-    a {
-      @apply link-subtle;
-    }
-    a,
-    strong,
-    code {
-      color: var(--color-foreground);
-    }
-    strong {
-      font-weight: var(--font-weight-medium);
-    }
-
-    code {
-      padding: --spacing(0.5) --spacing(1);
-      border-radius: var(--radius-xs);
-      background-color: var(--color-muted);
-      font-size: 0.9em;
-      letter-spacing: normal;
-    }
-
-    h2 {
-      @apply section-heading;
-      margin-top: 2.5em;
-      margin-bottom: 1em;
-    }
-    h3,
-    h4 {
-      margin-top: 2em;
-      margin-bottom: 0.75em;
-      font-weight: var(--font-weight-medium);
-    }
-    h2,
-    h3,
-    h4 {
-      line-height: 1.5;
-      text-wrap: balance;
-    }
-    /* the same size as h3, so it steps down in color instead */
-    h4 {
-      color: var(--color-muted-foreground);
-    }
-
-    ul,
-    ol {
-      margin-block: 1.25em;
-      padding-inline-start: 1.625em;
-    }
-    ul {
-      list-style-type: disc;
-    }
-    ol {
-      list-style-type: decimal;
-    }
-    :is(ul, ol) :is(ul, ol) {
-      margin-block: 0.75em;
-    }
-    li {
-      margin-block: 0.5em;
-      padding-inline-start: 0.375em;
-    }
-    ul > li::marker {
-      color: var(--underline);
-    }
-    ol > li::marker {
-      color: var(--color-muted-foreground);
-      font-variant-numeric: tabular-nums;
-    }
-    blockquote {
-      margin-block: 1.6em;
-      padding-inline-start: 1em;
-      border-inline-start-width: 0.25rem;
-      color: var(--color-muted-foreground);
-    }
-
-    hr {
-      margin-block: 3em;
-    }
-
-    img,
-    video {
-      margin-block: 2em;
-    }
-
-    table {
-      width: 100%;
-      margin-block: 2em;
-      font-size: 0.875em;
-      line-height: 1.7;
-    }
-    thead,
-    tbody tr:not(:last-child) {
-      border-bottom-width: 1px;
-    }
-    th {
-      font-weight: var(--font-weight-medium);
-      text-align: start;
-      vertical-align: bottom;
-    }
-    th,
-    td {
-      padding: 0.5em;
-    }
-    :is(th, td):first-child {
-      padding-inline-start: 0;
-    }
-    :is(th, td):last-child {
-      padding-inline-end: 0;
-    }
-
-    /* last, so they win over the element rules above: content starts flush after a heading or rule, and the first and
-       last blocks sit flush with whatever surrounds the content */
-    :is(h2, h3, h4, hr) + * {
+    /* the first and last blocks sit flush with whatever surrounds the content */
+    & > :first-child:not(:where(.not-prose)) {
       margin-top: 0;
     }
-    :scope > :first-child {
-      margin-top: 0;
-    }
-    :scope > :last-child {
+    & > :last-child:not(:where(.not-prose)) {
       margin-bottom: 0;
     }
   }
