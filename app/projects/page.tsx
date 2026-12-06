@@ -79,6 +79,7 @@ const Page = async () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         title={formatCount(repo.stargazerCount, "star")}
+                        aria-label={formatCount(repo.stargazerCount, "star")}
                         className="inline-flex items-center gap-1 text-muted-foreground tabular-nums transition-colors duration-120 ease-out hover:text-foreground"
                       >
                         <IconStar className="size-3" aria-hidden="true" />
@@ -90,9 +91,10 @@ const Page = async () => {
                       <TooltipTrigger
                         openOnTap
                         render={
-                          <span
+                          <button
+                            type="button"
                             className={cn(
-                              "hit-area relative size-2 shrink-0 rounded-full",
+                              "hit-area relative size-2 shrink-0 cursor-default rounded-full focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-foreground",
                               repo.primaryLanguage
                                 ? "bg-(--language-color,currentColor) text-muted-foreground/50"
                                 : "border border-muted-foreground",
@@ -105,7 +107,7 @@ const Page = async () => {
                             <span className="sr-only">
                               {repo.primaryLanguage?.name ?? "Unknown language"}
                             </span>
-                          </span>
+                          </button>
                         }
                       />
                       <TooltipContent>

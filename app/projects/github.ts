@@ -82,7 +82,7 @@ type Response = {
           }>;
         };
       };
-      repositories: { nodes: Repo[] };
+      repositories: { nodes: Array<Repo | null> | null };
     } | null;
   };
   errors?: Array<{ message: string }>;
@@ -128,7 +128,7 @@ export const getGitHubData = async (): Promise<{
           level: Math.max(contributionLevels.indexOf(day.contributionLevel), 0),
         })),
       ),
-      repos: data.user.repositories.nodes,
+      repos: (data.user.repositories.nodes ?? []).filter((repo): repo is Repo => repo != null),
     };
   } catch (error) {
     console.error("[projects/github] Failed to fetch GitHub data:", error);

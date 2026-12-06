@@ -32,6 +32,7 @@ const groupPostsByYear = (): [string, FormattedPost[]][] => {
       ...post,
       dateISO: d.toISOString(),
       dateTitle: d.toLocaleString("en-US", {
+        timeZone: "UTC",
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -40,6 +41,7 @@ const groupPostsByYear = (): [string, FormattedPost[]][] => {
         timeZoneName: "short",
       }),
       dateDisplay: d.toLocaleDateString("en-US", {
+        timeZone: "UTC",
         month: "short",
         day: "numeric",
       }),

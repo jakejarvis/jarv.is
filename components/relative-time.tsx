@@ -20,11 +20,29 @@ const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
 const formatRelative = (date: Date, now: number) => {
   const seconds = Math.min(0, (date.getTime() - now) / 1000);
   const [unit, size] = units.find(([, unitSeconds]) => -seconds >= unitSeconds) ?? ["second", 1];
-  return relativeFormat.format(unit === "second" ? 0 : Math.round(seconds / size), unit);
+  return relativeFormat.format(unit === "second" ? 0 : Math.trunc(seconds / size), unit);
 };
 
-// the clock to the minute, so consecutive reads are equal; there's no live updating, so nothing to subscribe to
-const subscribe = () => () => {};
+// the clock to the minute, so consecutive reads are equal; one shared timer ticks every subscriber at each minute
+const listeners = new Set<() => void>();
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+const tick = () => {
+  timer = setTimeout(tick, 60_000 - (Date.now() % 60_000));
+  for (const listener of listeners) listener();
+};
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  if (!timer) timer = setTimeout(tick, 60_000 - (Date.now() % 60_000));
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+  };
+};
 const getNow = () => Math.floor(Date.now() / 60_000) * 60_000;
 const getServerNow = () => null;
 

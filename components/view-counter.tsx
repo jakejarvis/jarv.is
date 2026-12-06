@@ -39,7 +39,8 @@ const ViewCounter = ({ slug }: { slug: string }) => {
       <IconEye stroke={1.5} className="size-3.5 shrink-0 self-center" aria-hidden="true" />
       {error ? (
         <>
-          ?<span className="sr-only"> views</span>
+          <span aria-hidden="true">?</span>
+          <span className="sr-only">{label}</span>
         </>
       ) : views === null ? (
         <>
