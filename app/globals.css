@@ -525,7 +525,7 @@
   line-height: 1.65;
   letter-spacing: var(--text-md--letter-spacing);
 
-  & a {
+  & :where(a):not(:where(.not-prose, .not-prose *)) {
     text-decoration-color: var(--underline);
     text-decoration-thickness: 1px;
     text-underline-offset: 2px;
@@ -538,7 +538,7 @@
     }
   }
 
-  & h2 {
+  & :where(h2):not(:where(.not-prose, .not-prose *)) {
     @apply section-heading;
     margin-top: 2.5em;
     margin-bottom: 1em;
@@ -546,8 +546,7 @@
     line-height: 1.5;
   }
 
-  & h3,
-  & h4 {
+  & :where(h3, h4):not(:where(.not-prose, .not-prose *)) {
     margin-top: 2em;
     margin-bottom: 0.75em;
     font-size: 1em;
@@ -555,7 +554,7 @@
   }
 
   /* the same size as h3, so it steps down in color instead */
-  & h4 {
+  & :where(h4):not(:where(.not-prose, .not-prose *)) {
     color: var(--color-muted-foreground);
   }
 }
