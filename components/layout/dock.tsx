@@ -14,7 +14,8 @@ import {
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { toast, useToasts } from "@/components/ui/toast";
 import type { ToastMessage } from "@/components/ui/toast";
@@ -39,8 +40,8 @@ const EDGE_ZONE = 64;
 
 /** hover this long before a key's label shows; once one shows, the label follows the pointer between keys at once */
 const TOOLTIP_DELAY_MS = 500;
-/** clears the glass: keys sit 5px inside the island's edge */
-const TOOLTIP_OFFSET = 9;
+/** clears the glass: keys sit 3px inside the island's edge */
+const TOOLTIP_OFFSET = 8;
 
 /** the island's sliding, hiding and resizing curve. Tucking away runs shorter, at 300ms, than coming back */
 const islandEase = "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]";
@@ -101,19 +102,59 @@ const measure = (element: HTMLElement): Size => ({
   height: element.offsetHeight,
 });
 
-type DockTooltip = TooltipHandle<string>;
+/**
+ * a callback ref that fills `elementRef` and keeps `size` in step with the element's own size for as long as that
+ * element is mounted, so a remounted element is measured afresh
+ */
+const useMeasuredSize = <T extends HTMLElement>(elementRef: React.RefObject<T | null>) => {
+  const [size, setSize] = useState<Size>();
+  const ref = useCallback(
+    (element: T) => {
+      elementRef.current = element;
+      const observer = new ResizeObserver(() => setSize(measure(element)));
+      observer.observe(element);
+      return () => {
+        observer.disconnect();
+        elementRef.current = null;
+      };
+    },
+    [elementRef],
+  );
+  return [size, ref] as const;
+};
 
-const ThemeButton = ({ tooltip }: { tooltip: DockTooltip }) => {
+/** one tooltip for every key, so it glides from key to key instead of each waiting out its own delay */
+const DockTooltipContext = createContext<TooltipHandle<string> | null>(null);
+
+/** a key on the island; `tip` is the label the dock's shared tooltip shows for it */
+const DockKey = ({
+  tip,
+  render,
+  children,
+}: {
+  tip: string;
+  render: React.ReactElement;
+  children: React.ReactNode;
+}) => {
+  const tooltip = useContext(DockTooltipContext);
+  if (!tooltip) throw new Error("DockKey must be rendered inside the dock");
+
+  return (
+    <TooltipTrigger handle={tooltip} payload={tip} delay={TOOLTIP_DELAY_MS} render={render}>
+      {children}
+    </TooltipTrigger>
+  );
+};
+
+const ThemeButton = () => {
   const { resolvedTheme, setTheme } = useTheme();
   const next = resolvedTheme === "dark" ? "light" : "dark";
 
   // the resolved theme is unknown on the server, so the label stays theme-neutral to hydrate cleanly; the
   // tooltip only renders on the client, so it can name the theme
   return (
-    <TooltipTrigger
-      handle={tooltip}
-      payload={`Switch to ${next} theme`}
-      delay={TOOLTIP_DELAY_MS}
+    <DockKey
+      tip={`Switch to ${next} theme`}
       render={
         <button
           type="button"
@@ -124,7 +165,7 @@ const ThemeButton = ({ tooltip }: { tooltip: DockTooltip }) => {
       }
     >
       <IconCircleHalf2 {...iconProps} />
-    </TooltipTrigger>
+    </DockKey>
   );
 };
 
@@ -133,7 +174,9 @@ const swapClassName =
   "transition-[opacity,scale,filter] duration-200 ease-out-quint motion-reduce:transition-opacity";
 const swappedOutClassName = "opacity-0 motion-safe:scale-50 motion-safe:blur-[2px]";
 
-const CopyLinkButton = ({ copied, tooltip }: { copied: boolean; tooltip: DockTooltip }) => {
+const CopyLinkButton = () => {
+  const copied = useToasts().some((message) => message.id === "dock-copy-link");
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -149,10 +192,8 @@ const CopyLinkButton = ({ copied, tooltip }: { copied: boolean; tooltip: DockToo
   };
 
   return (
-    <TooltipTrigger
-      handle={tooltip}
-      payload="Copy link"
-      delay={TOOLTIP_DELAY_MS}
+    <DockKey
+      tip="Copy link"
       render={
         <button
           type="button"
@@ -171,7 +212,7 @@ const CopyLinkButton = ({ copied, tooltip }: { copied: boolean; tooltip: DockToo
         {...iconProps}
         className={cn(iconProps.className, swapClassName, !copied && swappedOutClassName)}
       />
-    </TooltipTrigger>
+    </DockKey>
   );
 };
 
@@ -276,23 +317,23 @@ const useScrollHidden = (pathname: string) => {
 const Dock = () => {
   const pathname = usePathname();
   const messages = useToasts();
-  // one tooltip for every key, so it glides from key to key instead of each waiting out its own delay
   const [tooltip] = useState(() => createTooltipHandle<string>());
 
   const islandRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const messageRef = useRef<HTMLDivElement>(null);
   const dismissRef = useRef<HTMLButtonElement>(null);
-  const focusDismissRef = useRef(false);
 
   const [scrollHidden, revealIsland] = useScrollHidden(pathname);
   // a mouse resting on the island; touch leaves no hover behind, so a tapped key never holds it in view
   const [hovered, setHovered] = useState(false);
   // keyboard focus in the island holds it in view; a clicked key keeps focus without the reader being there
   const [focusVisibleWithin, setFocusVisibleWithin] = useState(false);
-  const [focusInMessage, setFocusInMessage] = useState(false);
+  const [keyboardInMessage, setKeyboardInMessage] = useState(false);
   const [keyboardInNav, setKeyboardInNav] = useState(false);
-  const [sizes, setSizes] = useState<{ nav: Size; message: Size }>();
+  // the island's width and height follow whichever layer is showing, so the glass can resize between them
+  const [navSize, navMeasureRef] = useMeasuredSize(navRef);
+  const [messageSize, messageMeasureRef] = useMeasuredSize(messageRef);
 
   // the newest success (or info) shows briefly; the newest error opens, then shrinks to an icon. a success waits
   // while a keyboard user is in the navigation, since covering it would hide their focus ring: the live region
@@ -300,7 +341,6 @@ const Dock = () => {
   const latestTransient = messages.findLast((message) => message.type !== "error");
   const transient = keyboardInNav ? undefined : latestTransient;
   const error = messages.findLast((message) => message.type === "error");
-  const linkCopied = messages.some((message) => message.id === "dock-copy-link");
 
   const [seenErrorKey, setSeenErrorKey] = useState<number>();
   const [errorOpen, setErrorOpen] = useState(false);
@@ -337,23 +377,11 @@ const Dock = () => {
     setWasHidden(isHidden);
     if (!isHidden && peekStarted) setPeeked(true);
   }
-  const size = sizes?.[mode];
-
-  // the island's width and height follow whichever layer is showing, so the glass can resize between them
-  useEffect(() => {
-    const nav = navRef.current;
-    const message = messageRef.current;
-    const observer = new ResizeObserver(() => {
-      if (nav && message) setSizes({ nav: measure(nav), message: measure(message) });
-    });
-    if (nav) observer.observe(nav);
-    if (message) observer.observe(message);
-    return () => observer.disconnect();
-  }, []);
+  const size = mode === "nav" ? navSize : messageSize;
 
   // keyed on the error, so a newer error gets its own full countdown
   const collapseKey =
-    errorOpen && !transient && !hovered && !focusInMessage ? seenErrorKey : undefined;
+    errorOpen && !transient && !hovered && !keyboardInMessage ? seenErrorKey : undefined;
   useEffect(() => {
     const timeout =
       collapseKey === undefined
@@ -362,22 +390,22 @@ const Dock = () => {
     return () => clearTimeout(timeout);
   }, [collapseKey]);
 
-  // an error covers the navigation, so focus there moves to its dismiss button: when it's reopened from its icon
-  // (which goes away), and when it arrives while focus is on a navigation control it would otherwise hide
+  // an error covers the navigation, so one that arrives while a keyboard user is on a navigation control moves their
+  // focus to its dismiss button. Keyed on the error too, so a newer error that replaces an open one does the same
   useEffect(() => {
-    // keyed on the error too, so a newer error that replaces an open one gets the same treatment
     if (!errorOpen || seenErrorKey === undefined) return;
-    if (focusDismissRef.current || navRef.current?.contains(document.activeElement)) {
-      focusDismissRef.current = false;
+    const focused = document.activeElement;
+    if (navRef.current?.contains(focused) && focused?.matches(":focus-visible")) {
       dismissRef.current?.focus();
     }
   }, [errorOpen, seenErrorKey]);
 
   const handleFocus = (event: React.FocusEvent) => {
     const inNav = Boolean(navRef.current?.contains(event.target));
-    setFocusVisibleWithin(event.target.matches(":focus-visible"));
-    setFocusInMessage(Boolean(messageRef.current?.contains(event.target)));
-    setKeyboardInNav(inNav && event.target.matches(":focus-visible"));
+    const focusVisible = event.target.matches(":focus-visible");
+    setFocusVisibleWithin(focusVisible);
+    setKeyboardInMessage(Boolean(messageRef.current?.contains(event.target)) && focusVisible);
+    setKeyboardInNav(inNav && focusVisible);
 
     // moving focus into the navigation puts the navigation back in view
     if (inNav) {
@@ -386,9 +414,10 @@ const Dock = () => {
     }
   };
 
+  // the error's icon goes away as the error opens, so focus moves on to its dismiss button
   const openError = () => {
-    focusDismissRef.current = true;
-    setErrorOpen(true);
+    flushSync(() => setErrorOpen(true));
+    dismissRef.current?.focus();
   };
 
   const dismissError = () => {
@@ -438,7 +467,7 @@ const Dock = () => {
         onBlur={(event) => {
           if (event.currentTarget.contains(event.relatedTarget)) return;
           setFocusVisibleWithin(false);
-          setFocusInMessage(false);
+          setKeyboardInMessage(false);
           setKeyboardInNav(false);
         }}
         style={size}
@@ -467,76 +496,74 @@ const Dock = () => {
             fadeClassName,
           )}
         >
-          <nav
-            ref={navRef}
-            aria-label="Site"
-            className={cn(
-              "group/nav relative flex shrink-0 items-center gap-0.5 p-1",
-              layerClassName,
-              mode === "nav" ? activeLayerClassName : inactiveLayerClassName,
-            )}
-          >
-            {/* a raised key under the current page; it dips with the key when that link is pressed */}
-            <span
-              aria-hidden="true"
-              style={{ translate: `calc(${highlightIndex} * 2.625rem) 0` }}
+          <DockTooltipContext value={tooltip}>
+            <nav
+              ref={navMeasureRef}
+              aria-label="Site"
               className={cn(
-                "absolute top-1 left-1 size-10 rounded-full",
-                "bg-card shadow-[0_0_0_0.5px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.08),0_2px_6px_rgb(0_0_0/0.06)]",
-                "dark:bg-foreground/14 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.5)]",
-                "transition-[translate,opacity,scale]",
-                islandEase,
-                "group-has-[[aria-current=page]:active]/nav:scale-[0.96] group-has-[[aria-current=page]:active]/nav:duration-100",
-                "motion-reduce:transition-opacity",
-                currentIndex < 0 && "opacity-0",
+                "group/nav relative flex shrink-0 items-center gap-0.5 p-1",
+                layerClassName,
+                mode === "nav" ? activeLayerClassName : inactiveLayerClassName,
               )}
-            />
+            >
+              {/* a raised key under the current page; it dips with the key when that link is pressed */}
+              <span
+                aria-hidden="true"
+                style={{ translate: `calc(${highlightIndex} * 2.625rem) 0` }}
+                className={cn(
+                  "absolute top-1 left-1 size-10 rounded-full",
+                  "bg-card shadow-[0_0_0_0.5px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.08),0_2px_6px_rgb(0_0_0/0.06)]",
+                  "dark:bg-foreground/14 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.5)]",
+                  "transition-[translate,opacity,scale]",
+                  islandEase,
+                  "group-has-[[aria-current=page]:active]/nav:scale-[0.96] group-has-[[aria-current=page]:active]/nav:duration-100",
+                  "motion-reduce:transition-opacity",
+                  currentIndex < 0 && "opacity-0",
+                )}
+              />
 
-            {navItems.map(({ label, href, Icon, isCurrent }) => (
-              <TooltipTrigger
-                key={href}
-                handle={tooltip}
-                payload={label}
-                delay={TOOLTIP_DELAY_MS}
-                render={
-                  <Link
-                    href={href}
-                    aria-label={label}
-                    aria-current={isCurrent(pathname) ? "page" : undefined}
-                    className={itemClassName}
+              {navItems.map(({ label, href, Icon, isCurrent }) => (
+                <DockKey
+                  key={href}
+                  tip={label}
+                  render={
+                    <Link
+                      href={href}
+                      aria-label={label}
+                      aria-current={isCurrent(pathname) ? "page" : undefined}
+                      className={itemClassName}
+                    />
+                  }
+                >
+                  <Icon {...iconProps} />
+                </DockKey>
+              ))}
+
+              <div aria-hidden="true" className="mx-1.5 h-3.5 w-px shrink-0 bg-foreground/15" />
+
+              <ThemeButton />
+              <CopyLinkButton />
+
+              {error && !errorOpen && (
+                <DockKey
+                  tip="Show error"
+                  render={
+                    <button
+                      type="button"
+                      onClick={openError}
+                      aria-label="Show error message"
+                      className={itemClassName}
+                    />
+                  }
+                >
+                  <IconAlertCircle
+                    {...iconProps}
+                    className={cn(iconProps.className, "text-destructive")}
                   />
-                }
-              >
-                <Icon {...iconProps} />
-              </TooltipTrigger>
-            ))}
-
-            <div aria-hidden="true" className="mx-1.5 h-3.5 w-px shrink-0 bg-foreground/15" />
-
-            <ThemeButton tooltip={tooltip} />
-            <CopyLinkButton copied={linkCopied} tooltip={tooltip} />
-
-            {error && !errorOpen && (
-              <TooltipTrigger
-                handle={tooltip}
-                payload="Show error"
-                delay={TOOLTIP_DELAY_MS}
-                render={
-                  <button
-                    type="button"
-                    onClick={openError}
-                    aria-label="Show error message"
-                    className={itemClassName}
-                  />
-                }
-              >
-                <IconAlertCircle
-                  {...iconProps}
-                  className={cn(iconProps.className, "text-destructive")}
-                />
-              </TooltipTrigger>
-            )}
-          </nav>
+                </DockKey>
+              )}
+            </nav>
+          </DockTooltipContext>
 
           <Tooltip handle={tooltip}>
             {({ payload }) => (
@@ -547,7 +574,7 @@ const Dock = () => {
           </Tooltip>
 
           <div
-            ref={messageRef}
+            ref={messageMeasureRef}
             inert={mode === "nav"}
             className={cn(
               "absolute top-1/2 left-1/2 flex min-h-12 w-max max-w-[calc(100vw-2rem)] -translate-1/2 items-center gap-2.5 py-1 pl-4 text-sm",
@@ -565,6 +592,9 @@ const Dock = () => {
                     ref={dismissRef}
                     type="button"
                     onClick={dismissError}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") dismissError();
+                    }}
                     aria-label="Dismiss error message"
                     className={itemClassName}
                   >
