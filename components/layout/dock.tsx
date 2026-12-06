@@ -39,11 +39,11 @@ const itemClassName = cn(
   "aria-[current=page]:text-foreground",
 );
 
-/** 18px at a 1.5 stroke sits closer to Inter's 440 weight than Tabler's default 16px at 2 */
-const iconProps = { stroke: 1.5, className: "size-[18px] shrink-0", "aria-hidden": true } as const;
-/** message icons sit beside 13px text, so they stay at 16px with the same fine stroke */
+/** 18px at a 1.75 stroke sits closer to Inter's 440 weight than Tabler's default 16px at 2 */
+const iconProps = { stroke: 1.75, className: "size-[18px] shrink-0", "aria-hidden": true } as const;
+/** message icons sit beside 13px text, so they stay at 16px with the same stroke */
 const messageIconProps = {
-  stroke: 1.5,
+  stroke: 1.75,
   className: "size-4 shrink-0",
   "aria-hidden": true,
 } as const;
