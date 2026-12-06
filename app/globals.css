@@ -427,6 +427,34 @@
   }
 }
 
+/*
+ * fades the page out toward the bottom edge on iOS, where the dock's own fade can't go: a fixed or sticky
+ * element at that edge makes Safari 26+ paint a solid band under its toolbar. Instead the element masks itself,
+ * and a scroll-driven animation keeps the mask's bottom on the viewport's bottom; the mask grows from one
+ * viewport tall at the top of the page to the whole element at the end. Without scroll-driven animations the
+ * mask would cut off everything past the first screen, so those browsers get nothing
+ */
+@keyframes viewport-fade {
+  from {
+    mask-size: 100% 100lvh;
+  }
+  to {
+    mask-size: 100% 100%;
+  }
+}
+
+@utility viewport-fade {
+  @media screen {
+    @supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+      mask-image: linear-gradient(to top, transparent, black 10rem);
+      mask-repeat: no-repeat;
+      mask-size: 100% 100lvh;
+      animation: viewport-fade linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
 @utility link-subtle {
   text-decoration-line: underline;
   text-decoration-color: var(--underline);

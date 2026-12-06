@@ -495,7 +495,8 @@ const Dock = () => {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-(--dock-offset) z-50 flex justify-center px-4 print:hidden">
-      {/* softens the text running under the island; leaves with it so reading gets the full window */}
+      {/* softens the text running under the island; leaves with it so reading gets the full window. iOS gets
+          viewport-fade on the page instead (see globals.css) */}
       <div
         aria-hidden="true"
         className={cn(
