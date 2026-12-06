@@ -50,25 +50,28 @@ const Page = async () => {
           {repos.length > 0 ? (
             <ul className="flex flex-col gap-list">
               {repos.map((repo) => (
-                <li key={repo.name} className="flex items-baseline gap-4">
+                <li key={repo.name} className="flex items-baseline gap-4 sm:relative sm:block">
                   <a
                     href={repo.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-w-0 flex-1"
+                    className="group min-w-0 flex-1 max-sm:line-clamp-2 sm:block"
                   >
-                    {repo.name}
+                    <span className="underline decoration-transparent decoration-1 underline-offset-2 transition-[text-decoration-color] duration-120 ease-out group-hover:decoration-foreground max-sm:mr-0.5 sm:block sm:pr-22">
+                      {repo.name}
+                    </span>
                     {repo.description && (
                       <>
                         {" "}
-                        <span className="text-muted-foreground transition-colors duration-120 ease-out group-hover:text-foreground">
+                        <span className="text-muted-foreground sm:block sm:text-sm">
                           {repo.description}
                         </span>
                       </>
                     )}
                   </a>
-                  {/* a fixed-width cell on every row keeps the star counts right-aligned and the dots in one column */}
-                  <span className="flex w-18 shrink-0 items-center justify-end gap-2">
+                  {/* a fixed-width cell on every row keeps the star counts right-aligned and the dots in one column;
+                      on sm+ it sits in the name's corner so descriptions can run the full width */}
+                  <span className="flex w-18 shrink-0 items-center justify-end gap-2 sm:absolute sm:top-0 sm:right-0 sm:h-[1lh]">
                     {repo.stargazerCount > 0 && (
                       <a
                         href={`${repo.url}/stargazers`}

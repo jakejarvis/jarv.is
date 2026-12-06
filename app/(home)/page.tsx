@@ -91,8 +91,11 @@ const RECENT_POSTS = 5;
 const sectionHeadingClassName = "section-heading";
 const headingLinkClassName =
   "underline decoration-transparent decoration-1 underline-offset-2 transition-[text-decoration-color] duration-120 ease-out hover:decoration-foreground";
-const descriptorClassName =
-  "text-muted-foreground transition-colors duration-120 ease-out group-hover:text-foreground";
+const itemNameClassName =
+  "underline decoration-transparent decoration-1 underline-offset-2 transition-[text-decoration-color] duration-120 ease-out group-hover:decoration-foreground max-sm:mr-0.5 sm:block";
+const itemDescriptionClassName = "text-muted-foreground sm:block sm:text-sm";
+const outboundArrowClassName =
+  "relative top-0 left-0 motion-safe:transition-[top,left] motion-safe:duration-150 motion-safe:group-hover:-top-0.5 motion-safe:group-hover:left-0.5";
 
 const MoreLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <Link
@@ -170,10 +173,12 @@ const Page = () => {
                   className="mt-[3px] size-4 shrink-0 rounded-[26%] outline-1 -outline-offset-1 outline-foreground/10"
                 />
                 <span>
-                  {project.name}{" "}
-                  <span className={descriptorClassName}>
+                  <span className={itemNameClassName}>{project.name}</span>{" "}
+                  <span className={itemDescriptionClassName}>
                     {project.tagline}
-                    <span aria-hidden="true">&nbsp;↗</span>
+                    <span aria-hidden="true">
+                      &nbsp;<span className={outboundArrowClassName}>↗</span>
+                    </span>
                   </span>
                 </span>
               </a>
@@ -205,7 +210,7 @@ const Page = () => {
                 />
                 <time
                   dateTime={new Date(date).toISOString()}
-                  className={cn(descriptorClassName, "shrink-0 tabular-nums")}
+                  className="shrink-0 text-muted-foreground tabular-nums"
                 >
                   {new Date(date).getUTCFullYear()}
                 </time>
