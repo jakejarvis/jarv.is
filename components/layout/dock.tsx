@@ -4,6 +4,7 @@ import {
   IconAlertCircle,
   IconCheck,
   IconCircleHalf2,
+  IconCode,
   IconHome,
   IconInfoCircle,
   IconLink,
@@ -71,6 +72,12 @@ const navItems = [
     href: "/notes",
     Icon: IconNotes,
     isCurrent: (pathname: string) => pathname === "/notes" || pathname.startsWith("/notes/"),
+  },
+  {
+    label: "Projects",
+    href: "/projects",
+    Icon: IconCode,
+    isCurrent: (pathname: string) => pathname === "/projects",
   },
 ] as const;
 
