@@ -59,7 +59,7 @@ const Comments = async ({ slug }: { slug: string }) => {
         // stands where the comment box would be, on the same surface; with no comments yet, the empty state below
         // offers sign-in instead
         rootComments.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-md bg-card py-2.5 pr-2.5 pl-3.5 shadow-input">
+          <div className="flex flex-col items-center gap-2.5 rounded-md bg-card p-3.5 text-center shadow-input sm:flex-row sm:justify-between sm:gap-4 sm:py-2.5 sm:pr-2.5 sm:pl-3.5 sm:text-left">
             <p className="text-muted-foreground">Sign in to join the discussion.</p>
             <SignIn callbackPath={callbackPath} />
           </div>

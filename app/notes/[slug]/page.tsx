@@ -196,6 +196,11 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
       </article>
 
       <p className="mt-10 text-sm text-muted-foreground">
+        Content licensed under{" "}
+        <Link href="/license" className="link-subtle">
+          {siteConfig.license}
+        </Link>
+        .{" "}
         <a
           href={`https://github.com/${process.env.NEXT_PUBLIC_GITHUB_REPO}/blob/main/${POSTS_DIR}/${post.slug}/index.mdx`}
           target="_blank"
@@ -204,6 +209,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         >
           Improve this post on GitHub
         </a>
+        .
       </p>
 
       <section
