@@ -42,7 +42,7 @@ const TOOLTIP_DELAY_MS = 500;
 /** clears the glass: keys sit 5px inside the island's edge */
 const TOOLTIP_OFFSET = 9;
 
-/** the island's sliding, hiding and resizing curve */
+/** the island's sliding, hiding and resizing curve. Tucking away runs shorter, at 300ms, than coming back */
 const islandEase = "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]";
 
 const itemClassName = cn(
@@ -192,33 +192,61 @@ const MessageIcon = ({ type }: { type: ToastMessage["type"] }) => {
   return <IconInfoCircle {...messageIconProps} />;
 };
 
-/** hides the island while the reader scrolls down and brings it back on the way up or near either end */
-const useScrollHidden = () => {
+/**
+ * hides the island while the reader scrolls down and brings it back on the way up or near either end. Returns
+ * whether it's hidden and a `reveal` that brings it back and starts the count over
+ */
+const useScrollHidden = (pathname: string) => {
   const [hidden, setHidden] = useState(false);
+  // travel is the distance scrolled in the current direction; settling skips the next scroll, which on a new page is
+  // the jump to its restored position rather than the reader scrolling
+  const tracking = useRef({ page: "", lastY: 0, travel: 0, settling: false });
+
+  // a new page starts with the island in view
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setHidden(false);
+  }
 
   useEffect(() => {
-    let lastY = Math.max(0, window.scrollY);
-    let travel = 0;
+    const state = tracking.current;
+    if (state.page === pathname) return;
+    state.page = pathname;
+    state.travel = 0;
+    state.settling = true;
+  }, [pathname]);
+
+  useEffect(() => {
+    const state = tracking.current;
+    state.lastY = Math.max(0, window.scrollY);
     let frame = 0;
 
     const update = () => {
       frame = 0;
       const y = Math.max(0, window.scrollY);
-      const delta = y - lastY;
-      lastY = y;
+      const delta = y - state.lastY;
+      state.lastY = y;
+
+      if (state.settling) {
+        state.settling = false;
+        return;
+      }
 
       const nearTop = y < EDGE_ZONE;
       const nearEnd = y + window.innerHeight >= document.documentElement.scrollHeight - EDGE_ZONE;
       if (nearTop || nearEnd) {
-        travel = 0;
+        state.travel = 0;
         setHidden(false);
         return;
       }
 
-      // travel resets whenever the direction flips, so small jitters never toggle the island
-      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
-      if (travel > HIDE_THRESHOLD) setHidden(true);
-      if (travel < -SHOW_THRESHOLD) setHidden(false);
+      // travel resets whenever the direction flips, so small jitters never toggle the island; a frame that didn't
+      // move keeps the count
+      if (delta === 0) return;
+      state.travel = Math.sign(delta) === Math.sign(state.travel) ? state.travel + delta : delta;
+      if (state.travel > HIDE_THRESHOLD) setHidden(true);
+      if (state.travel < -SHOW_THRESHOLD) setHidden(false);
     };
 
     const handleScroll = () => {
@@ -232,7 +260,12 @@ const useScrollHidden = () => {
     };
   }, []);
 
-  return [hidden, setHidden] as const;
+  const reveal = () => {
+    tracking.current.travel = 0;
+    setHidden(false);
+  };
+
+  return [hidden, reveal] as const;
 };
 
 /**
@@ -252,9 +285,11 @@ const Dock = () => {
   const dismissRef = useRef<HTMLButtonElement>(null);
   const focusDismissRef = useRef(false);
 
-  const [scrollHidden, setScrollHidden] = useScrollHidden();
+  const [scrollHidden, revealIsland] = useScrollHidden(pathname);
+  // a mouse resting on the island; touch leaves no hover behind, so a tapped key never holds it in view
   const [hovered, setHovered] = useState(false);
-  const [focusWithin, setFocusWithin] = useState(false);
+  // keyboard focus in the island holds it in view; a clicked key keeps focus without the reader being there
+  const [focusVisibleWithin, setFocusVisibleWithin] = useState(false);
   const [focusInMessage, setFocusInMessage] = useState(false);
   const [keyboardInNav, setKeyboardInNav] = useState(false);
   const [sizes, setSizes] = useState<{ nav: Size; message: Size }>();
@@ -283,13 +318,6 @@ const Dock = () => {
     setShown(active);
   }
 
-  // a new page starts with the island in view
-  const [prevPathname, setPrevPathname] = useState(pathname);
-  if (pathname !== prevPathname) {
-    setPrevPathname(pathname);
-    setScrollHidden(false);
-  }
-
   // the highlight stays where it last was on pages outside the nav, so it fades instead of sliding
   const currentIndex = navItems.findIndex(({ isCurrent }) => isCurrent(pathname));
   const [highlightIndex, setHighlightIndex] = useState(Math.max(currentIndex, 0));
@@ -297,7 +325,8 @@ const Dock = () => {
     setHighlightIndex(currentIndex);
   }
 
-  const isHidden = scrollHidden && mode === "nav" && !focusWithin;
+  // the island never slides out from under the pointer or keyboard focus
+  const isHidden = scrollHidden && mode === "nav" && !focusVisibleWithin && !hovered;
 
   // the handle's peek teaches that it's there, so it plays once per visit: the dock stays mounted across pages, and
   // a peek that has started counts as seen once the handle goes away again
@@ -346,7 +375,7 @@ const Dock = () => {
 
   const handleFocus = (event: React.FocusEvent) => {
     const inNav = Boolean(navRef.current?.contains(event.target));
-    setFocusWithin(true);
+    setFocusVisibleWithin(event.target.matches(":focus-visible"));
     setFocusInMessage(Boolean(messageRef.current?.contains(event.target)));
     setKeyboardInNav(inNav && event.target.matches(":focus-visible"));
 
@@ -374,7 +403,11 @@ const Dock = () => {
   const layerClassName = "transition-opacity ease-out";
   // the island's layers fade on their own: opacity on the island itself would cut the glass off from
   // what's behind it (a backdrop root) and flatten the blur mid-animation
-  const fadeClassName = cn("transition-opacity", islandEase, "group-data-hidden/island:opacity-0");
+  const fadeClassName = cn(
+    "transition-opacity",
+    islandEase,
+    "group-data-hidden/island:opacity-0 group-data-hidden/island:duration-300",
+  );
   const activeLayerClassName = "opacity-100 duration-200 delay-75";
   const inactiveLayerClassName = "pointer-events-none opacity-0 duration-150";
 
@@ -386,20 +419,25 @@ const Dock = () => {
         className={cn(
           "absolute inset-x-0 bottom-0 h-[calc(5rem+env(safe-area-inset-bottom))]",
           "bg-linear-to-t from-background/85 via-background/45 via-45% to-transparent",
-          "transition-opacity duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
-          isHidden && "opacity-0",
+          "transition-opacity motion-reduce:transition-none",
+          islandEase,
+          isHidden && "opacity-0 duration-300",
         )}
       />
 
       <div
         ref={islandRef}
         data-hidden={isHidden || undefined}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setHovered(true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") setHovered(false);
+        }}
         onFocus={handleFocus}
         onBlur={(event) => {
           if (event.currentTarget.contains(event.relatedTarget)) return;
-          setFocusWithin(false);
+          setFocusVisibleWithin(false);
           setFocusInMessage(false);
           setKeyboardInNav(false);
         }}
@@ -409,7 +447,7 @@ const Dock = () => {
           "group/island pointer-events-auto relative box-content rounded-[25px] p-px",
           "transition-[width,height,translate]",
           islandEase,
-          "data-hidden:pointer-events-none data-hidden:translate-y-[calc(100%+2rem)]",
+          "data-hidden:pointer-events-none data-hidden:translate-y-[calc(100%+2rem)] data-hidden:duration-300",
           "motion-reduce:transition-none motion-reduce:data-hidden:translate-y-0",
         )}
       >
@@ -562,7 +600,7 @@ const Dock = () => {
         tabIndex={-1}
         aria-hidden="true"
         onMouseDown={(event) => event.preventDefault()}
-        onClick={() => setScrollHidden(false)}
+        onClick={revealIsland}
         className={cn(
           // a 96 by 40 target, centered where the bar sits, so it's easy to tap with a thumb
           "group absolute bottom-[max(0px,calc(env(safe-area-inset-bottom)-1rem))] left-1/2 flex h-10 w-24 -translate-x-1/2 items-center justify-center",
