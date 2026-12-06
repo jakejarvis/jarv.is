@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/layout/page-title";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatCount, formatNumber } from "@/lib/format";
 import { createMetadata } from "@/lib/metadata";
+import { cn } from "@/lib/utils";
 
 import { getGitHubData } from "./github";
 
@@ -48,7 +49,7 @@ const Page = async () => {
             Repositories
           </h2>
           {repos.length > 0 ? (
-            <ul className="flex flex-col gap-list">
+            <ul className="flex flex-col gap-list sm:gap-[calc(var(--spacing-list)+2px)]">
               {repos.map((repo) => (
                 <li key={repo.name} className="flex items-baseline gap-4 sm:relative sm:block">
                   <a
@@ -84,13 +85,18 @@ const Page = async () => {
                         {formatNumber(repo.stargazerCount)}
                       </a>
                     )}
-                    {/* repos GitHub can't classify get a grey dot so every row keeps one */}
+                    {/* repos GitHub can't classify get a hollow ring so every row keeps a mark */}
                     <Tooltip>
                       <TooltipTrigger
                         openOnTap
                         render={
                           <span
-                            className="size-2 shrink-0 rounded-full bg-(--language-color,currentColor) text-muted-foreground/50"
+                            className={cn(
+                              "size-2 shrink-0 rounded-full",
+                              repo.primaryLanguage
+                                ? "bg-(--language-color,currentColor) text-muted-foreground/50"
+                                : "border border-muted-foreground",
+                            )}
                             style={{
                               ["--language-color" as string]:
                                 repo.primaryLanguage?.color ?? undefined,
