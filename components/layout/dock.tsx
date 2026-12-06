@@ -18,6 +18,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { toast, useToasts } from "@/components/ui/toast";
 import type { ToastMessage } from "@/components/ui/toast";
+import {
+  createTooltipHandle,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  TooltipViewport,
+} from "@/components/ui/tooltip";
+import type { TooltipHandle } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 /** an expanded error shrinks back to an alert icon after this long, unless the pointer or focus is on it */
@@ -28,6 +36,11 @@ const HIDE_THRESHOLD = 160;
 const SHOW_THRESHOLD = 24;
 /** distance from the top or bottom of the page where the island always shows */
 const EDGE_ZONE = 64;
+
+/** hover this long before a key's label shows; once one shows, the label follows the pointer between keys at once */
+const TOOLTIP_DELAY_MS = 500;
+/** clears the glass: keys sit 5px inside the island's edge */
+const TOOLTIP_OFFSET = 12;
 
 /** the island's sliding, hiding and resizing curve */
 const islandEase = "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]";
@@ -88,19 +101,30 @@ const measure = (element: HTMLElement): Size => ({
   height: element.offsetHeight,
 });
 
-const ThemeButton = () => {
-  const { resolvedTheme, setTheme } = useTheme();
+type DockTooltip = TooltipHandle<string>;
 
-  // the resolved theme is unknown on the server, so the label stays theme-neutral to hydrate cleanly
+const ThemeButton = ({ tooltip }: { tooltip: DockTooltip }) => {
+  const { resolvedTheme, setTheme } = useTheme();
+  const next = resolvedTheme === "dark" ? "light" : "dark";
+
+  // the resolved theme is unknown on the server, so the label stays theme-neutral to hydrate cleanly; the
+  // tooltip only renders on the client, so it can name the theme
   return (
-    <button
-      type="button"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      aria-label="Toggle light and dark theme"
-      className={itemClassName}
+    <TooltipTrigger
+      handle={tooltip}
+      payload={`Switch to ${next} theme`}
+      delay={TOOLTIP_DELAY_MS}
+      render={
+        <button
+          type="button"
+          onClick={() => setTheme(next)}
+          aria-label="Toggle light and dark theme"
+          className={itemClassName}
+        />
+      }
     >
       <IconCircleHalf2 {...iconProps} />
-    </button>
+    </TooltipTrigger>
   );
 };
 
@@ -109,7 +133,7 @@ const swapClassName =
   "transition-[opacity,scale,filter] duration-200 ease-out-quint motion-reduce:transition-opacity";
 const swappedOutClassName = "opacity-0 motion-safe:scale-50 motion-safe:blur-[2px]";
 
-const CopyLinkButton = ({ copied }: { copied: boolean }) => {
+const CopyLinkButton = ({ copied, tooltip }: { copied: boolean; tooltip: DockTooltip }) => {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -125,12 +149,19 @@ const CopyLinkButton = ({ copied }: { copied: boolean }) => {
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      aria-label="Copy link to this page"
-      // the check shows the copy landed when the island keeps the navigation up for a keyboard user (see Dock)
-      className={cn(itemClassName, "grid place-items-center *:col-start-1 *:row-start-1")}
+    <TooltipTrigger
+      handle={tooltip}
+      payload="Copy link"
+      delay={TOOLTIP_DELAY_MS}
+      render={
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label="Copy link to this page"
+          // the check shows the copy landed when the island keeps the navigation up for a keyboard user (see Dock)
+          className={cn(itemClassName, "grid place-items-center *:col-start-1 *:row-start-1")}
+        />
+      }
     >
       <IconLink
         {...iconProps}
@@ -140,7 +171,7 @@ const CopyLinkButton = ({ copied }: { copied: boolean }) => {
         {...iconProps}
         className={cn(iconProps.className, swapClassName, !copied && swappedOutClassName)}
       />
-    </button>
+    </TooltipTrigger>
   );
 };
 
@@ -212,6 +243,8 @@ const useScrollHidden = () => {
 const Dock = () => {
   const pathname = usePathname();
   const messages = useToasts();
+  // one tooltip for every key, so it glides from key to key instead of each waiting out its own delay
+  const [tooltip] = useState(() => createTooltipHandle<string>());
 
   const islandRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -422,36 +455,58 @@ const Dock = () => {
             />
 
             {navItems.map(({ label, href, Icon, isCurrent }) => (
-              <Link
+              <TooltipTrigger
                 key={href}
-                href={href}
-                aria-label={label}
-                aria-current={isCurrent(pathname) ? "page" : undefined}
-                className={itemClassName}
+                handle={tooltip}
+                payload={label}
+                delay={TOOLTIP_DELAY_MS}
+                render={
+                  <Link
+                    href={href}
+                    aria-label={label}
+                    aria-current={isCurrent(pathname) ? "page" : undefined}
+                    className={itemClassName}
+                  />
+                }
               >
                 <Icon {...iconProps} />
-              </Link>
+              </TooltipTrigger>
             ))}
 
             <div aria-hidden="true" className="mx-1.5 h-3.5 w-px shrink-0 bg-foreground/15" />
 
-            <ThemeButton />
-            <CopyLinkButton copied={linkCopied} />
+            <ThemeButton tooltip={tooltip} />
+            <CopyLinkButton copied={linkCopied} tooltip={tooltip} />
 
             {error && !errorOpen && (
-              <button
-                type="button"
-                onClick={openError}
-                aria-label="Show error message"
-                className={itemClassName}
+              <TooltipTrigger
+                handle={tooltip}
+                payload="Show error"
+                delay={TOOLTIP_DELAY_MS}
+                render={
+                  <button
+                    type="button"
+                    onClick={openError}
+                    aria-label="Show error message"
+                    className={itemClassName}
+                  />
+                }
               >
                 <IconAlertCircle
                   {...iconProps}
                   className={cn(iconProps.className, "text-destructive")}
                 />
-              </button>
+              </TooltipTrigger>
             )}
           </nav>
+
+          <Tooltip handle={tooltip}>
+            {({ payload }) => (
+              <TooltipContent sideOffset={TOOLTIP_OFFSET}>
+                <TooltipViewport>{payload}</TooltipViewport>
+              </TooltipContent>
+            )}
+          </Tooltip>
 
           <div
             ref={messageRef}
