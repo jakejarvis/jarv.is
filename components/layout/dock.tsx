@@ -40,7 +40,7 @@ const EDGE_ZONE = 64;
 /** hover this long before a key's label shows; once one shows, the label follows the pointer between keys at once */
 const TOOLTIP_DELAY_MS = 500;
 /** clears the glass: keys sit 5px inside the island's edge */
-const TOOLTIP_OFFSET = 12;
+const TOOLTIP_OFFSET = 9;
 
 /** the island's sliding, hiding and resizing curve */
 const islandEase = "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]";
