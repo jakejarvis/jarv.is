@@ -92,7 +92,7 @@ const Page = async () => {
                         render={
                           <span
                             className={cn(
-                              "size-2 shrink-0 rounded-full",
+                              "hit-area relative size-2 shrink-0 rounded-full",
                               repo.primaryLanguage
                                 ? "bg-(--language-color,currentColor) text-muted-foreground/50"
                                 : "border border-muted-foreground",

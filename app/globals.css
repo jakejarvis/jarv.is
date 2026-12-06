@@ -457,6 +457,65 @@
   }
 }
 
+/* widen what a user can press without changing how a part looks: draws the part's ::after (so the part needs a position
+   and no other after:) at least 24px each way, or reaching past its edges by a spacing step with hit-area-*, -x-* and
+   -y-*. based on Kian Bazza's hit-area utilities (https://bazza.dev/craft/2026/hit-area), by way of strudel-ui */
+@utility hit-area {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + var(--hit-area-x, 0px) * 2, --spacing(6));
+    height: max(100% + var(--hit-area-y, 0px) * 2, --spacing(6));
+    translate: -50% -50%;
+    pointer-events: inherit;
+  }
+}
+
+@utility hit-area-* {
+  &::after {
+    --hit-area-x: --spacing(--value(number));
+    --hit-area-y: --spacing(--value(number));
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + var(--hit-area-x, 0px) * 2, --spacing(6));
+    height: max(100% + var(--hit-area-y, 0px) * 2, --spacing(6));
+    translate: -50% -50%;
+    pointer-events: inherit;
+  }
+}
+
+@utility hit-area-x-* {
+  &::after {
+    --hit-area-x: --spacing(--value(number));
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + var(--hit-area-x, 0px) * 2, --spacing(6));
+    height: max(100% + var(--hit-area-y, 0px) * 2, --spacing(6));
+    translate: -50% -50%;
+    pointer-events: inherit;
+  }
+}
+
+@utility hit-area-y-* {
+  &::after {
+    --hit-area-y: --spacing(--value(number));
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + var(--hit-area-x, 0px) * 2, --spacing(6));
+    height: max(100% + var(--hit-area-y, 0px) * 2, --spacing(6));
+    translate: -50% -50%;
+    pointer-events: inherit;
+  }
+}
+
 /* Prose */
 .markdown {
   @apply prose max-w-none prose-neutral dark:prose-invert prose-headings:font-medium prose-headings:tracking-normal prose-headings:text-foreground prose-p:text-foreground prose-a:font-normal prose-a:text-foreground prose-blockquote:border-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:*:before:content-none prose-blockquote:*:after:content-none prose-strong:font-medium prose-strong:text-foreground prose-code:rounded-xs prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:text-[0.9em] prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-li:text-foreground prose-hr:border-border prose-blockquote:[&_p]:text-muted-foreground [&_table]:!border-[color:var(--border)] [&_td]:!border-[color:var(--border)] [&_th]:!border-[color:var(--border)];
