@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const Page = () => (
   <>
     <Breadcrumb />
-    <h1 className="mb-1 text-lg font-medium">Page not found</h1>
+    <h1 className="mb-1.5 text-lg font-medium">Page not found</h1>
     <p className="text-muted-foreground">
       Nothing lives at this address.{" "}
       <Link href="/" className="text-foreground link-subtle">
@@ -27,7 +27,7 @@ const Page = () => (
     <Video
       src="https://ijyxfbpcm3itvdly.public.blob.vercel-storage.com/not-found-SAtLyNyc7gVhveYxr6o1ITd9CSXo5X.mp4"
       autoPlay
-      className="mt-8 aspect-[16/11] w-full rounded-md"
+      className="mt-section aspect-[16/11] w-full rounded-md"
     />
   </>
 );

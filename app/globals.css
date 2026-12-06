@@ -42,11 +42,11 @@
   --text-lg--letter-spacing: -0.0143em;
 
   /*
-   * page rhythm for sectioned lists (home, notes, projects, comments): sections sit gap-section apart,
-   * a heading sits one stack step above its content (and a trailing "more" link one step below),
-   * and list rows sit gap-list apart
+   * page rhythm for sectioned lists (home, notes, projects, comments): a page's header and its sections sit
+   * gap-section apart, a heading sits one stack step above its content (and a trailing "more" link one step
+   * below), and list rows sit gap-list apart
    */
-  --spacing-section: 3rem;
+  --spacing-section: var(--section-gap);
   --spacing-stack: 0.875rem;
   --spacing-list: 0.5rem;
 
@@ -126,6 +126,11 @@
    * kept tight on purpose: every pixel past the island is scroll a page that already fits would gain.
    */
   --dock-clearance: calc(var(--dock-offset) + 3.125rem + 1rem);
+
+  --section-gap: 2.5rem;
+  @media (width >= 40rem) {
+    --section-gap: 3rem;
+  }
 
   --radius: 0.5rem;
   --background: oklch(0.994 0 0);

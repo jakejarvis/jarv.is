@@ -135,7 +135,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
 
       <Breadcrumb parent={{ name: "Notes", href: `/${POSTS_DIR}` }} />
 
-      <header className="mb-8 flex flex-col gap-1">
+      <header className="mb-section flex flex-col gap-1.5">
         <h1 className="text-lg font-medium text-balance">
           <Link
             href={`/${POSTS_DIR}/${post.slug}`}

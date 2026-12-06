@@ -28,9 +28,9 @@ const Breadcrumb = ({
     <nav
       aria-label="Breadcrumb"
       className={cn(
-        // its own 20px line box (no inherited strut), kept 12px off the title. on sm+ it's pulled up
-        // into the top padding by exactly that much, so the h1 lands where the home page's does
-        "not-prose mb-3 flex text-sm leading-5 sm:-mt-8",
+        // its own 20px line box (no inherited strut), kept 12px off the title. on sm+ it's pulled up into the
+        // top padding so the h1 lands where the home page's does, centered on its 32px avatar (3.4px below the top)
+        "not-prose mb-3 flex text-sm leading-5 sm:-mt-[1.7875rem]",
         className,
       )}
       {...rest}
