@@ -95,7 +95,7 @@ const CodeBlock = async ({
       data-slot="code-block"
       data-language={lang}
       className={cn(
-        "group/code-block not-prose relative isolate flex rounded-md bg-code font-mono text-[12px] leading-5.5 text-code-foreground",
+        "group/code-block not-prose relative isolate flex rounded-md bg-code font-mono text-xs leading-[calc(22/12)] tracking-normal text-code-foreground",
         // Jarvis UI's frame hairline: a half-pixel inset shadow on a layer above the code, so scrolled content
         // never covers it
         "after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:shadow-[inset_0_0_0_0.5px_var(--border-muted)] after:content-[''] forced-colors:outline-1 forced-colors:-outline-offset-1",

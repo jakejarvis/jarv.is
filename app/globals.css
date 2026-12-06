@@ -527,11 +527,15 @@
     line-height: 1.65;
     letter-spacing: var(--text-md--letter-spacing);
     color: var(--color-foreground);
+    overflow-wrap: break-word;
   }
 
   @scope (.prose) to (.not-prose) {
     p {
       margin-block: 1.25em;
+    }
+    :is(p, li, blockquote) {
+      text-wrap: pretty;
     }
 
     a {
@@ -551,6 +555,7 @@
       border-radius: var(--radius-xs);
       background-color: var(--color-muted);
       font-size: 0.9em;
+      letter-spacing: normal;
     }
 
     h2 {
@@ -568,6 +573,7 @@
     h3,
     h4 {
       line-height: 1.5;
+      text-wrap: balance;
     }
     /* the same size as h3, so it steps down in color instead */
     h4 {
