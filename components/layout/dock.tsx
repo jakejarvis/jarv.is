@@ -577,7 +577,10 @@ const Dock = () => {
             ref={messageMeasureRef}
             inert={mode === "nav"}
             className={cn(
-              "absolute top-1/2 left-1/2 flex min-h-12 w-max max-w-[calc(100vw-2rem)] -translate-1/2 items-center gap-2.5 py-1 pl-4 text-sm",
+              // a message runs on one line while it fits, up to a comfortable measure, and wraps past that. The
+              // island's 1px edge is left out of the width so the glass stays inside the page's 1rem gutters
+              "absolute top-1/2 left-1/2 flex min-h-12 w-max max-w-[min(calc(100vw-2rem-2px),32rem)] -translate-1/2 items-center gap-1 py-1 pl-4 text-sm",
+              // the dismiss key's 40px target puts its X as far from the edge as the icon on the left
               shown?.type === "error" ? "pr-1" : "pr-4",
               layerClassName,
               mode === "message" ? activeLayerClassName : inactiveLayerClassName,
@@ -585,8 +588,15 @@ const Dock = () => {
           >
             {shown && (
               <>
-                <MessageIcon type={shown.type} />
-                <span className="py-2 text-pretty">{shown.title}</span>
+                {/* the icon sits with the first line, and wrapped lines keep the same 14px above and below as a
+                single line in the 48px pill */}
+                <p className="flex items-start gap-2.5 py-2.5 text-pretty">
+                  <span className="flex h-lh shrink-0 items-center">
+                    <MessageIcon type={shown.type} />
+                  </span>
+                  <span>{shown.title}</span>
+                </p>
+                {/* stays centered on the message, however many lines it runs to */}
                 {shown.type === "error" && (
                   <button
                     ref={dismissRef}
