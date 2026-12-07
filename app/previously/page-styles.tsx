@@ -23,11 +23,14 @@ export const PageStyles = () => {
         font-size: 1em;
         text-align: center;
       }
+      main :is(em, i, cite, dfn, var, address, .italic) {
+        font-family: inherit;
+        font-style: normal;
+      }
       main iframe + p em,
       main img + em {
         display: block;
         text-align: center;
-        font-style: normal;
         font-size: 0.95em;
         font-weight: 700;
       }

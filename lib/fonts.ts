@@ -1,7 +1,6 @@
 // A weird system but makes it impossible to accidentally end up with multiple imports of the same font. See:
 // https://nextjs.org/docs/pages/building-your-application/optimizing/fonts#reusing-fonts
 
-import { Comic_Neue as ComicNeueLoader } from "next/font/google";
 import localFont from "next/font/local";
 
 export const Inter = localFont({
@@ -36,11 +35,13 @@ export const MonaspaceNeon = localFont({
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
 });
 
-export const ComicNeue = ComicNeueLoader({
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
+export const ComicNeue = localFont({
+  src: [
+    { path: "../fonts/comic-neue/ComicNeue-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/comic-neue/ComicNeue-Bold.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
-  fallback: ["'Comic Sans MS'", "'Comic Sans'", "cursive"],
   preload: false,
+  adjustFontFallback: false,
+  fallback: ["'Comic Sans MS'", "'Comic Sans'", "cursive"],
 });
