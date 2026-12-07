@@ -5,6 +5,7 @@ import { JsonLd } from "react-schemaorg";
 import type { Person, WebSite } from "schema-dts";
 
 import { Dock } from "@/components/layout/dock";
+import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { Providers } from "@/components/providers";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
@@ -70,6 +71,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
 
     <body className="bg-background font-sans text-foreground antialiased">
       <Providers>
+        <NavigationProgress />
         <div className="mx-auto w-full max-w-[40rem] viewport-fade px-6 pt-16 pb-(--dock-clearance) sm:pt-24">
           <main className="w-full text-md">{children}</main>
         </div>
