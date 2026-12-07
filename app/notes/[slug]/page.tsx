@@ -12,7 +12,6 @@ import { CommentCount, CommentCountSkeleton } from "@/components/comment-count";
 import { Comments } from "@/components/comments/comments";
 import { CommentsSkeleton } from "@/components/comments/comments-skeleton";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
-import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { ViewCounter } from "@/components/view-counter";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
@@ -20,6 +19,9 @@ import { createMetadata } from "@/lib/metadata";
 import { getPost, getSlugs, POSTS_DIR } from "@/lib/posts";
 
 import { size as ogImageSize } from "./opengraph-image";
+
+// A navigation waits here, with the progress bar showing, until the prerendered note is ready to show whole
+export const instant = false;
 
 export const generateStaticParams = () => {
   const slugs = getSlugs();
@@ -52,7 +54,7 @@ export const generateMetadata = async ({
   });
 };
 
-const Post = async ({ params }: Pick<PageProps<"/notes/[slug]">, "params">) => {
+const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
@@ -130,6 +132,8 @@ const Post = async ({ params }: Pick<PageProps<"/notes/[slug]">, "params">) => {
           ],
         }}
       />
+
+      <Breadcrumb parent={{ name: "Notes", href: `/${POSTS_DIR}` }} />
 
       <header className="mb-section flex flex-col gap-1.5">
         <h1
@@ -222,34 +226,5 @@ const Post = async ({ params }: Pick<PageProps<"/notes/[slug]">, "params">) => {
     </>
   );
 };
-
-const PostSkeleton = () => (
-  <div aria-busy="true">
-    <span className="sr-only">Loading note</span>
-    <div className="mb-section flex flex-col gap-1.5">
-      <p className="text-lg font-medium">
-        <SkeletonText chars={30} className="max-w-full" />
-      </p>
-      <p className="text-sm">
-        <SkeletonText chars={40} className="max-w-full" />
-      </p>
-    </div>
-    <div className="flex flex-col gap-3">
-      <Skeleton className="h-3.5 w-full" />
-      <Skeleton className="h-3.5 w-full" />
-      <Skeleton className="h-3.5 w-full" />
-      <Skeleton className="h-3.5 w-2/3" />
-    </div>
-  </div>
-);
-
-const Page = ({ params }: PageProps<"/notes/[slug]">) => (
-  <>
-    <Breadcrumb parent={{ name: "Notes", href: `/${POSTS_DIR}` }} />
-    <Suspense fallback={<PostSkeleton />}>
-      <Post params={params} />
-    </Suspense>
-  </>
-);
 
 export default Page;
