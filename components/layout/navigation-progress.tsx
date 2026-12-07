@@ -11,6 +11,8 @@ const MIN_VISIBLE_MS = 300;
 const TIMEOUT_MS = 15_000;
 
 const CREEP_MS = 8000;
+// Where the creep heads, as a translateX percentage
+const CREEP_TO_PERCENT = -12;
 const FINISH_MS = 240;
 const FADE_MS = 200;
 const easeOutQuint = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -90,9 +92,12 @@ const NavigationProgress = () => {
     let shownAt: number | null = null;
 
     const show = () => {
-      // A bar still finishing from the last navigation carries on from where it is
+      // A bar still finishing from the last navigation carries on from where it is, and never slides back
       const style = bar.hidden ? null : getComputedStyle(bar);
-      const fromTransform = style?.transform ?? "translateX(-100%)";
+      const fromPercent = style
+        ? (new DOMMatrixReadOnly(style.transform).m41 / bar.offsetWidth) * 100
+        : -100;
+      const toPercent = Math.max(fromPercent, CREEP_TO_PERCENT);
       const fromOpacity = style?.opacity ?? (reduceMotion ? "0" : "1");
 
       for (const animation of bar.getAnimations()) animation.cancel();
@@ -108,8 +113,8 @@ const NavigationProgress = () => {
         // Quick at first, then barely moving: it never reaches the end on its own
         bar.animate(
           [
-            { transform: fromTransform, opacity: fromOpacity },
-            { transform: "translateX(-12%)", opacity: 1 },
+            { transform: `translateX(${fromPercent}%)`, opacity: fromOpacity },
+            { transform: `translateX(${toPercent}%)`, opacity: 1 },
           ],
           { duration: CREEP_MS, easing: "cubic-bezier(0.1, 0.7, 0.2, 1)", fill: "forwards" },
         );
