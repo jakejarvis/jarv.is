@@ -29,9 +29,10 @@ type TooltipTriggerProps<Payload = unknown> = TooltipPrimitive.Trigger.Props<Pay
   /**
    * Opens the tooltip when the trigger is tapped on a touch screen, where hovering can't open
    * it. A second tap or a tap elsewhere closes it. Defaults to `true` on disabled triggers, since
-   * tapping them does nothing else.
+   * tapping them does nothing else. `"keep"` leaves it open on a second tap, for a trigger whose
+   * tap does something the tooltip reports, such as a copy button; a tap elsewhere still closes it.
    */
-  openOnTap?: boolean;
+  openOnTap?: boolean | "keep";
 };
 
 const TooltipTrigger = <Payload,>({
@@ -74,7 +75,7 @@ const TooltipTrigger = <Payload,>({
           return;
         }
         if (wasOpen) {
-          tooltip.close();
+          if (openOnTap !== "keep") tooltip.close();
         } else {
           tooltip.open(trigger.id);
           openedByTap.current = true;

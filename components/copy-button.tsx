@@ -62,7 +62,7 @@ const CopyButton = ({
     <>
       <Tooltip>
         <TooltipTrigger
-          openOnTap
+          openOnTap="keep"
           closeOnClick={false}
           render={
             <Button
