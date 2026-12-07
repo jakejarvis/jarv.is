@@ -6,6 +6,7 @@ const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  typedRoutes: true,
   productionBrowserSourceMaps: true,
   experimental: {
     turbopackRustReactCompiler: true,

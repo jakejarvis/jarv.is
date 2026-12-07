@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 
@@ -98,7 +99,7 @@ const itemDescriptionClassName = "text-muted-foreground sm:block sm:text-sm";
 const outboundArrowClassName =
   "inline-block motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5";
 
-const MoreLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+const MoreLink = ({ href, children }: { href: Route; children: React.ReactNode }) => (
   <Link
     href={href}
     className="group mt-stack inline-flex items-center gap-1.5 text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:text-foreground"

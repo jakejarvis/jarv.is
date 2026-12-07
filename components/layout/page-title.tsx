@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 import { Breadcrumb } from "@/components/layout/breadcrumb";
@@ -12,7 +13,7 @@ const PageTitle = ({
   ...rest
 }: React.ComponentProps<"h1"> & {
   /** Links the title elsewhere, such as the site a page is about */
-  href?: string;
+  href?: Route;
   parent?: Crumb;
 }) => (
   <>
