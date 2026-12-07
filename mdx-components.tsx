@@ -33,6 +33,12 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
         </Link>
       );
     },
+    // keeps the heading's text one flex item beside .section-heading's rule
+    h2: ({ children, ...rest }: React.ComponentProps<"h2">) => (
+      <h2 {...rest}>
+        <span>{children}</span>
+      </h2>
+    ),
     pre: CodeBlock,
     img: ({ src, alt, className, ...rest }: React.ComponentProps<typeof Image>) => {
       const imageWidth =
