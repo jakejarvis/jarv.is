@@ -134,7 +134,7 @@ const ActivityCalendar = ({
     if (first !== null) months.push({ week, name: formats.month.format(first) });
     else if (week === 0) months.push({ week, name: formats.month.format(start), partial: true });
   }
-  if (months[0]?.partial && months[1] && months[1].week < 3) months.shift();
+  if (months[0]?.partial && months[1] && months[1].week < 4) months.shift();
 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -291,63 +291,67 @@ const ActivityCalendar = ({
             "clamp(8px, (100cqw - 2px - (var(--weeks) - 1) * var(--gap)) / var(--weeks), 12px)",
         }}
       >
+        {/* The scroller reaches past the grid's end, so a month label that starts in the last weeks can run over the
+            end of the column without scrolling the grid */}
         <ScrollArea
-          className="min-w-0 [--scroll-fade-size:1.25rem]"
+          className="-me-2 min-w-0 [--scroll-fade-size:1.25rem]"
           // The grid handles the keyboard itself, so the scroller stays out of the tab order
           viewportProps={{ ref: scrollerRef, tabIndex: -1 }}
         >
-          <div data-slot="heatmap-months" aria-hidden className="relative ms-px h-5">
-            {months.map(({ week, name }) => (
-              <span
-                key={week}
-                data-slot="heatmap-month"
-                className="absolute top-0 whitespace-nowrap"
-                style={{ insetInlineStart: `calc(${week} * (var(--cell) + var(--gap)))` }}
-              >
-                {name}
-              </span>
-            ))}
-          </div>
-          <div
-            role="grid"
-            // Focus belongs on a day; the grid itself only needs to be focusable for its role
-            tabIndex={-1}
-            aria-label={`Contribution calendar: ${formatContributions(total)}, ${formats.range.formatRange(start, end).replace(/\s/g, " ")}`}
-            aria-readonly
-            data-slot="heatmap-grid"
-            className="flex w-max flex-col gap-(--gap) p-px pb-3"
-            onPointerOver={(event) => {
-              const cell = cellOf(event);
-              if (cell && event.pointerType !== "touch") showTooltip(cell);
-            }}
-            onPointerEnter={(event) => {
-              if (event.pointerType !== "touch") closeTimer.clear();
-            }}
-            onPointerLeave={(event) => {
-              if (event.pointerType !== "touch") hideTooltipSoon();
-            }}
-            onPointerDown={(event) => {
-              pointerType.current = event.pointerType;
-            }}
-            // Touch screens can't hover, so a tap shows a day's tooltip and a second tap on it hides it
-            onClick={(event) => {
-              const cell = cellOf(event);
-              if (!cell || pointerType.current !== "touch") return;
-              if (tooltipOpen && tooltip?.date === cell.dataset.date) hideTooltip();
-              else showTooltip(cell);
-            }}
-            onFocus={(event) => {
-              const cell = cellOf(event);
-              if (!cell) return;
-              setFocusDate(cell.dataset.date!);
-              if (cell.matches(":focus-visible")) showTooltip(cell);
-            }}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) hideTooltip();
-            }}
-            onKeyDown={handleKeyDown}
-          >
-            {rows}
+          <div className="w-max pe-2">
+            <div data-slot="heatmap-months" aria-hidden className="relative ms-px h-5">
+              {months.map(({ week, name }) => (
+                <span
+                  key={week}
+                  data-slot="heatmap-month"
+                  className="absolute top-0 whitespace-nowrap"
+                  style={{ insetInlineStart: `calc(${week} * (var(--cell) + var(--gap)))` }}
+                >
+                  {name}
+                </span>
+              ))}
+            </div>
+            <div
+              role="grid"
+              // Focus belongs on a day; the grid itself only needs to be focusable for its role
+              tabIndex={-1}
+              aria-label={`Contribution calendar: ${formatContributions(total)}, ${formats.range.formatRange(start, end).replace(/\s/g, " ")}`}
+              aria-readonly
+              data-slot="heatmap-grid"
+              className="flex w-max flex-col gap-(--gap) p-px pb-3"
+              onPointerOver={(event) => {
+                const cell = cellOf(event);
+                if (cell && event.pointerType !== "touch") showTooltip(cell);
+              }}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "touch") closeTimer.clear();
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType !== "touch") hideTooltipSoon();
+              }}
+              onPointerDown={(event) => {
+                pointerType.current = event.pointerType;
+              }}
+              // Touch screens can't hover, so a tap shows a day's tooltip and a second tap on it hides it
+              onClick={(event) => {
+                const cell = cellOf(event);
+                if (!cell || pointerType.current !== "touch") return;
+                if (tooltipOpen && tooltip?.date === cell.dataset.date) hideTooltip();
+                else showTooltip(cell);
+              }}
+              onFocus={(event) => {
+                const cell = cellOf(event);
+                if (!cell) return;
+                setFocusDate(cell.dataset.date!);
+                if (cell.matches(":focus-visible")) showTooltip(cell);
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) hideTooltip();
+              }}
+              onKeyDown={handleKeyDown}
+            >
+              {rows}
+            </div>
           </div>
         </ScrollArea>
         <div
