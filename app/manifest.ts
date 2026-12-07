@@ -5,7 +5,6 @@ import siteConfig from "@/lib/config/site";
 const manifest = (): MetadataRoute.Manifest => {
   return {
     name: siteConfig.name,
-    // eslint-disable-next-line camelcase
     short_name: siteConfig.name,
     description: siteConfig.description,
     lang: process.env.NEXT_PUBLIC_SITE_LOCALE,
@@ -17,7 +16,6 @@ const manifest = (): MetadataRoute.Manifest => {
       },
     ],
     display: "browser",
-    // eslint-disable-next-line camelcase
     start_url: "/",
   };
 };

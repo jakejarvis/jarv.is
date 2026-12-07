@@ -4,12 +4,9 @@ import { Win95Icon } from "@/components/icons";
 import { createMetadata } from "@/lib/metadata";
 import { PageStyles } from "./page-styles";
 
-export { FadeTransition as default } from "@/components/page-transition";
-
 export const metadata = createMetadata({
-  title: "Previously on...",
-  description:
-    "An incredibly embarrassing and somewhat painful trip down this site's memory lane...",
+  title: "Previously on…",
+  description: "An incredibly embarrassing and somewhat painful trip down this site’s memory lane…",
   canonical: "/previously",
 });
 
@@ -20,16 +17,14 @@ export const WarningMarquee = () => (
       <code className="text-[0.9rem] font-normal">
         color: <span className="text-[#32cd32]">limegreen</span>
       </code>{" "}
-      ahead...
+      ahead…
     </span>
   </Marquee>
 );
 
 <PageStyles />
 
-<PageTitle canonical="/previously" className="font-semibold">
-  {"Previously"}
-</PageTitle>
+<PageTitle className="font-bold">{"Previously"}</PageTitle>
 
 ![Timeline of this website's past.](./images/wayback.png)
 _Previously on the [Cringey Chronicles&trade;](https://web.archive.org/web/20010501000000*/jakejarvis.com) of this website's past..._

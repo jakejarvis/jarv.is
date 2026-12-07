@@ -6,6 +6,7 @@ import { GitHubIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { trackEvent } from "@/lib/analytics";
 import { signIn } from "@/lib/auth-client";
 
 const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
@@ -13,6 +14,7 @@ const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
 
   const handleSignIn = async () => {
     setIsLoading(true);
+    trackEvent("Sign In");
 
     try {
       await signIn.social({
@@ -21,16 +23,27 @@ const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
       });
     } catch (error) {
       console.error("Error signing in:", error);
-      toast.add({ title: "There was a problem signing in.", type: "error" });
+      toast.add({
+        title: "Unable to sign in with GitHub. Try again in a moment.",
+        type: "error",
+        timeout: 0,
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <Button onClick={handleSignIn} disabled={isLoading} size="lg" variant="outline">
-      {isLoading ? <Spinner /> : <GitHubIcon />}
-      Sign in with GitHub
+    <Button
+      variant="secondary"
+      onClick={handleSignIn}
+      disabled={isLoading}
+      // Keeps focus on the button while GitHub's sign-in page loads
+      focusableWhenDisabled
+      aria-busy={isLoading || undefined}
+    >
+      {isLoading ? <Spinner /> : <GitHubIcon className="size-4" />}
+      {isLoading ? "Signing in…" : "Sign in with GitHub"}
     </Button>
   );
 };

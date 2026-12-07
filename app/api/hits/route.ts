@@ -13,7 +13,7 @@ export const GET = async (): Promise<
     }>;
   }>
 > => {
-  // note: while hits have been renamed to views in most places, this API shouldn't change due to it being snapshotted
+  // Note: while hits have been renamed to views in most places, this API shouldn't change due to it being snapshotted
   const { views } = await getPostStats();
 
   const total = {

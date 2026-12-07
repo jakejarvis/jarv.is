@@ -1,15 +1,13 @@
 import { PageTitle } from "@/components/layout/page-title";
 import { createMetadata } from "@/lib/metadata";
 
-export { FadeTransition as default } from "@/components/page-transition";
-
 export const metadata = createMetadata({
   title: "Privacy",
   description: "This website's extremely simple privacy policy.",
   canonical: "/privacy",
 });
 
-<PageTitle canonical="/privacy">Privacy</PageTitle>
+<PageTitle>Privacy</PageTitle>
 
 Okay, this is an easy one. 😉
 
@@ -17,17 +15,13 @@ Okay, this is an easy one. 😉
 
 Pages and first-party assets on this website are served by [**▲ Vercel**](https://vercel.com/). Refer to their [privacy policy](https://vercel.com/legal/privacy-policy) for more information.
 
-For a likely excessive level of privacy and security, this website is also mirrored on the [🧅 Tor network](https://www.torproject.org/) at:
-
-> [**jarvis2i2vp4j4tbxjogsnqdemnte5xhzyi7hziiyzxwge3hzmh57zad.onion**](http://jarvis2i2vp4j4tbxjogsnqdemnte5xhzyi7hziiyzxwge3hzmh57zad.onion/)
-
 ## Analytics
 
 A very simple hit counter on each blog post tallies an aggregate number of pageviews (i.e. `hits = hits + 1`) in a [Planetscale Postgres](https://planetscale.com/) database. Individual views and identifying (or non-identifying) details are **never stored or logged**.
 
 The [server component](https://github.com/jakejarvis/jarv.is/blob/main/components/view-counter.tsx) and [API endpoint](https://github.com/jakejarvis/jarv.is/blob/main/app/api/hits/route.ts) are open source, and [snapshots of the database](https://github.com/jakejarvis/website-stats) are public.
 
-[**Vercel Analytics**](https://vercel.com/docs/analytics) is also used to gain insights into referrers, search terms, etc. [without collecting anything identifiable](https://vercel.com/docs/analytics/privacy-policy) about you.
+[**Vercel Analytics**](https://vercel.com/docs/analytics) is also used to gain insights into referrers, search terms, etc. and to count a few interactions (like sharing a page, switching themes, or copying a code snippet) [without collecting anything identifiable](https://vercel.com/docs/analytics/privacy-policy) about you. [**Vercel Speed Insights**](https://vercel.com/docs/speed-insights) similarly measures page load performance ([Core Web Vitals](https://web.dev/articles/vitals)) [anonymously](https://vercel.com/docs/speed-insights/privacy-policy).
 
 ## Comments
 

@@ -1,31 +1,47 @@
-// a weird system but makes it impossible to accidentally end up with multiple imports of the same font. see:
+// A weird system but makes it impossible to accidentally end up with multiple imports of the same font. See:
 // https://nextjs.org/docs/pages/building-your-application/optimizing/fonts#reusing-fonts
 
-import {
-  Comic_Neue as ComicNeueLoader,
-  JetBrains_Mono as JetBrainsMonoLoader,
-  Schibsted_Grotesk as SchibstedGroteskLoader,
-} from "next/font/google";
+import localFont from "next/font/local";
 
-export const SchibstedGrotesk = SchibstedGroteskLoader({
-  subsets: ["latin"],
+export const Inter = localFont({
+  src: "../fonts/inter/InterVariable.latin.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
-  variable: "--font-schibsted-grotesk",
+  variable: "--font-inter",
   preload: true,
+  adjustFontFallback: "Arial",
 });
 
-export const JetBrainsMono = JetBrainsMonoLoader({
-  subsets: ["latin"],
+// A separate family so it isn't preloaded on every page; globals.css applies it to italic elements only
+export const InterItalic = localFont({
+  src: "../fonts/inter/InterVariable-Italic.latin.woff2",
+  weight: "100 900",
+  style: "italic",
   display: "swap",
-  variable: "--font-jetbrains-mono",
-  preload: true,
-});
-
-export const ComicNeue = ComicNeueLoader({
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  display: "swap",
-  fallback: ["'Comic Sans MS'", "'Comic Sans'", "cursive"],
+  variable: "--font-inter-italic",
   preload: false,
+  adjustFontFallback: false,
+});
+
+export const MonaspaceNeon = localFont({
+  src: "../fonts/monaspace/MonaspaceNeonVariable.latin.woff2",
+  weight: "200 800",
+  style: "normal",
+  display: "swap",
+  variable: "--font-monaspace-neon",
+  preload: true,
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+});
+
+export const ComicNeue = localFont({
+  src: [
+    { path: "../fonts/comic-neue/ComicNeue-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/comic-neue/ComicNeue-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["'Comic Sans MS'", "'Comic Sans'", "cursive"],
 });

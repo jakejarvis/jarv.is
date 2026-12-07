@@ -20,11 +20,11 @@ const Tweet = async ({ id, className }: { id: string; className?: string }) => {
   }
 
   if (!data) {
-    // don't pin a (possibly transient) fetch failure into the page for 30 days -- retry soon
+    // Don't pin a (possibly transient) fetch failure into the page for 30 days -- retry soon
     cacheLife("hours");
 
     return (
-      <div className={cn("my-6 min-h-30 *:mx-auto! *:font-sans!", className)}>
+      <div className={cn("not-prose my-6 min-h-30 *:mx-auto! *:font-sans!", className)}>
         <TweetNotFound />
       </div>
     );
@@ -35,8 +35,10 @@ const Tweet = async ({ id, className }: { id: string; className?: string }) => {
   return (
     <div
       className={cn(
-        "my-6 min-h-30",
-        "*:[--tweet-body-font-size:var(--text-base)]! *:[--tweet-body-line-height:var(--leading-normal)]! *:[--tweet-container-margin:0_auto]! *:[--tweet-font-family:var(--font-sans)]! *:[--tweet-info-font-size:var(--text-sm)]! *:[--tweet-info-line-height:var(--leading-normal)]!",
+        "not-prose my-6 min-h-30",
+        // react-tweet hard-codes 12px corners on the card and its media; match the site's radius scale instead
+        "*:rounded-md! **:[[class*=rounded]]:rounded-sm!",
+        "*:[--tweet-body-font-size:var(--text-md)]! *:[--tweet-body-line-height:var(--leading-normal)]! *:[--tweet-container-margin:0_auto]! *:[--tweet-font-family:var(--font-sans)]! *:[--tweet-info-font-size:var(--text-sm)]! *:[--tweet-info-line-height:var(--leading-normal)]!",
         className,
       )}
     >

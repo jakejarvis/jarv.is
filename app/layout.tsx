@@ -1,28 +1,37 @@
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import type { Viewport } from "next";
 import { JsonLd } from "react-schemaorg";
 import type { Person, WebSite } from "schema-dts";
 
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
+import { Dock } from "@/components/layout/dock";
+import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { Providers } from "@/components/providers";
-import { Toaster } from "@/components/ui/toast";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
-import { SchibstedGrotesk, JetBrainsMono } from "@/lib/fonts";
+import { Inter, InterItalic, MonaspaceNeon } from "@/lib/fonts";
 import { defaultMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
+import { webShareScript } from "@/lib/web-share";
 
 import "./globals.css";
 
 export const metadata = defaultMetadata;
 
+// Lets the page run under iOS Safari's floating toolbar, with env(safe-area-inset-*) reporting what it covers
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
+
 const RootLayout = ({ children }: LayoutProps<"/">) => (
   <html
     lang={process.env.NEXT_PUBLIC_SITE_LOCALE}
-    className={cn(SchibstedGrotesk.variable, JetBrainsMono.variable)}
+    className={cn(Inter.variable, InterItalic.variable, MonaspaceNeon.variable)}
     suppressHydrationWarning
   >
     <head>
+      <script dangerouslySetInnerHTML={{ __html: webShareScript }} />
+
       <JsonLd<Person>
         item={{
           "@context": "https://schema.org",
@@ -62,14 +71,14 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
 
     <body className="bg-background font-sans text-foreground antialiased">
       <Providers>
-        <div className="mx-auto w-full max-w-[720px] px-5">
-          <Header />
-          <main className="mt-4 w-full">{children}</main>
-          <Footer />
+        <NavigationProgress />
+        <div className="mx-auto w-full max-w-[40rem] viewport-fade px-6 pt-16 pb-(--dock-clearance) sm:pt-24">
+          <main className="w-full text-md">{children}</main>
         </div>
-        <Toaster />
+        <Dock />
       </Providers>
       <Analytics />
+      <SpeedInsights />
     </body>
   </html>
 );

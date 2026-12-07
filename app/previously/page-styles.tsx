@@ -4,11 +4,12 @@ import { useEffect } from "react";
 
 import { ComicNeue } from "@/lib/fonts";
 
+// This has to be an effect, not a rendered <style>: with cacheComponents, Next keeps the last pages mounted inside a
+// hidden <Activity>, so a rendered <style> would keep styling every page visited afterwards, while an effect's cleanup
+// runs as soon as the page is hidden
 export const PageStyles = () => {
   useEffect(() => {
-    // Create a style element
     const styleElement = document.createElement("style");
-    styleElement.id = "previously-page-styles";
     styleElement.textContent = `
       body {
         cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZklEQVR4AWIAgn/uBT6A9uoAAwAQiIJo97/0Rgy0ANoJH8MPeEgtqwPQEACqCoQHAKECQKgAECoAhAoAoQJAqAAQxh1oPQfcW3kJpxHtL1AAHAwEwwdYiH8BIEgBTBRAAAEEEEAAG7mRt30hEhoLAAAAAElFTkSuQmCC") 2 1, auto;
@@ -22,26 +23,21 @@ export const PageStyles = () => {
         font-size: 1em;
         text-align: center;
       }
+      main :is(em, i, cite, dfn, var, address, .italic) {
+        font-family: inherit;
+        font-style: normal;
+      }
       main iframe + p em,
       main img + em {
         display: block;
         text-align: center;
-        font-style: normal;
         font-size: 0.95em;
         font-weight: 700;
       }
     `;
 
-    // Append to head
     document.head.appendChild(styleElement);
-
-    // Cleanup function to remove styles when component unmounts
-    return () => {
-      const existingStyle = document.getElementById("previously-page-styles");
-      if (existingStyle) {
-        existingStyle.remove();
-      }
-    };
+    return () => styleElement.remove();
   }, []);
 
   return null;
