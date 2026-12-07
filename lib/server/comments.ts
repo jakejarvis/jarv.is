@@ -5,6 +5,7 @@ import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 
+import { trackServerEvent } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth";
 import { commentsTag } from "@/lib/data/comments";
 import { db } from "@/lib/db";
@@ -75,6 +76,8 @@ export const createComment = async (data: {
     console.error("[server/comments] error creating comment:", error);
     throw new Error("Failed to create comment", { cause: error });
   }
+
+  await trackServerEvent("Comment", { reply: Boolean(parentId) });
 };
 
 export const updateComment = async (commentId: string, content: string) => {

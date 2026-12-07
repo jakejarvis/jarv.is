@@ -6,6 +6,7 @@ import { GitHubIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { trackEvent } from "@/lib/analytics";
 import { signIn } from "@/lib/auth-client";
 
 const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
@@ -13,6 +14,7 @@ const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
 
   const handleSignIn = async () => {
     setIsLoading(true);
+    trackEvent("Sign In");
 
     try {
       await signIn.social({

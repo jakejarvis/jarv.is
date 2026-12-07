@@ -37,6 +37,7 @@ import {
   TooltipViewport,
 } from "@/components/ui/tooltip";
 import type { TooltipHandle } from "@/components/ui/tooltip";
+import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { canWebShare } from "@/lib/web-share";
 
@@ -169,7 +170,10 @@ const ThemeButton = () => {
       render={
         <button
           type="button"
-          onClick={() => setTheme(next)}
+          onClick={() => {
+            setTheme(next);
+            trackEvent("Theme Toggle", { to: next });
+          }}
           aria-label="Toggle light and dark theme"
           className={itemClassName}
         />
@@ -203,6 +207,7 @@ const ShareButton = () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
       toast.add({ title: "Link copied", type: "success", id: "dock-copy-link" });
+      trackEvent("Share", { method: "copy-link", outcome: "completed" });
     } catch (error) {
       console.error("[dock] failed to copy link:", error);
       toast.add({
@@ -210,6 +215,7 @@ const ShareButton = () => {
         type: "error",
         id: "dock-copy-link-error",
       });
+      trackEvent("Share", { method: "copy-link", outcome: "failed" });
     }
   };
 
@@ -218,14 +224,14 @@ const ShareButton = () => {
 
     try {
       await navigator.share({ title: document.title, url: window.location.href });
+      trackEvent("Share", { method: "share-sheet", outcome: "completed" });
     } catch (error) {
-      // closing the sheet rejects, as does a second press while it's still open
-      if (
-        error instanceof DOMException &&
-        (error.name === "AbortError" || error.name === "InvalidStateError")
-      ) {
+      // closing the sheet rejects, as does a second press while it's still open (which the first press reports)
+      if (error instanceof DOMException && error.name === "AbortError") {
+        trackEvent("Share", { method: "share-sheet", outcome: "cancelled" });
         return;
       }
+      if (error instanceof DOMException && error.name === "InvalidStateError") return;
       console.error("[dock] failed to share link:", error);
       await copyLink();
     }

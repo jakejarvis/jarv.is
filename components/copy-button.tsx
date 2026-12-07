@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { trackAnalyticsEvent } from "@/lib/analytics";
+import type { AnalyticsEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 // adapted from Jarvis UI's copy button (https://ui.jarv.is): the icon swaps to a check (or an x) and the tooltip says
@@ -23,6 +25,7 @@ const CopyButton = ({
   "aria-label": ariaLabel = "Copy",
   copiedLabel = "Copied",
   failedLabel = "Couldn’t copy. Select the text to copy it.",
+  analyticsEvent,
   className,
   ...rest
 }: Omit<React.ComponentProps<typeof Button>, "value" | "onClick" | "children"> & {
@@ -34,6 +37,8 @@ const CopyButton = ({
   "aria-label"?: string;
   copiedLabel?: string;
   failedLabel?: string;
+  /** A custom event to send each time a copy succeeds. */
+  analyticsEvent?: AnalyticsEvent;
 }) => {
   const [status, setStatus] = useState<CopyStatus>("idle");
   // flips on every copy, so a repeat of the same message is still announced
@@ -50,6 +55,7 @@ const CopyButton = ({
       console.error("[copy-button] failed to copy:", error);
       copied = false;
     }
+    if (copied && analyticsEvent) trackAnalyticsEvent(analyticsEvent);
     setStatus(copied ? "copied" : "failed");
     setRepeat((previous) => !previous);
     clearTimeout(timer.current);
