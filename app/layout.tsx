@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Viewport } from "next";
 import { JsonLd } from "react-schemaorg";
 import type { Person, WebSite } from "schema-dts";
@@ -75,6 +76,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
         <Dock />
       </Providers>
       <Analytics />
+      <SpeedInsights />
     </body>
   </html>
 );
