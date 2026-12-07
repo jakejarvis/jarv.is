@@ -5,13 +5,14 @@ import type { Crumb } from "@/components/layout/breadcrumb";
 import { cn } from "@/lib/utils";
 
 const PageTitle = ({
-  canonical,
+  href,
   parent,
   className,
   children,
   ...rest
 }: React.ComponentProps<"h1"> & {
-  canonical: string;
+  /** links the title elsewhere, such as the site a page is about */
+  href?: string;
   parent?: Crumb;
 }) => (
   <>
@@ -23,9 +24,13 @@ const PageTitle = ({
       )}
       {...rest}
     >
-      <Link href={canonical} className="text-foreground no-underline">
-        {children}
-      </Link>
+      {href ? (
+        <Link href={href} className="text-foreground no-underline">
+          {children}
+        </Link>
+      ) : (
+        children
+      )}
     </h1>
   </>
 );

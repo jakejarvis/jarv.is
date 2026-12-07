@@ -54,7 +54,7 @@ const groupPostsByYear = (): [string, FormattedPost[]][] => {
 
 const Page = () => (
   <>
-    <PageTitle canonical={`/${POSTS_DIR}`}>Notes</PageTitle>
+    <PageTitle>Notes</PageTitle>
 
     <div className="flex flex-col gap-section">
       {groupPostsByYear().map(([year, yearPosts]) => (

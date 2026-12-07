@@ -30,7 +30,7 @@ const Page = async () => {
 
   return (
     <>
-      <PageTitle canonical="/projects">Projects</PageTitle>
+      <PageTitle>Projects</PageTitle>
 
       <div className="flex flex-col gap-section">
         <section aria-labelledby="activity">

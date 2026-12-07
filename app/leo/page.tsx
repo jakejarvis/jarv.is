@@ -38,7 +38,7 @@ const Page = () => (
       }}
     />
 
-    <PageTitle canonical="/leo">TheLab.mov</PageTitle>
+    <PageTitle>TheLab.mov</PageTitle>
 
     <Video
       src={[

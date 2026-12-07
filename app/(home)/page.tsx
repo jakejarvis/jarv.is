@@ -95,7 +95,7 @@ const itemNameClassName =
   "underline decoration-transparent decoration-1 underline-offset-2 transition-[text-decoration-color] duration-120 ease-out group-hover:decoration-foreground max-sm:mr-0.5 sm:block";
 const itemDescriptionClassName = "text-muted-foreground sm:block sm:text-sm";
 const outboundArrowClassName =
-  "relative top-0 left-0 motion-safe:transition-[top,left] motion-safe:duration-150 motion-safe:group-hover:-top-0.5 motion-safe:group-hover:left-0.5";
+  "inline-block motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5";
 
 const MoreLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <Link

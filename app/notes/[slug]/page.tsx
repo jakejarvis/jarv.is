@@ -136,15 +136,10 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
       <Breadcrumb parent={{ name: "Notes", href: `/${POSTS_DIR}` }} />
 
       <header className="mb-section flex flex-col gap-1.5">
-        <h1 className="text-lg font-medium text-balance">
-          <Link
-            href={`/${POSTS_DIR}/${post.slug}`}
-            dangerouslySetInnerHTML={{
-              __html: post.htmlTitle || post.title,
-            }}
-            className="text-foreground"
-          />
-        </h1>
+        <h1
+          dangerouslySetInnerHTML={{ __html: post.htmlTitle || post.title }}
+          className="text-lg font-medium text-balance"
+        />
 
         <p className="text-sm text-muted-foreground tabular-nums">
           <Link href="/" rel="author" className="inline-flex items-baseline gap-1.5 link-subtle">
@@ -217,7 +212,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         aria-labelledby="comments-heading"
         className="isolate mt-section w-full scroll-mt-12"
       >
-        <h2 id="comments-heading" className="section-heading">
+        <h2 id="comments-heading" tabIndex={-1} className="section-heading">
           Comments
         </h2>
         {post.noComments ? (

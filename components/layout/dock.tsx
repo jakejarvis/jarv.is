@@ -182,8 +182,8 @@ const ThemeButton = () => {
 
 /** an icon swap on a nav key: the outgoing icon shrinks and blurs away as the incoming one settles in its place */
 const swapClassName =
-  "transition-[opacity,scale,filter] duration-200 ease-out-quint motion-reduce:transition-opacity";
-const swappedOutClassName = "opacity-0 motion-safe:scale-50 motion-safe:blur-[2px]";
+  "transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-opacity";
+const swappedOutClassName = "opacity-0 motion-safe:scale-25 motion-safe:blur-[4px]";
 
 const noop = () => () => {};
 
@@ -539,7 +539,7 @@ const Dock = () => {
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 rounded-[inherit] bg-background/70 backdrop-blur-xl backdrop-saturate-150",
+            "absolute inset-0 rounded-[inherit] bg-background/85 backdrop-blur-xl backdrop-saturate-150",
             "shadow-[0_1px_2px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.18)]",
             "dark:shadow-[0_1px_2px_rgb(0_0_0/0.3),0_12px_32px_-8px_rgb(0_0_0/0.6)]",
             fadeClassName,

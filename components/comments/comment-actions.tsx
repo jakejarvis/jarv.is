@@ -1,7 +1,8 @@
 "use client";
 
 import { IconEdit, IconMessageReply, IconTrash } from "@tabler/icons-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import {
   AlertDialog,
@@ -42,14 +43,35 @@ const CommentActions = ({
   currentUser: CommentUser | null;
 }) => {
   const [mode, setMode] = useState<ActionMode>({ type: "idle" });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const replyButtonRef = useRef<HTMLButtonElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const deletedRef = useRef(false);
 
   if (!currentUser) return null;
+
+  // a form takes focus as it opens, with the caret after any text already in it
+  const openForm = (type: "replying" | "editing") => {
+    flushSync(() => setMode({ type }));
+    const textarea = rootRef.current?.querySelector("textarea");
+    textarea?.focus();
+    textarea?.setSelectionRange(textarea.value.length, textarea.value.length);
+  };
+
+  // closing a form unmounts whatever had focus inside it, so focus goes back to the button that opened it
+  const closeForm = (trigger: React.RefObject<HTMLButtonElement | null>) => {
+    const focused = document.activeElement;
+    const hadFocus = focused === document.body || rootRef.current?.contains(focused);
+    flushSync(() => setMode({ type: "idle" }));
+    if (hadFocus) trigger.current?.focus();
+  };
 
   const handleDelete = async () => {
     setMode({ type: "deleting" });
 
     try {
       await deleteComment(comment.id);
+      deletedRef.current = true;
       toast.add({
         title: "Comment deleted",
         type: "success",
@@ -70,24 +92,25 @@ const CommentActions = ({
   const isDeleting = mode.type === "deleting";
 
   return (
-    <div className="mt-1.5">
+    <div ref={rootRef} className="mt-1.5">
       {mode.type === "editing" ? (
         <div className="mt-2.5">
           <EditCommentForm
             slug={comment.pageSlug}
             commentId={comment.id}
             initialContent={comment.content}
-            onCancel={() => setMode({ type: "idle" })}
-            onSuccess={() => setMode({ type: "idle" })}
+            onCancel={() => closeForm(editButtonRef)}
+            onSuccess={() => closeForm(editButtonRef)}
           />
         </div>
       ) : (
         <div className="flex gap-3 text-sm">
           <button
+            ref={replyButtonRef}
             type="button"
             aria-expanded={mode.type === "replying"}
             onClick={() =>
-              setMode(mode.type === "replying" ? { type: "idle" } : { type: "replying" })
+              mode.type === "replying" ? setMode({ type: "idle" }) : openForm("replying")
             }
             className={actionClassName}
           >
@@ -98,8 +121,9 @@ const CommentActions = ({
           {currentUser.id === comment.user.id && (
             <>
               <button
+                ref={editButtonRef}
                 type="button"
-                onClick={() => setMode({ type: "editing" })}
+                onClick={() => openForm("editing")}
                 className={actionClassName}
               >
                 <IconEdit stroke={1.5} aria-hidden="true" />
@@ -124,8 +148,8 @@ const CommentActions = ({
             slug={comment.pageSlug}
             parentId={comment.id}
             currentUser={currentUser}
-            onCancel={() => setMode({ type: "idle" })}
-            onSuccess={() => setMode({ type: "idle" })}
+            onCancel={() => closeForm(replyButtonRef)}
+            onSuccess={() => closeForm(replyButtonRef)}
           />
         </div>
       )}
@@ -134,7 +158,12 @@ const CommentActions = ({
         open={mode.type === "confirming-delete" || isDeleting}
         onOpenChange={(open) => !open && setMode({ type: "idle" })}
       >
-        <AlertDialogContent>
+        {/* a deleted comment takes its delete button with it, so focus lands on the comments heading instead */}
+        <AlertDialogContent
+          finalFocus={() =>
+            deletedRef.current ? document.getElementById("comments-heading") : true
+          }
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>Delete comment?</AlertDialogTitle>
             <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>

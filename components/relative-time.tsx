@@ -6,6 +6,7 @@ import { locale } from "@/lib/format";
 
 const relativeFormat = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 const absoluteFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+const exactFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
 // largest first; anything under a minute reads as "now"
 const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
@@ -51,7 +52,7 @@ const RelativeTime = ({ date }: { date: Date }) => {
   const now = useSyncExternalStore(subscribe, getNow, getServerNow);
 
   return (
-    <time dateTime={date.toISOString()} title={date.toISOString()}>
+    <time dateTime={date.toISOString()} title={now === null ? undefined : exactFormat.format(date)}>
       {now === null ? absoluteFormat.format(date) : formatRelative(date, now)}
     </time>
   );
