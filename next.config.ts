@@ -30,34 +30,6 @@ const nextConfig = {
     "/notes/[slug]/opengraph-image": ["./app/avatar.jpg", "./notes/**/*"],
   },
   productionBrowserSourceMaps: true,
-  experimental: {
-    serverActions: {
-      // Fix CSRF errors from the Tor reverse proxy
-      allowedOrigins: [
-        "jarv.is",
-        ...(process.env.NEXT_PUBLIC_ONION_DOMAIN ? [process.env.NEXT_PUBLIC_ONION_DOMAIN] : []),
-      ],
-    },
-  },
-  headers: async () => [
-    // https://community.torproject.org/onion-services/advanced/onion-location/
-    // oxlint-disable-next-line unicorn/no-useless-spread
-    ...(process.env.NEXT_PUBLIC_ONION_DOMAIN
-      ? [
-          {
-            // Only needed on actual pages, not static assets, so make a best effort by matching any path **without** a file
-            // extension (aka a period) and/or an underscore (e.g. /_next/image).
-            source: "/:path([^._]*)",
-            headers: [
-              {
-                key: "onion-location",
-                value: `http://${process.env.NEXT_PUBLIC_ONION_DOMAIN}/:path`,
-              },
-            ],
-          },
-        ]
-      : []),
-  ],
   rewrites: async () => [
     {
       // https://github.com/jakejarvis/tweets

@@ -25,7 +25,6 @@ Or, to run it locally (Node 24+ with Corepack enabled):
 
 - [💻 /uses](https://jarv.is/uses) – Things and stuff I use.
 - [🕰️ /previously](https://jarv.is/previously) – An embarrassing trip down this site's memory lane.
-- [🧅 Tor (.onion) mirror](http://jarvis2i2vp4j4tbxjogsnqdemnte5xhzyi7hziiyzxwge3hzmh57zad.onion/) – For an excessive level of privacy and security.
 - [🧮 jakejarvis/website-stats](https://github.com/jakejarvis/website-stats) – Daily raw snapshots of the [hit counter](app/api/hits/route.ts) database.
 
 ## License
