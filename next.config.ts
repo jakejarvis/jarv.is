@@ -6,6 +6,11 @@ const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  productionBrowserSourceMaps: true,
+  experimental: {
+    turbopackRustReactCompiler: true,
+    typedEnv: true,
+  },
   pageExtensions: ["js", "jsx", "ts", "tsx", "mdx"],
   images: {
     qualities: [50, 75, 100],
@@ -29,7 +34,6 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/notes/[slug]/opengraph-image": ["./app/avatar.jpg", "./notes/**/*"],
   },
-  productionBrowserSourceMaps: true,
   rewrites: async () => [
     {
       // https://github.com/jakejarvis/tweets
