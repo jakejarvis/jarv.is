@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { IntentLink } from "@/components/intent-link";
 import { PageTitle } from "@/components/layout/page-title";
 import { PostStats, PostStatsSkeleton } from "@/components/post-stats";
 import authorConfig from "@/lib/config/author";
@@ -73,7 +73,7 @@ const Page = () => (
                 >
                   {dateDisplay}
                 </time>
-                <Link
+                <IntentLink
                   href={`/${POSTS_DIR}/${slug}`}
                   dangerouslySetInnerHTML={{ __html: htmlTitle || title }}
                   className="min-w-0 flex-1 underline decoration-transparent decoration-1 underline-offset-2 transition-[text-decoration-color] duration-120 ease-out hover:decoration-foreground"

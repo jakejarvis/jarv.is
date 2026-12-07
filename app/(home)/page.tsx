@@ -2,6 +2,7 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 
 import avatarImg from "@/app/avatar.jpg";
+import { IntentLink } from "@/components/intent-link";
 import authorConfig from "@/lib/config/author";
 import { getPosts, POSTS_DIR } from "@/lib/posts";
 import { cn } from "@/lib/utils";
@@ -197,7 +198,7 @@ const Page = () => {
         <ul className="flex flex-col gap-list">
           {posts.slice(0, RECENT_POSTS).map(({ slug, title, htmlTitle, date }) => (
             <li key={slug}>
-              <Link
+              <IntentLink
                 href={`/${POSTS_DIR}/${slug}`}
                 className="group flex items-baseline justify-between gap-4"
               >
@@ -214,7 +215,7 @@ const Page = () => {
                 >
                   {new Date(date).getUTCFullYear()}
                 </time>
-              </Link>
+              </IntentLink>
             </li>
           ))}
         </ul>
