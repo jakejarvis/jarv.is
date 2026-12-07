@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 // Matches the skeletons' delay, so a navigation that lands quickly never shows a bar
 const SHOW_DELAY_MS = 120;
@@ -47,27 +47,20 @@ const NavigationProgress = () => {
   }
   const pending = pendingFrom !== null;
 
-  // The committed pathname, for listeners that run outside render
-  const committedPathname = useRef(pathname);
-  useEffect(() => {
-    committedPathname.current = pathname;
-  }, [pathname]);
+  // A navigation to the current page replaces any that's still pending, so the URL will never move off it
+  const startNavigation = useEffectEvent((target: string) => {
+    setPendingFrom(target === pathname ? null : pathname);
+  });
 
   useEffect(() => {
     // Registered on window, so it runs after React's own click handling, where <Link> decides whether to navigate
     const handleClick = (event: MouseEvent) => {
       const target = getClientNavigationTarget(event);
-      if (target !== null && target !== committedPathname.current) {
-        setPendingFrom(committedPathname.current);
-      }
+      if (target !== null) startNavigation(target);
     };
 
     // Back and forward: the location has already changed, but the router hasn't rendered it yet
-    const handlePopState = () => {
-      if (window.location.pathname !== committedPathname.current) {
-        setPendingFrom(committedPathname.current);
-      }
-    };
+    const handlePopState = () => startNavigation(window.location.pathname);
 
     window.addEventListener("click", handleClick);
     window.addEventListener("popstate", handlePopState);
