@@ -1,5 +1,5 @@
 import { IconMessages } from "@tabler/icons-react";
-import { io } from "next/cache";
+import { navigation } from "next/cache";
 import { headers } from "next/headers";
 
 import {
@@ -18,12 +18,10 @@ import { CommentThread } from "./comment-thread";
 import { SignIn } from "./sign-in";
 
 const Comments = async ({ slug }: { slug: string }) => {
+  // Keeps the session lookup (and Better Auth's Date.now() expiry check) and the comments query out of every
+  // prefetch, so a note's prefetch never needs request headers and can be served from static output
+  await navigation();
   const requestHeaders = await headers();
-
-  // Better Auth checks session expiry with Date.now(). With partialPrefetching, headers() resolves
-  // during prefetch prerenders, so io() is what keeps that clock read (and the comments query) out
-  // of every prerender.
-  await io();
 
   const [session, comments] = await Promise.all([
     auth.api.getSession({ headers: requestHeaders }),
