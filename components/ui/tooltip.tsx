@@ -47,7 +47,7 @@ const TooltipTrigger = <Payload,>({
   const contextHandle = useContext(TooltipHandleContext);
   const tooltip = handle ?? contextHandle;
   const tap = useRef<{ wasOpen: boolean } | null>(null);
-  const openedByTap = useRef(false);
+  const handledTap = useRef(false);
 
   return (
     <TooltipPrimitive.Trigger
@@ -55,7 +55,7 @@ const TooltipTrigger = <Payload,>({
       handle={handle}
       onPointerDownCapture={(event) => {
         onPointerDownCapture?.(event);
-        openedByTap.current = false;
+        handledTap.current = false;
         tap.current =
           event.pointerType === "touch"
             ? { wasOpen: event.currentTarget.hasAttribute("data-popup-open") }
@@ -74,11 +74,11 @@ const TooltipTrigger = <Payload,>({
         ) {
           return;
         }
-        if (wasOpen) {
-          if (openOnTap !== "keep") tooltip.close();
+        if (wasOpen && openOnTap !== "keep") {
+          tooltip.close();
         } else {
-          tooltip.open(trigger.id);
-          openedByTap.current = true;
+          if (!wasOpen) tooltip.open(trigger.id);
+          handledTap.current = true;
         }
       }}
       // a drag that turns into a scroll (e.g. across a sideways-scrolling calendar) isn't a tap
@@ -86,11 +86,11 @@ const TooltipTrigger = <Payload,>({
         onPointerCancel?.(event);
         tap.current = null;
       }}
-      // the click that follows a tap would otherwise close the tooltip it just opened
+      // the click that follows a tap would otherwise close the tooltip it just opened or kept open
       onClick={(event) => {
         onClick?.(event);
-        if (openedByTap.current) {
-          openedByTap.current = false;
+        if (handledTap.current) {
+          handledTap.current = false;
           event.preventBaseUIHandler();
         }
       }}
