@@ -9,7 +9,7 @@ import { trackAnalyticsEvent } from "@/lib/analytics";
 import type { AnalyticsEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
-// adapted from Jarvis UI's copy button (https://ui.jarv.is): the icon swaps to a check (or an x) and the tooltip says
+// Adapted from Jarvis UI's copy button (https://ui.jarv.is): the icon swaps to a check (or an x) and the tooltip says
 // what happened, in place of a toast
 
 type CopyStatus = "idle" | "copied" | "failed";
@@ -41,7 +41,7 @@ const CopyButton = ({
   analyticsEvent?: AnalyticsEvent;
 }) => {
   const [status, setStatus] = useState<CopyStatus>("idle");
-  // flips on every copy, so a repeat of the same message is still announced
+  // Flips on every copy, so a repeat of the same message is still announced
   const [repeat, setRepeat] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 

@@ -21,7 +21,7 @@ const Video = ({
     if (!autoPlay || !videoRef.current) return;
     if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       videoRef.current.play().catch(() => {
-        // blocked by the browser's autoplay policy; the controls still let the reader start it
+        // Blocked by the browser's autoplay policy; the controls still let the reader start it
       });
     }
   }, [autoPlay]);
@@ -34,7 +34,7 @@ const Video = ({
         ? {
             preload: "auto",
             controls: true,
-            playsInline: true, // safari autoplay workaround
+            playsInline: true, // Safari autoplay workaround
             loop: true,
             muted: true,
           }

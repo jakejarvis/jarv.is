@@ -32,7 +32,7 @@ const buildFeed = (): Feed => {
     },
   });
 
-  // posts are already sorted reverse chronologically
+  // Posts are already sorted reverse chronologically
   for (const post of posts) {
     feed.addItem({
       guid: post.permalink,

@@ -4,7 +4,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 
 import { cn } from "@/lib/utils";
 
-// adapted from Jarvis UI's popover (https://ui.jarv.is)
+// Adapted from Jarvis UI's popover (https://ui.jarv.is)
 
 const Popover = <Payload,>({ ...props }: PopoverPrimitive.Root.Props<Payload>) => {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;

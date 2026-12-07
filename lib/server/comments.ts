@@ -40,7 +40,7 @@ export const createComment = async (data: {
   }
   const { content, pageSlug, parentId } = parsed.data;
 
-  // only allow comments on existing posts that haven't disabled them
+  // Only allow comments on existing posts that haven't disabled them
   const post = getPostByPageSlug(pageSlug);
   if (!post || post.noComments) {
     throw new Error("Comments are closed for this page");
@@ -60,7 +60,6 @@ export const createComment = async (data: {
       }
     }
 
-    // Insert the comment
     await db.insert(schema.comment).values({
       content,
       pageSlug,
@@ -68,7 +67,6 @@ export const createComment = async (data: {
       userId: session.user.id,
     });
 
-    // Expire this page's cached comments and the post stats, then refresh the commenter's view
     updateTag(commentsTag(pageSlug));
     updateTag("comments");
     refresh();
@@ -96,7 +94,6 @@ export const updateComment = async (commentId: string, content: string) => {
   }
 
   try {
-    // Get the comment to verify ownership
     const comment = await db
       .select({
         userId: schema.comment.userId,
@@ -110,12 +107,10 @@ export const updateComment = async (commentId: string, content: string) => {
       throw new Error("Comment not found");
     }
 
-    // Verify ownership
     if (comment.userId !== session.user.id) {
       throw new Error("You can only edit your own comments");
     }
 
-    // Update the comment
     await db
       .update(schema.comment)
       .set({
@@ -124,7 +119,6 @@ export const updateComment = async (commentId: string, content: string) => {
       })
       .where(eq(schema.comment.id, commentId));
 
-    // Expire this page's cached comments, then refresh the commenter's view
     updateTag(commentsTag(comment.pageSlug));
     refresh();
   } catch (error) {
@@ -147,7 +141,6 @@ export const deleteComment = async (commentId: string) => {
   }
 
   try {
-    // Get the comment to verify ownership and get the page_slug for revalidation
     const comment = await db
       .select({
         userId: schema.comment.userId,
@@ -161,15 +154,12 @@ export const deleteComment = async (commentId: string) => {
       throw new Error("Comment not found");
     }
 
-    // Verify ownership
     if (comment.userId !== session.user.id) {
       throw new Error("You can only delete your own comments");
     }
 
-    // Delete the comment
     await db.delete(schema.comment).where(eq(schema.comment.id, commentId));
 
-    // Expire this page's cached comments and the post stats, then refresh the commenter's view
     updateTag(commentsTag(comment.pageSlug));
     updateTag("comments");
     refresh();

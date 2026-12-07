@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 import { ComicNeue } from "@/lib/fonts";
 
-// this has to be an effect, not a rendered <style>: with cacheComponents, Next keeps the last pages mounted inside a
+// This has to be an effect, not a rendered <style>: with cacheComponents, Next keeps the last pages mounted inside a
 // hidden <Activity>, so a rendered <style> would keep styling every page visited afterwards, while an effect's cleanup
 // runs as soon as the page is hidden
 export const PageStyles = () => {

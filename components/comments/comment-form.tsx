@@ -22,7 +22,7 @@ import { CommentAvatar } from "./comment-avatar";
 
 const EMPTY_COMMENT_ERROR = "Write a comment before posting.";
 
-// Local form state shared by the create/reply/edit forms
+// State shared by the new, reply and edit forms
 const useCommentFormState = (initialContent: string = "") => {
   const [content, setContentState] = useState(initialContent);
   const [fieldError, setFieldError] = useState<string>();
@@ -49,7 +49,6 @@ const useCommentFormState = (initialContent: string = "") => {
   return { content, setContent, fieldError, validate, textareaRef, isPending, startTransition };
 };
 
-// Shared textarea component, with its validation message beneath it
 const CommentTextarea = ({
   content,
   setContent,
@@ -79,7 +78,7 @@ const CommentTextarea = ({
         aria-label={ariaLabel}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        // the size comments are shown at, from the same height they started at
+        // The size comments are shown at, from the same height they started at
         className="min-h-[calc(4lh+--spacing(5))] text-md"
         disabled={isPending}
       />
@@ -92,12 +91,10 @@ const CommentTextarea = ({
   );
 };
 
-// Current user's avatar
 const CurrentUserAvatar = ({ user }: { user: CommentUser }) => (
   <CommentAvatar name={user.name} image={user.image} size="lg" />
 );
 
-// Submit button with pending state
 const SubmitButton = ({
   isPending,
   pendingLabel,
@@ -110,7 +107,7 @@ const SubmitButton = ({
   <Button
     type="submit"
     disabled={isPending}
-    // keeps focus on the button while the comment sends
+    // Keeps focus on the button while the comment sends
     focusableWhenDisabled
     aria-busy={isPending || undefined}
   >
@@ -125,7 +122,7 @@ const SubmitButton = ({
   </Button>
 );
 
-// each example's markdown, and what it turns into
+// Each example's markdown, and what it turns into
 const markdownExamples: Array<{ syntax: string; result: React.ReactNode }> = [
   { syntax: "**bold**", result: <strong className="font-semibold">bold</strong> },
   { syntax: "_italic_", result: <em>italic</em> },
@@ -137,7 +134,7 @@ const markdownExamples: Array<{ syntax: string; result: React.ReactNode }> = [
   { syntax: "[link](https://…)", result: <span className="link-subtle">link</span> },
 ];
 
-// Markdown help popover (only shown for new comments)
+// Only shown for new comments
 const MarkdownHelp = () => (
   <div className="text-sm text-muted-foreground">
     <span className="max-md:hidden">Basic&nbsp;</span>
@@ -153,7 +150,7 @@ const MarkdownHelp = () => (
           </button>
         }
       />
-      {/* opens upward, clear of the dock along the bottom of the screen */}
+      {/* Opens upward, clear of the dock along the bottom of the screen */}
       <PopoverContent side="top" align="start" sideOffset={6} className="w-64">
         <PopoverHeader>
           <PopoverTitle>Markdown</PopoverTitle>
@@ -185,7 +182,6 @@ const MarkdownHelp = () => (
   </div>
 );
 
-// New comment form - for creating top-level comments
 const NewCommentForm = ({ slug, currentUser }: { slug: string; currentUser: CommentUser }) => {
   const { content, setContent, fieldError, validate, textareaRef, isPending, startTransition } =
     useCommentFormState();
@@ -240,7 +236,6 @@ const NewCommentForm = ({ slug, currentUser }: { slug: string; currentUser: Comm
   );
 };
 
-// Reply form - for replying to existing comments
 const ReplyForm = ({
   slug,
   parentId,
@@ -310,7 +305,6 @@ const ReplyForm = ({
   );
 };
 
-// Edit comment form - for editing existing comments
 const EditCommentForm = ({
   slug,
   commentId,

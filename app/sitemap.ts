@@ -14,15 +14,13 @@ const getStaticRoutes = async (): Promise<string[]> => {
     glob("**/page.{tsx,mdx}", { cwd: path.join(process.cwd(), "app") }),
   );
 
-  // don't include dynamic routes or route groups
+  // Don't include dynamic routes or route groups
   return pages.filter((page) => !/(^|\/)(\[[^/]*\]|\([^/]*\))\/page\.(tsx|mdx)$/.test(page));
 };
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
-  // start with manual routes
   const routes: MetadataRoute.Sitemap = [
     {
-      // homepage
       url: process.env.NEXT_PUBLIC_BASE_URL ?? "/",
       priority: 1.0,
       lastModified: new Date(process.env.BUILD_TIME ?? 0),
@@ -34,7 +32,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const staticRoutes = await getStaticRoutes();
   const posts = getPosts();
 
-  // normalize static routes and blog slugs to be absolute URLs
+  // Turn each page file into an absolute URL, leaving out route group segments
   staticRoutes.forEach((route) => {
     const routePath = route
       .replace(/(^|\/)page\.(tsx|mdx)$/, "")
@@ -47,7 +45,6 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     });
   });
 
-  // enrich blog entries with their dates
   posts.forEach((post) => {
     routes.push({
       url: post.permalink,
@@ -55,7 +52,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     });
   });
 
-  // sort alphabetically by URL, sometimes glob returns results in a different order
+  // glob doesn't return pages in a stable order
   routes.sort((a, b) => (a.url < b.url ? -1 : 1));
 
   return routes;

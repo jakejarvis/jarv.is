@@ -123,7 +123,7 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          {/* oxlint-disable-next-line nextjs/no-img-element - Satori requires a raw img. */}
+          {/* oxlint-disable-next-line nextjs/no-img-element -- Satori requires a raw img */}
           <img
             // @ts-expect-error -- ImageResponse accepts ArrayBuffer image sources.
             src={avatarImage}
@@ -190,7 +190,7 @@ const OpenGraphImage = async ({ params }: PageProps<"/notes/[slug]">) => {
               borderRadius: 10,
             }}
           >
-            {/* oxlint-disable-next-line nextjs/no-img-element - Satori requires a raw img. */}
+            {/* oxlint-disable-next-line nextjs/no-img-element -- Satori requires a raw img */}
             <img
               // @ts-expect-error -- ImageResponse accepts ArrayBuffer image sources.
               src={postImage}

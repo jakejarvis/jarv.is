@@ -50,7 +50,7 @@ const CommentActions = ({
 
   if (!currentUser) return null;
 
-  // a form takes focus as it opens, with the caret after any text already in it
+  // A form takes focus as it opens, with the caret after any text already in it
   const openForm = (type: "replying" | "editing") => {
     flushSync(() => setMode({ type }));
     const textarea = rootRef.current?.querySelector("textarea");
@@ -58,7 +58,7 @@ const CommentActions = ({
     textarea?.setSelectionRange(textarea.value.length, textarea.value.length);
   };
 
-  // closing a form unmounts whatever had focus inside it, so focus goes back to the button that opened it
+  // Closing a form unmounts whatever had focus inside it, so focus goes back to the button that opened it
   const closeForm = (trigger: React.RefObject<HTMLButtonElement | null>) => {
     const focused = document.activeElement;
     const hadFocus = focused === document.body || rootRef.current?.contains(focused);
@@ -84,7 +84,7 @@ const CommentActions = ({
         type: "error",
         timeout: 0,
       });
-      // the dialog stays open, so trying again is one press away
+      // The dialog stays open, so trying again is one press away
       setMode({ type: "confirming-delete" });
     }
   };
@@ -158,7 +158,7 @@ const CommentActions = ({
         open={mode.type === "confirming-delete" || isDeleting}
         onOpenChange={(open) => !open && setMode({ type: "idle" })}
       >
-        {/* a deleted comment takes its delete button with it, so focus lands on the comments heading instead */}
+        {/* A deleted comment takes its delete button with it, so focus lands on the comments heading instead */}
         <AlertDialogContent
           finalFocus={() =>
             deletedRef.current ? document.getElementById("comments-heading") : true
@@ -170,7 +170,7 @@ const CommentActions = ({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-            {/* returning the promise keeps the button pending, and the dialog open, until the delete finishes */}
+            {/* Returning the promise keeps the button pending, and the dialog open, until the delete finishes */}
             <AlertDialogAction variant="destructive" onClick={handleDelete}>
               {isDeleting ? (
                 <>

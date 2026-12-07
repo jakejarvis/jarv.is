@@ -11,7 +11,7 @@ const PageTitle = ({
   children,
   ...rest
 }: React.ComponentProps<"h1"> & {
-  /** links the title elsewhere, such as the site a page is about */
+  /** Links the title elsewhere, such as the site a page is about */
   href?: string;
   parent?: Crumb;
 }) => (

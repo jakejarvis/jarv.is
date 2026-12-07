@@ -6,10 +6,10 @@ import { createContext, useContext, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// adapted from Jarvis UI's alert dialog (https://ui.jarv.is), trimmed to what the site uses. an action that returns a
+// Adapted from Jarvis UI's alert dialog (https://ui.jarv.is), trimmed to what the site uses. An action that returns a
 // promise keeps its button pending, and the dialog open, until the promise settles
 
-// the portal, so the root can tell whether an action inside it is still running
+// The portal, so the root can tell whether an action inside it is still running
 const AlertDialogPortalContext = createContext<React.RefObject<HTMLDivElement | null> | null>(null);
 
 const isThenable = (value: unknown): value is PromiseLike<unknown> =>

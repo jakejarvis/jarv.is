@@ -13,7 +13,7 @@
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
 @custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
-/* on a page whose content opts into reading progress (see data-reading-progress below), e.g. reading:block.
+/* On a page whose content opts into reading progress (see data-reading-progress below), e.g. reading:block.
    Next.js keeps visited pages mounted but hidden (React's <Activity> sets display: none on their top-level
    elements), so content inside a hidden page doesn't count */
 @custom-variant reading (&:where(:root:has([data-reading-progress]:not([style*="display: none"], [style*="display: none"] *)) *));
@@ -41,7 +41,7 @@
   --text-lg--letter-spacing: -0.0143em;
 
   /*
-   * page rhythm for sectioned lists (home, notes, projects, comments): a page's header and its sections sit
+   * Page rhythm for sectioned lists (home, notes, projects, comments): a page's header and its sections sit
    * gap-section apart, a heading sits one stack step above its content (and a trailing "more" link one step
    * below), and list rows sit gap-list apart
    */
@@ -49,7 +49,7 @@
   --spacing-stack: 0.875rem;
   --spacing-list: 0.5rem;
 
-  /* Jarvis UI's scale (https://ui.jarv.is): 2, 4, 6, 8, 12, 16, 24 and 32px. inline chips (code, kbd) take xs,
+  /* Jarvis UI's scale (https://ui.jarv.is): 2, 4, 6, 8, 12, 16, 24 and 32px. Inline chips (code, kbd) take xs,
      controls and menu items sm, inputs and floating surfaces md */
   --radius-xs: calc(var(--radius) * 0.25);
   --radius-sm: calc(var(--radius) * 0.5);
@@ -112,17 +112,17 @@
   --shadow-input: var(--elevation-input);
   --shadow-button: var(--elevation-button);
   --shadow-button-primary: var(--elevation-button-primary);
-  /* light text and icons on a glossy fill, such as a primary button */
+  /* Light text and icons on a glossy fill, such as a primary button */
   --text-shadow-raised: 0 0.5px 0.5px oklch(0 0 0 / 0.3);
   --drop-shadow-raised: 0 0.5px 0.5px oklch(0 0 0 / 0.3);
 }
 
 :root {
-  /* the dock floats this far above the bottom edge (or the home indicator, whichever is taller) */
+  /* The dock floats this far above the bottom edge (or the home indicator, whichever is taller) */
   --dock-offset: max(1.5rem, env(safe-area-inset-bottom));
   /*
-   * room content needs below it to sit clear of the dock: the offset, the 50px island and a 2rem gap.
-   * kept tight on purpose: every pixel past the island is scroll a page that already fits would gain.
+   * Room content needs below it to sit clear of the dock: the offset, the 50px island and a 2rem gap.
+   * Kept tight on purpose: every pixel past the island is scroll a page that already fits would gain.
    */
   --dock-clearance: calc(var(--dock-offset) + 3.125rem + 2rem);
 
@@ -177,7 +177,7 @@
   --selection: oklch(0.134 0 0);
   --selection-foreground: oklch(1 0 0);
   --scrollbar: oklch(0 0 0 / 0.2);
-  /* tints laid over a control's own background on hover and press, so they work on any surface */
+  /* Tints laid over a control's own background on hover and press, so they work on any surface */
   --hover: oklch(0 0 0 / 0.04);
   --skeleton: oklch(0 0 0 / 0.06);
   --skeleton-shine: oklch(1 0 0 / 0.5);
@@ -185,10 +185,10 @@
   --primary-hover: oklch(1 0 0 / 0.12);
   --primary-pressed: oklch(1 0 0 / 0.24);
   /*
-   * raised buttons (adapted from Jarvis UI): a filled primary, and a lighter surface for the rest. dark mode's primary
+   * Raised buttons (adapted from Jarvis UI): a filled primary, and a lighter surface for the rest. Dark mode's primary
    * is a mid grey rather than the near-white --primary, so the sheen and the light label still read on it
    */
-  /* secondary text on popovers and tooltips; dark mode's needs to be lighter than --muted-foreground on their surface */
+  /* Secondary text on popovers and tooltips; dark mode's needs to be lighter than --muted-foreground on their surface */
   --popover-muted-foreground: oklch(0.51 0 0);
   --button-primary: var(--primary);
   --button-primary-foreground: var(--primary-foreground);
@@ -198,14 +198,14 @@
   --elevation-button-primary:
     0 1px 1.5px 0 oklch(0 0 0 / 0.2), 0 0 0 0.5px oklch(0.348 0 0),
     inset 0 1px 2px 0 oklch(1 0 0 / 0.14), inset 0 -1px 2px 0 oklch(0 0 0 / 0.06);
-  /* sheens on raised controls, used as background images */
+  /* Sheens on raised controls, used as background images */
   --gloss: linear-gradient(oklch(1 0 0 / 0.04), oklch(0 0 0 / 0.03));
   --gloss-strong: linear-gradient(oklch(1 0 0 / 0.2), oklch(1 0 0 / 0));
-  /* popups that float over the page (tooltips): a soft drop plus a hairline edge */
+  /* Popups that float over the page (tooltips): a soft drop plus a hairline edge */
   --elevation-floating:
     0 8px 16px 0 oklch(0 0 0 / 0.04), 0 4px 8px 0 oklch(0 0 0 / 0.08),
     0 0 0 0.5px oklch(0 0 0 / 0.12);
-  /* dialogs: a deeper shadow than floating popups, over a scrim */
+  /* Dialogs: a deeper shadow than floating popups, over a scrim */
   --elevation-overlay:
     0 16px 32px 0 oklch(0 0 0 / 0.04), 0 8px 16px 0 oklch(0 0 0 / 0.08),
     0 0 0 0.5px oklch(0 0 0 / 0.12);
@@ -285,11 +285,11 @@
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-marquee: marquee 30s linear infinite;
-  /* a skeleton waits a moment before fading in, so one that's replaced quickly never flashes */
+  /* A skeleton waits a moment before fading in, so one that's replaced quickly never flashes */
   --animate-skeleton-in: skeleton-in 0.36s ease-out 0.12s both;
   --animate-skeleton: skeleton-shimmer 2.4s linear infinite;
   --animate-spinner-dash: spinner-dash 1.5s linear infinite;
-  /* the dock's handle nudges up twice once it has grown in, then sits still */
+  /* The dock's handle nudges up twice once it has grown in, then sits still */
   --animate-handle-peek: handle-peek 0.9s ease-out 0.55s both;
 
   @keyframes handle-peek {
@@ -355,14 +355,14 @@
     @apply bg-background;
     font-weight: var(--font-weight-normal);
     text-rendering: geometricPrecision;
-    /* keeps focused and anchored elements clear of the fixed dock */
+    /* Keeps focused and anchored elements clear of the fixed dock */
     scroll-padding-block-end: var(--dock-clearance);
-    /* a centered column shouldn't jump sideways between pages that scroll and pages that don't */
+    /* A centered column shouldn't jump sideways between pages that scroll and pages that don't */
     scrollbar-gutter: stable;
   }
 
   /*
-   * scrollbars: a thin neutral thumb on no track, tinted from the foreground so it reads the same over
+   * Scrollbars: a thin neutral thumb on no track, tinted from the foreground so it reads the same over
    * the page and over code blocks; inherited, so every scroll container picks it up
    */
   :root {
@@ -372,13 +372,13 @@
     scrollbar-width: thin;
   }
 
-  /* the true italic is its own lazily-loaded family (see lib/fonts.ts) */
+  /* The true italic is its own lazily-loaded family (see lib/fonts.ts) */
   :is(em, i, cite, dfn, var, address, .italic):not(:where(code, pre, kbd, samp) *) {
     font-family: var(--font-inter-italic), var(--font-sans);
   }
   body {
     @apply bg-background text-foreground;
-    /* lets the dock follow a note's article timeline from outside it */
+    /* Lets the dock follow a note's article timeline from outside it */
     timeline-scope: --article;
   }
 
@@ -399,14 +399,14 @@
   }
 }
 
-/* content that opts into reading progress names the timeline the progress bars follow; the dock shows them only
+/* Content that opts into reading progress names the timeline the progress bars follow; the dock shows them only
    while such content is on the page (the reading: variant). Content inside a hidden page leaves the name alone, so
    exactly one element ever declares it */
 [data-reading-progress]:not([style*="display: none"], [style*="display: none"] *) {
   view-timeline-name: --article;
 }
 
-/* fills as the reader moves through that content; browsers without scroll-driven animations leave it empty */
+/* Fills as the reader moves through that content; browsers without scroll-driven animations leave it empty */
 @keyframes reading-progress {
   from {
     transform: scaleX(0);
@@ -428,7 +428,7 @@
 }
 
 /*
- * fades the page out toward the bottom edge on iOS, where the dock's own fade can't go: a fixed or sticky
+ * Fades the page out toward the bottom edge on iOS, where the dock's own fade can't go: a fixed or sticky
  * element at that edge makes Safari 26+ paint a solid band under its toolbar. Instead the element masks itself,
  * and a scroll-driven animation keeps the mask's bottom on the viewport's bottom; the mask grows from one
  * viewport tall at the top of the page to the whole element at the end. Without scroll-driven animations the
@@ -469,7 +469,7 @@
   }
 }
 
-/* section headings, on pages and in prose: body size, medium weight, hairline running to the edge */
+/* Section headings, on pages and in prose: body size, medium weight, hairline running to the edge */
 @utility section-heading {
   display: flex;
   align-items: center;
@@ -486,9 +486,9 @@
   }
 }
 
-/* widen what a user can press without changing how a part looks: draws the part's ::after (so the part needs a position
+/* Widen what a user can press without changing how a part looks: draws the part's ::after (so the part needs a position
    and no other after:) at least 24px each way, or reaching past its edges by a spacing step with hit-area-*, -x-* and
-   -y-*. based on Kian Bazza's hit-area utilities (https://bazza.dev/craft/2026/hit-area), by way of strudel-ui */
+   -y-*. Based on Kian Bazza's hit-area utilities (https://bazza.dev/craft/2026/hit-area), by way of strudel-ui */
 @utility hit-area {
   &::after {
     content: "";
@@ -546,8 +546,8 @@
 }
 
 /*
- * long-form content (MDX pages and notes). sizes are in em, so the whole block scales from its own font size.
- * styles run from .prose down to any .not-prose, which embeds and components use to keep these element styles off
+ * Long-form content (MDX pages and notes). Sizes are in em, so the whole block scales from its own font size.
+ * Styles run from .prose down to any .not-prose, which embeds and components use to keep these element styles off
  * their insides; in the components layer, so a utility class on an element inside always wins.
  */
 @layer components {
@@ -558,7 +558,7 @@
     color: var(--color-foreground);
     overflow-wrap: break-word;
 
-    /* every element inside, short of any .not-prose and its insides. :where() keeps each rule at one class's
+    /* Every element inside, short of any .not-prose and its insides. :where() keeps each rule at one class's
        specificity, so the rules below cascade in source order */
     & *:not(:where(.not-prose, .not-prose *)) {
       &:where(p) {
@@ -596,7 +596,7 @@
       &:where(h2, h3, h4) {
         line-height: 1.5;
       }
-      /* the same size as h3, so it steps down in color instead */
+      /* The same size as h3, so it steps down in color instead */
       &:where(h4) {
         color: var(--color-muted-foreground);
       }
@@ -665,13 +665,13 @@
         padding-inline-end: 0;
       }
 
-      /* last, so they win over the element rules above: content starts flush after a heading or rule */
+      /* Last, so they win over the element rules above: content starts flush after a heading or rule */
       &:where(:is(h2, h3, h4, hr) + *) {
         margin-top: 0;
       }
     }
 
-    /* the first and last blocks sit flush with whatever surrounds the content */
+    /* The first and last blocks sit flush with whatever surrounds the content */
     & > :first-child:not(:where(.not-prose)) {
       margin-top: 0;
     }

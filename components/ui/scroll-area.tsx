@@ -4,7 +4,7 @@ import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 
 import { cn } from "@/lib/utils";
 
-// adapted from Jarvis UI's scroll area (https://ui.jarv.is), trimmed to the edge fade and the overlay scrollbars
+// Adapted from Jarvis UI's scroll area (https://ui.jarv.is), trimmed to the edge fade and the overlay scrollbars
 
 const ScrollArea = ({
   className,
@@ -51,7 +51,7 @@ const ScrollArea = ({
         className={(state) =>
           cn(
             "size-full min-h-0 flex-1 [scrollbar-width:none] rounded-[inherit] outline-none data-has-overflow-x:overscroll-x-none data-has-overflow-y:overscroll-y-none [&::-webkit-scrollbar]:hidden",
-            // each edge's mask grows from nothing to the fade size as that edge gains room to scroll
+            // Each edge's mask grows from nothing to the fade size as that edge gains room to scroll
             scrollFade &&
               "scroll-p-[var(--scroll-fade-size,1.5rem)] mask-t-from-[calc(100%-min(var(--scroll-fade-size,1.5rem),var(--scroll-area-overflow-y-start,0px)))] mask-r-from-[calc(100%-min(var(--scroll-fade-size,1.5rem),var(--scroll-area-overflow-x-end,0px)))] mask-b-from-[calc(100%-min(var(--scroll-fade-size,1.5rem),var(--scroll-area-overflow-y-end,0px)))] mask-l-from-[calc(100%-min(var(--scroll-fade-size,1.5rem),var(--scroll-area-overflow-x-start,0px)))]",
             typeof viewportClassName === "function" ? viewportClassName(state) : viewportClassName,
@@ -72,7 +72,7 @@ const ScrollArea = ({
   );
 };
 
-// overlays the content and shows only while hovering or scrolling, so it takes no room and doesn't sit over idle content
+// Overlays the content and shows only while hovering or scrolling, so it takes no room and doesn't sit over idle content
 const ScrollAreaScrollbar = ({
   className,
   orientation = "vertical",

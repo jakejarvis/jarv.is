@@ -19,7 +19,7 @@ export const metadata = createMetadata({
 const sectionHeadingClassName = "section-heading";
 
 const Page = async () => {
-  // don't fail the entire site build if the required config for this page is missing, just return a 404 since this page
+  // Don't fail the entire site build if the required config for this page is missing, just return a 404 since this page
   // would be mostly blank anyways.
   if (!process.env.GITHUB_TOKEN) {
     console.error("[/projects] I can't fetch anything from GitHub without 'GITHUB_TOKEN' set!");
@@ -70,7 +70,7 @@ const Page = async () => {
                       </>
                     )}
                   </a>
-                  {/* a fixed-width cell on every row keeps the star counts right-aligned and the dots in one column;
+                  {/* A fixed-width cell on every row keeps the star counts right-aligned and the dots in one column;
                       on sm+ it sits in the name's corner so descriptions can run the full width */}
                   <span className="flex w-18 shrink-0 items-center justify-end gap-2 sm:absolute sm:top-0 sm:right-0 sm:h-[1lh]">
                     {repo.stargazerCount > 0 && (
@@ -86,7 +86,7 @@ const Page = async () => {
                         {formatNumber(repo.stargazerCount)}
                       </a>
                     )}
-                    {/* repos GitHub can't classify get a hollow ring so every row keeps a mark */}
+                    {/* Repos GitHub can't classify get a hollow ring so every row keeps a mark */}
                     <Tooltip>
                       <TooltipTrigger
                         openOnTap

@@ -25,13 +25,12 @@ const Comments = async ({ slug }: { slug: string }) => {
   // of every prerender.
   await io();
 
-  // independent queries -- run them in parallel
   const [session, comments] = await Promise.all([
     auth.api.getSession({ headers: requestHeaders }),
     getComments(slug),
   ]);
 
-  // only pass the public fields down to client components
+  // Only pass the public fields down to client components
   const currentUser: CommentUser | null = session
     ? { id: session.user.id, name: session.user.name, image: session.user.image ?? null }
     : null;
@@ -56,7 +55,7 @@ const Comments = async ({ slug }: { slug: string }) => {
       {currentUser ? (
         <NewCommentForm slug={slug} currentUser={currentUser} />
       ) : (
-        // stands where the comment box would be, on the same surface; with no comments yet, the empty state below
+        // Stands where the comment box would be, on the same surface; with no comments yet, the empty state below
         // offers sign-in instead
         rootComments.length > 0 && (
           <div className="flex flex-col items-center gap-2.5 rounded-md bg-card p-3.5 text-center shadow-input sm:flex-row sm:justify-between sm:gap-4 sm:py-2.5 sm:pr-2.5 sm:pl-3.5 sm:text-left">

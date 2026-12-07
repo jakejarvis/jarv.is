@@ -38,7 +38,7 @@ const SignIn = ({ callbackPath }: { callbackPath?: string }) => {
       variant="secondary"
       onClick={handleSignIn}
       disabled={isLoading}
-      // keeps focus on the button while GitHub's sign-in page loads
+      // Keeps focus on the button while GitHub's sign-in page loads
       focusableWhenDisabled
       aria-busy={isLoading || undefined}
     >

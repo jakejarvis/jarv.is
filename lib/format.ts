@@ -1,4 +1,4 @@
-// formatting shared by the server and the browser, so both agree on the site's locale; a fixed fallback keeps the two
+// Formatting shared by the server and the browser, so both agree on the site's locale; a fixed fallback keeps the two
 // from formatting differently (and failing hydration) when the locale isn't configured
 
 /** The site's locale, for every Intl formatter. */

@@ -22,7 +22,7 @@ type FormattedPost = Post & {
 const groupPostsByYear = (): [string, FormattedPost[]][] => {
   const postsByYear = new Map<string, FormattedPost[]>();
 
-  // posts arrive reverse chronologically, and Map keeps insertion order, so years come out newest first
+  // Posts arrive reverse chronologically, and Map keeps insertion order, so years come out newest first
   for (const post of getPosts()) {
     const d = new Date(post.date);
     const year = String(d.getUTCFullYear());

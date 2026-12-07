@@ -46,7 +46,7 @@ export const defaultMetadata: Metadata = {
 };
 
 /**
- * Helper function to deep merge a page's metadata into the default site metadata
+ * Merges a page's metadata over the site's defaults.
  * @see https://nextjs.org/docs/app/api-reference/functions/generate-metadata
  */
 export const createMetadata = (metadata: Metadata & { canonical: string }): Metadata => ({

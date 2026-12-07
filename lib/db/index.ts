@@ -4,18 +4,16 @@ import { Pool } from "pg";
 
 import { authRelations, relations } from "./schema";
 
-// Create explicit pool instance for better connection management
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-// Attach to Vercel's pool management to ensure idle connections are properly
-// released before fluid compute functions suspend:
+// Lets Vercel release idle connections before Fluid Compute functions suspend:
 // https://vercel.com/guides/connection-pooling-with-functions
 try {
   attachDatabasePool(pool);
 } catch {
-  // ignore
+  // Ignore
 }
 
 export const db = drizzle({

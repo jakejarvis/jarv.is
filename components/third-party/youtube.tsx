@@ -14,7 +14,7 @@ const YouTube = ({
     cookie={false}
     containerElement="div"
     title={title}
-    // the library's own class plus the radius every other piece of media on the site uses
+    // The library's own class plus the radius every other piece of media on the site uses
     wrapperClass="yt-lite overflow-hidden rounded-md"
     {...rest}
   />

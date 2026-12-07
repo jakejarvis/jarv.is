@@ -4,9 +4,9 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import { cva, type VariantProps } from "@/lib/utils";
 
-// adapted from Jarvis UI's button (https://ui.jarv.is). filled variants are raised: a sheen (a background image) over
+// Adapted from Jarvis UI's button (https://ui.jarv.is). Filled variants are raised: a sheen (a background image) over
 // the fill, under a hairline-and-drop shadow; on hover and press a tint joins the sheen in the image layer, so it
-// works over any fill. ghost and outline fill with the tint itself
+// works over any fill. Ghost and outline fill with the tint itself
 const raisedSurface = [
   "bg-(--button-surface) bg-(image:--gloss) shadow-button forced-colors:border",
   "hover:not-data-disabled:bg-[image:linear-gradient(var(--hover),var(--hover)),var(--gloss)]",

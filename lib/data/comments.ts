@@ -5,14 +5,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 
-/** The public profile fields of a commenter (also used for the signed-in user in comment UI) */
+/** The public profile fields of a commenter (also used for the signed-in user in comment UI). */
 export type CommentUser = Pick<typeof schema.user.$inferSelect, "id" | "name" | "image">;
 
 export type CommentWithUser = typeof schema.comment.$inferSelect & {
   user: CommentUser;
 };
 
-/** Cache tag for a single page's comments; expired by the actions in lib/server/comments.ts */
+/** Cache tag for a single page's comments; expired by the actions in lib/server/comments.ts. */
 export const commentsTag = (pageSlug: string) => `comments-${pageSlug}`;
 
 /**
@@ -25,7 +25,6 @@ const getCachedComments = async (pageSlug: string): Promise<CommentWithUser[]> =
   cacheLife("hours");
   cacheTag(commentsTag(pageSlug));
 
-  // Fetch all comments for the page with user details
   const commentsWithUsers = await db
     .select()
     .from(schema.comment)
@@ -36,7 +35,7 @@ const getCachedComments = async (pageSlug: string): Promise<CommentWithUser[]> =
   return commentsWithUsers.map(({ comment, user }) =>
     Object.assign(comment, {
       user: {
-        // we're namely worried about keeping the user's email private here, but nothing sensitive is stored in the db
+        // Mainly keeps the user's email private, though nothing sensitive is stored in the db
         id: user.id,
         name: user.name,
         image: user.image,
@@ -46,7 +45,7 @@ const getCachedComments = async (pageSlug: string): Promise<CommentWithUser[]> =
 };
 
 /**
- * Retrieves all comments for a given slug, newest first, with each author's public profile fields
+ * Retrieves all comments for a given slug, newest first, with each author's public profile fields.
  */
 export const getComments = async (pageSlug: string): Promise<CommentWithUser[]> => {
   try {
@@ -58,7 +57,7 @@ export const getComments = async (pageSlug: string): Promise<CommentWithUser[]> 
 };
 
 /**
- * Retrieves the number of comments for a given slug (shares getComments' cache entry)
+ * Retrieves the number of comments for a given slug (shares getComments' cache entry).
  */
 export const getCommentCount = async (pageSlug: string): Promise<number> => {
   const comments = await getComments(pageSlug);

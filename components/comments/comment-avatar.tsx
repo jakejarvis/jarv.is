@@ -19,7 +19,7 @@ const CommentAvatar = ({ name, image, size = "default", className }: CommentAvat
       <AvatarImage
         {...getImageProps({
           src: image,
-          alt: "", // decorative: the name link beside it already identifies the commenter
+          alt: "", // Decorative: the name link beside it already identifies the commenter
           width: pixels[size],
           height: pixels[size],
         }).props}

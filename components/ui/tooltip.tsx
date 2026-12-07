@@ -9,7 +9,7 @@ const TooltipProvider = ({ delay = 0, ...props }: TooltipPrimitive.Provider.Prop
   return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
 };
 
-// lets a trigger nested inside its Tooltip open and close it by hand (see openOnTap below)
+// Lets a trigger nested inside its Tooltip open and close it by hand (see openOnTap below)
 const TooltipHandleContext = createContext<TooltipPrimitive.Handle<unknown> | null>(null);
 
 type TooltipProps<Payload = unknown> = TooltipPrimitive.Root.Props<Payload>;
@@ -81,12 +81,12 @@ const TooltipTrigger = <Payload,>({
           handledTap.current = true;
         }
       }}
-      // a drag that turns into a scroll (e.g. across a sideways-scrolling calendar) isn't a tap
+      // A drag that turns into a scroll (e.g. across a sideways-scrolling calendar) isn't a tap
       onPointerCancel={(event) => {
         onPointerCancel?.(event);
         tap.current = null;
       }}
-      // the click that follows a tap would otherwise close the tooltip it just opened or kept open
+      // The click that follows a tap would otherwise close the tooltip it just opened or kept open
       onClick={(event) => {
         onClick?.(event);
         if (handledTap.current) {
@@ -152,7 +152,7 @@ const TooltipContent = ({
         sticky={sticky}
         arrowPadding={arrowPadding}
         disableAnchorTracking={disableAnchorTracking}
-        // a tooltip shared by several triggers glides from one to the next when its content is in a TooltipViewport
+        // A tooltip shared by several triggers glides from one to the next when its content is in a TooltipViewport
         className="isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-none duration-200 ease-out-quint data-anchor-hidden:invisible motion-safe:not-data-instant:has-data-[slot=tooltip-viewport]:transition-[top,left,right,bottom]"
       >
         <TooltipPrimitive.Popup
@@ -168,7 +168,7 @@ const TooltipContent = ({
   );
 };
 
-// cross-fades (and slides, in the direction of travel) a shared tooltip's content as it moves between triggers
+// Cross-fades (and slides, in the direction of travel) a shared tooltip's content as it moves between triggers
 const TooltipViewport = ({ className, ...props }: TooltipPrimitive.Viewport.Props) => {
   return (
     <TooltipPrimitive.Viewport

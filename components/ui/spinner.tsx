@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
-// adapted from Jarvis UI's spinner (https://ui.jarv.is), itself from Cloudflare's Kumo (MIT): an arc that grows and
-// shrinks as it turns, over a faint ring. it's hidden from screen readers unless it's labelled, since the control
+// Adapted from Jarvis UI's spinner (https://ui.jarv.is), itself from Cloudflare's Kumo (MIT): an arc that grows and
+// shrinks as it turns, over a faint ring. It's hidden from screen readers unless it's labelled, since the control
 // it sits in (such as a button saying "Posting…") usually says what's happening already
 const Spinner = ({ className, ...rest }: Omit<React.ComponentProps<"svg">, "children">) => {
   const labelled = rest["aria-label"] != null || rest["aria-labelledby"] != null;

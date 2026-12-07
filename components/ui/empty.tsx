@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// adapted from Jarvis UI's empty state (https://ui.jarv.is): a centered icon, title and description for a list with
+// Adapted from Jarvis UI's empty state (https://ui.jarv.is): a centered icon, title and description for a list with
 // nothing in it yet, trimmed to the parts the site uses
 
 const Empty = ({ className, ...rest }: React.ComponentProps<"div">) => {
@@ -26,7 +26,7 @@ const EmptyHeader = ({ className, ...rest }: React.ComponentProps<"div">) => {
   );
 };
 
-// the icon sits on a small tinted tile with a hairline edge
+// The icon sits on a small tinted tile with a hairline edge
 const EmptyMedia = ({ className, ...rest }: React.ComponentProps<"div">) => {
   return (
     <div
@@ -61,7 +61,7 @@ const EmptyDescription = ({ className, ...rest }: React.ComponentProps<"p">) => 
   );
 };
 
-// actions, such as a button, below the description
+// Actions, such as a button, below the description
 const EmptyContent = ({ className, ...rest }: React.ComponentProps<"div">) => {
   return (
     <div

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// styling adapted from Jarvis UI's textarea (https://ui.jarv.is): an input-height shadow instead of a border, a hover
+// Styling adapted from Jarvis UI's textarea (https://ui.jarv.is): an input-height shadow instead of a border, a hover
 // tint, and a 1px outline on focus in place of the shadow
 const Textarea = ({ className, ...rest }: React.ComponentProps<"textarea">) => {
   return (

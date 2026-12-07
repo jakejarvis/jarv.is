@@ -7,12 +7,11 @@ import { CopyButton } from "@/components/copy-button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
-// layout adapted from Jarvis UI's code block (https://ui.jarv.is): line numbers sit in their own gutter, so they stay
+// Layout adapted from Jarvis UI's code block (https://ui.jarv.is): line numbers sit in their own gutter, so they stay
 // put while long lines scroll sideways under a fade, and the copy button gives its feedback in a tooltip
 
 /**
  * Recursively extracts plain text content from React nodes.
- * Replacement for the `react-to-text` package.
  */
 const getTextContent = (node: React.ReactNode): string => {
   if (node == null || typeof node === "boolean") return "";
@@ -26,14 +25,14 @@ const getTextContent = (node: React.ReactNode): string => {
 
 type Token = { content: string; style?: Record<string, string> };
 
-// a line of tokens per line of code, or null when Highlights can't highlight it (such as for a language it doesn't know),
+// A line of tokens per line of code, or null when Highlights can't highlight it (such as for a language it doesn't know),
 // so the block falls back to plain text rather than failing the build
 const highlight = async (code: string, lang: string): Promise<Token[][] | null> => {
   "use cache";
   cacheLife("max");
 
   try {
-    // the light theme is applied inline; the dark one rides along as a --hls-dark custom property
+    // The light theme is applied inline; the dark one rides along as a --hls-dark custom property
     const { tokens } = codeToTokens(code, {
       lang: isSupportedLanguage(lang) ? lang : "text",
       themes: { light: githubLight, dark: githubDark },
@@ -57,7 +56,7 @@ const toStyle = (style?: Record<string, string>): React.CSSProperties | undefine
     ]),
   );
 
-// repeated lines (blank ones especially) still need distinct keys
+// Repeated lines (blank ones especially) still need distinct keys
 const lineKeys = (lines: string[]) => {
   const seen = new Map<string, number>();
   return lines.map((line) => {
@@ -132,7 +131,7 @@ const CodeBlock = async ({
                   className={cn(
                     "block min-h-lh pr-4",
                     showLineNumbers ? "pl-3" : "pl-4",
-                    // room for the copy button at the end of the first line, so it never covers code for good
+                    // Room for the copy button at the end of the first line, so it never covers code for good
                     "first:pr-12",
                   )}
                 >
@@ -155,7 +154,7 @@ const CodeBlock = async ({
         value={code}
         aria-label="Copy code"
         analyticsEvent={{ name: "Copy Code", properties: { language: lang } }}
-        // shows on hover, on keyboard focus, while it's reporting a copy, and always on touch screens, where there's
+        // Shows on hover, on keyboard focus, while it's reporting a copy, and always on touch screens, where there's
         // no hover to reveal it
         className="absolute top-2 right-2 z-20 text-muted-foreground opacity-0 transition-[opacity,background-image] duration-150 not-data-[status=idle]:opacity-100 group-hover/code-block:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"
       />

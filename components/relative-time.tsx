@@ -8,7 +8,7 @@ const relativeFormat = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 const absoluteFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
 const exactFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
-// largest first; anything under a minute reads as "now"
+// Largest first; anything under a minute reads as "now"
 const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
   ["year", 365 * 86_400],
   ["month", 30 * 86_400],
@@ -24,7 +24,7 @@ const formatRelative = (date: Date, now: number) => {
   return relativeFormat.format(unit === "second" ? 0 : Math.trunc(seconds / size), unit);
 };
 
-// the clock to the minute, so consecutive reads are equal; one shared timer ticks every subscriber at each minute
+// The clock to the minute, so consecutive reads are equal; one shared timer ticks every subscriber at each minute
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 

@@ -1,4 +1,4 @@
-// a weird system but makes it impossible to accidentally end up with multiple imports of the same font. see:
+// A weird system but makes it impossible to accidentally end up with multiple imports of the same font. See:
 // https://nextjs.org/docs/pages/building-your-application/optimizing/fonts#reusing-fonts
 
 import { Comic_Neue as ComicNeueLoader } from "next/font/google";
@@ -14,7 +14,7 @@ export const Inter = localFont({
   adjustFontFallback: "Arial",
 });
 
-// a separate family so it isn't preloaded on every page; globals.css applies it to italic elements only
+// A separate family so it isn't preloaded on every page; globals.css applies it to italic elements only
 export const InterItalic = localFont({
   src: "../fonts/inter/InterVariable-Italic.latin.woff2",
   weight: "100 900",

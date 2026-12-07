@@ -17,7 +17,7 @@ import "./globals.css";
 
 export const metadata = defaultMetadata;
 
-// lets the page run under iOS Safari's floating toolbar, with env(safe-area-inset-*) reporting what it covers
+// Lets the page run under iOS Safari's floating toolbar, with env(safe-area-inset-*) reporting what it covers
 export const viewport: Viewport = {
   viewportFit: "cover",
 };

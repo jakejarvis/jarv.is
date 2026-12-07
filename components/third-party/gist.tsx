@@ -34,7 +34,7 @@ const Gist = async ({
   }
 
   if (script === null) {
-    // don't pin a (possibly transient) fetch failure into the page for 30 days -- retry soon
+    // Don't pin a (possibly transient) fetch failure into the page for 30 days -- retry soon
     cacheLife("hours");
 
     return (

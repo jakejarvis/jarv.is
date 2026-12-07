@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 import { CommentSingle } from "./comment-single";
 
-/** Maximum nesting depth for comment threads (0-indexed, so 2 = 3 levels deep) */
+/** Maximum nesting depth for comment threads (0-indexed, so 2 = 3 levels deep). */
 const MAX_NESTING_LEVEL = 2;
 
 const CommentThread = ({
@@ -23,7 +23,7 @@ const CommentThread = ({
     <CommentSingle comment={comment} currentUser={currentUser} />
 
     {replies.length > 0 && (
-      // replies line up with the parent's text column (avatar + gap)
+      // Replies line up with the parent's text column (avatar + gap)
       <div className={cn("flex flex-col gap-5", level < MAX_NESTING_LEVEL && "pl-9")}>
         {replies.map((reply) => (
           <CommentThread

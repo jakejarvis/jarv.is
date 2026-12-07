@@ -7,16 +7,15 @@ import { page } from "@/lib/db/schema";
 import { getPostByPageSlug } from "@/lib/posts";
 
 /**
- * Increments the view count for a given slug (upserts if doesn't exist)
+ * Increments the view count for a given slug, creating its row on the first view.
  */
 export const incrementViews = async (slug: string): Promise<number> => {
-  // this is a public endpoint: only count views for posts that actually exist
+  // This is a public endpoint: only count views for posts that actually exist
   if (typeof slug !== "string" || !getPostByPageSlug(slug)) {
     throw new Error("Invalid slug");
   }
 
   try {
-    // Atomic upsert: insert new row with views=1, or increment existing row
     const [result] = await db
       .insert(page)
       .values({ slug, views: 1 })

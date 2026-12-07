@@ -41,34 +41,34 @@ import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { canWebShare } from "@/lib/web-share";
 
-/** an expanded error shrinks back to an alert icon after this long, unless the pointer or focus is on it */
+/** An expanded error shrinks back to an alert icon after this long, unless the pointer or focus is on it */
 const ERROR_COLLAPSE_MS = 6000;
-/** steady downward scroll before the island tucks away, so a short nudge leaves it in place */
+/** Steady downward scroll before the island tucks away, so a short nudge leaves it in place */
 const HIDE_THRESHOLD = 160;
-/** upward scroll before it returns; kept short so it comes back as soon as the reader asks */
+/** Upward scroll before it returns; kept short so it comes back as soon as the reader asks */
 const SHOW_THRESHOLD = 24;
-/** distance from the top or bottom of the page where the island always shows */
+/** Distance from the top or bottom of the page where the island always shows */
 const EDGE_ZONE = 64;
 
-/** hover this long before a key's label shows; once one shows, the label follows the pointer between keys at once */
+/** Hover this long before a key's label shows; once one shows, the label follows the pointer between keys at once */
 const TOOLTIP_DELAY_MS = 500;
-/** clears the glass: keys sit 3px inside the island's edge */
+/** Clears the glass: keys sit 3px inside the island's edge */
 const TOOLTIP_OFFSET = 8;
 
-/** the island's sliding, hiding and resizing curve. Tucking away runs shorter, at 300ms, than coming back */
+/** The island's sliding, hiding and resizing curve. Tucking away runs shorter, at 300ms, than coming back */
 const islandEase = "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]";
 
 const itemClassName = cn(
   "relative flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground",
   "transition-[color,scale] duration-100 ease-out hover:text-foreground active:scale-[0.96]",
-  // zero offset keeps the ring inside the island's 4px padding, which clips anything further out
+  // Zero offset keeps the ring inside the island's 4px padding, which clips anything further out
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-foreground",
   "aria-[current=page]:text-foreground",
 );
 
 /** 18px at a 1.75 stroke sits closer to Inter's 440 weight than Tabler's default 16px at 2 */
 const iconProps = { stroke: 1.75, className: "size-[18px] shrink-0", "aria-hidden": true } as const;
-/** message icons sit beside 13px text, so they stay at 16px with the same stroke */
+/** Message icons sit beside 13px text, so they stay at 16px with the same stroke */
 const messageIconProps = {
   stroke: 1.75,
   className: "size-4 shrink-0",
@@ -115,7 +115,7 @@ const measure = (element: HTMLElement): Size => ({
 });
 
 /**
- * a callback ref that fills `elementRef` and keeps `size` in step with the element's own size for as long as that
+ * A callback ref that fills `elementRef` and keeps `size` in step with the element's own size for as long as that
  * element is mounted, so a remounted element is measured afresh
  */
 const useMeasuredSize = <T extends HTMLElement>(elementRef: React.RefObject<T | null>) => {
@@ -135,10 +135,10 @@ const useMeasuredSize = <T extends HTMLElement>(elementRef: React.RefObject<T | 
   return [size, ref] as const;
 };
 
-/** one tooltip for every key, so it glides from key to key instead of each waiting out its own delay */
+/** One tooltip for every key, so it glides from key to key instead of each waiting out its own delay */
 const DockTooltipContext = createContext<TooltipHandle<string> | null>(null);
 
-/** a key on the island; `tip` is the label the dock's shared tooltip shows for it */
+/** A key on the island; `tip` is the label the dock's shared tooltip shows for it */
 const DockKey = ({
   tip,
   render,
@@ -162,7 +162,7 @@ const ThemeButton = () => {
   const { resolvedTheme, setTheme } = useTheme();
   const next = resolvedTheme === "dark" ? "light" : "dark";
 
-  // the resolved theme is unknown on the server, so the label stays theme-neutral to hydrate cleanly; the
+  // The resolved theme is unknown on the server, so the label stays theme-neutral to hydrate cleanly; the
   // tooltip only renders on the client, so it can name the theme
   return (
     <DockKey
@@ -184,16 +184,16 @@ const ThemeButton = () => {
   );
 };
 
-/** an icon swap on a nav key: the outgoing icon shrinks and blurs away as the incoming one settles in its place */
+/** An icon swap on a nav key: the outgoing icon shrinks and blurs away as the incoming one settles in its place */
 const swapClassName =
   "transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-opacity";
 const swappedOutClassName = "opacity-0 motion-safe:scale-25 motion-safe:blur-[4px]";
 
 const noop = () => () => {};
 
-/** opens the system share sheet where the browser has one, and copies the link where it doesn't */
+/** Opens the system share sheet where the browser has one, and copies the link where it doesn't */
 const ShareButton = () => {
-  // the server can't tell, so the label hydrates as copy link and settles right after; the icons follow
+  // The server can't tell, so the label hydrates as copy link and settles right after; the icons follow
   // `data-share-supported` on <html>, which is already set before first paint
   const share = useSyncExternalStore(noop, canWebShare, () => false);
   const copied = useToasts().some((message) => message.id === "dock-copy-link");
@@ -226,7 +226,7 @@ const ShareButton = () => {
       await navigator.share({ title: document.title, url: window.location.href });
       trackEvent("Share", { method: "share-sheet", outcome: "completed" });
     } catch (error) {
-      // closing the sheet rejects, as does a second press while it's still open (which the first press reports)
+      // Closing the sheet rejects, as does a second press while it's still open (which the first press reports)
       if (error instanceof DOMException && error.name === "AbortError") {
         trackEvent("Share", { method: "share-sheet", outcome: "cancelled" });
         return;
@@ -247,7 +247,7 @@ const ShareButton = () => {
           type="button"
           onClick={handleClick}
           aria-label={share ? "Share this page" : "Copy link to this page"}
-          // the check shows the copy landed when the island keeps the navigation up for a keyboard user (see Dock)
+          // The check shows the copy landed when the island keeps the navigation up for a keyboard user (see Dock)
           className={cn(itemClassName, "grid place-items-center *:col-start-1 *:row-start-1")}
         />
       }
@@ -291,16 +291,16 @@ const MessageIcon = ({ type }: { type: ToastMessage["type"] }) => {
 };
 
 /**
- * hides the island while the reader scrolls down and brings it back on the way up or near either end. Returns
+ * Hides the island while the reader scrolls down and brings it back on the way up or near either end. Returns
  * whether it's hidden and a `reveal` that brings it back and starts the count over
  */
 const useScrollHidden = (pathname: string) => {
   const [hidden, setHidden] = useState(false);
-  // travel is the distance scrolled in the current direction; settling skips the next scroll, which on a new page is
+  // `travel` is the distance scrolled in the current direction; `settling` skips the next scroll, which on a new page is
   // the jump to its restored position rather than the reader scrolling
   const tracking = useRef({ page: "", lastY: 0, travel: 0, settling: false });
 
-  // a new page starts with the island in view
+  // A new page starts with the island in view
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -339,7 +339,7 @@ const useScrollHidden = (pathname: string) => {
         return;
       }
 
-      // travel resets whenever the direction flips, so small jitters never toggle the island; a frame that didn't
+      // `travel` resets whenever the direction flips, so small jitters never toggle the island; a frame that didn't
       // move keeps the count
       if (delta === 0) return;
       state.travel = Math.sign(delta) === Math.sign(state.travel) ? state.travel + delta : delta;
@@ -382,17 +382,17 @@ const Dock = () => {
   const dismissRef = useRef<HTMLButtonElement>(null);
 
   const [scrollHidden, revealIsland] = useScrollHidden(pathname);
-  // a mouse resting on the island; touch leaves no hover behind, so a tapped key never holds it in view
+  // A mouse resting on the island; touch leaves no hover behind, so a tapped key never holds it in view
   const [hovered, setHovered] = useState(false);
-  // keyboard focus in the island holds it in view; a clicked key keeps focus without the reader being there
+  // Keyboard focus in the island holds it in view; a clicked key keeps focus without the reader being there
   const [focusVisibleWithin, setFocusVisibleWithin] = useState(false);
   const [keyboardInMessage, setKeyboardInMessage] = useState(false);
   const [keyboardInNav, setKeyboardInNav] = useState(false);
-  // the island's width and height follow whichever layer is showing, so the glass can resize between them
+  // The island's width and height follow whichever layer is showing, so the glass can resize between them
   const [navSize, navMeasureRef] = useMeasuredSize(navRef);
   const [messageSize, messageMeasureRef] = useMeasuredSize(messageRef);
 
-  // the newest success (or info) shows briefly; the newest error opens, then shrinks to an icon. a success waits
+  // The newest success (or info) shows briefly; the newest error opens, then shrinks to an icon. A success waits
   // while a keyboard user is in the island, since covering the navigation or an open error would take their focus
   // away: the live region still announces it, and copy link swaps to a check in place
   const latestTransient = messages.findLast((message) => message.type !== "error");
@@ -409,23 +409,23 @@ const Dock = () => {
   const active = transient ?? (error && errorOpen ? error : undefined);
   const mode = active ? "message" : "nav";
 
-  // keeps the last message rendered while it fades out
+  // Keeps the last message rendered while it fades out
   const [shown, setShown] = useState<ToastMessage>();
   if (active && active.key !== shown?.key) {
     setShown(active);
   }
 
-  // the highlight stays where it last was on pages outside the nav, so it fades instead of sliding
+  // The highlight stays where it last was on pages outside the nav, so it fades instead of sliding
   const currentIndex = navItems.findIndex(({ isCurrent }) => isCurrent(pathname));
   const [highlightIndex, setHighlightIndex] = useState(Math.max(currentIndex, 0));
   if (currentIndex >= 0 && currentIndex !== highlightIndex) {
     setHighlightIndex(currentIndex);
   }
 
-  // the island never slides out from under the pointer or keyboard focus
+  // The island never slides out from under the pointer or keyboard focus
   const isHidden = scrollHidden && mode === "nav" && !focusVisibleWithin && !hovered;
 
-  // the handle's peek teaches that it's there, so it plays once per visit: the dock stays mounted across pages, and
+  // The handle's peek teaches that it's there, so it plays once per visit: the dock stays mounted across pages, and
   // a peek that has started counts as seen once the handle goes away again
   const [peekStarted, setPeekStarted] = useState(false);
   const [peeked, setPeeked] = useState(false);
@@ -436,7 +436,7 @@ const Dock = () => {
   }
   const size = mode === "nav" ? navSize : messageSize;
 
-  // keyed on the error, so a newer error gets its own full countdown
+  // Keyed on the error, so a newer error gets its own full countdown
   const collapseKey =
     errorOpen && !transient && !hovered && !keyboardInMessage ? seenErrorKey : undefined;
   useEffect(() => {
@@ -447,7 +447,7 @@ const Dock = () => {
     return () => clearTimeout(timeout);
   }, [collapseKey]);
 
-  // an error covers the navigation, so one that arrives while a keyboard user is on a navigation control moves their
+  // An error covers the navigation, so one that arrives while a keyboard user is on a navigation control moves their
   // focus to its dismiss button. Keyed on the error too, so a newer error that replaces an open one does the same
   useLayoutEffect(() => {
     if (!errorOpen || seenErrorKey === undefined) return;
@@ -464,14 +464,14 @@ const Dock = () => {
     setKeyboardInMessage(Boolean(messageRef.current?.contains(event.target)) && focusVisible);
     setKeyboardInNav(inNav && focusVisible);
 
-    // moving focus into the navigation puts the navigation back in view
+    // Moving focus into the navigation puts the navigation back in view
     if (inNav) {
       if (transient) toast.close(transient.id);
       setErrorOpen(false);
     }
   };
 
-  // the error's icon goes away as the error opens, so focus moves on to its dismiss button
+  // The error's icon goes away as the error opens, so focus moves on to its dismiss button
   const openError = () => {
     flushSync(() => setErrorOpen(true));
     dismissRef.current?.focus();
@@ -489,7 +489,7 @@ const Dock = () => {
   };
 
   const layerClassName = "transition-opacity ease-out";
-  // the island's layers fade on their own: opacity on the island itself would cut the glass off from
+  // The island's layers fade on their own: opacity on the island itself would cut the glass off from
   // what's behind it (a backdrop root) and flatten the blur mid-animation
   const fadeClassName = cn(
     "transition-opacity",
@@ -501,7 +501,7 @@ const Dock = () => {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-(--dock-offset) z-50 flex justify-center px-4 print:hidden">
-      {/* softens the text running under the island; leaves with it so reading gets the full window. iOS gets
+      {/* Softens the text running under the island; leaves with it so reading gets the full window. iOS gets
           viewport-fade on the page instead (see globals.css) */}
       <div
         aria-hidden="true"
@@ -569,7 +569,7 @@ const Dock = () => {
                 mode === "nav" ? activeLayerClassName : inactiveLayerClassName,
               )}
             >
-              {/* a raised key under the current page; it dips with the key when that link is pressed */}
+              {/* A raised key under the current page; it dips with the key when that link is pressed */}
               <span
                 aria-hidden="true"
                 style={{ translate: `calc(${highlightIndex} * 2.625rem) 0` }}
@@ -640,10 +640,10 @@ const Dock = () => {
             ref={messageMeasureRef}
             inert={mode === "nav"}
             className={cn(
-              // a message runs on one line while it fits, up to a comfortable measure, and wraps past that. The
+              // A message runs on one line while it fits, up to a comfortable measure, and wraps past that. The
               // island's 1px edge is left out of the width so the glass stays inside the page's 1rem gutters
               "absolute top-1/2 left-1/2 flex min-h-12 w-max max-w-[min(calc(100vw-2rem-2px),32rem)] -translate-1/2 items-center gap-1 py-1 pl-4 text-sm",
-              // the dismiss key's 40px target puts its X as far from the edge as the icon on the left
+              // The dismiss key's 40px target puts its X as far from the edge as the icon on the left
               shown?.type === "error" ? "pr-1" : "pr-4",
               layerClassName,
               mode === "message" ? activeLayerClassName : inactiveLayerClassName,
@@ -651,7 +651,7 @@ const Dock = () => {
           >
             {shown && (
               <>
-                {/* the icon sits with the first line, and wrapped lines keep the same 14px above and below as a
+                {/* The icon sits with the first line, and wrapped lines keep the same 14px above and below as a
                 single line in the 48px pill */}
                 <p className="flex items-start gap-2.5 py-2.5 text-pretty">
                   <span className="flex h-lh shrink-0 items-center">
@@ -659,7 +659,7 @@ const Dock = () => {
                   </span>
                   <span>{shown.title}</span>
                 </p>
-                {/* stays centered on the message, however many lines it runs to */}
+                {/* Stays centered on the message, however many lines it runs to */}
                 {shown.type === "error" && (
                   <button
                     ref={dismissRef}
@@ -681,7 +681,7 @@ const Dock = () => {
 
         <span aria-hidden="true" className={cn(specularEdgeClassName, "inset-0", fadeClassName)} />
 
-        {/* reading progress runs inside the bottom edge, along its straight stretch between the curves, on pages
+        {/* Reading progress runs inside the bottom edge, along its straight stretch between the curves, on pages
         whose content opts in (the reading: variant). Both progress bars remount per page, so each binds afresh to
         that page's article */}
         <span
@@ -689,7 +689,7 @@ const Dock = () => {
           className={cn(
             "pointer-events-none absolute inset-x-[25px] bottom-0 hidden h-px overflow-hidden reading:block",
             fadeClassName,
-            // a message changes the island's width, which would redraw the same percentage at a new length
+            // A message changes the island's width, which would redraw the same percentage at a new length
             mode === "message" && "opacity-0",
           )}
         >
@@ -697,7 +697,7 @@ const Dock = () => {
         </span>
       </div>
 
-      {/* a pointer shortcut only: keyboard focus reaches the island's controls directly and reveals it */}
+      {/* A pointer shortcut only: keyboard focus reaches the island's controls directly and reveals it */}
       <button
         type="button"
         tabIndex={-1}
@@ -705,7 +705,7 @@ const Dock = () => {
         onMouseDown={(event) => event.preventDefault()}
         onClick={revealIsland}
         className={cn(
-          // a 96 by 40 target, centered where the bar sits, so it's easy to tap with a thumb
+          // A 96 by 40 target, centered where the bar sits, so it's easy to tap with a thumb
           "group absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom)-1rem)-var(--dock-offset))] left-1/2 flex h-10 w-24 -translate-x-1/2 items-center justify-center",
           "transition-opacity ease-out",
           isHidden
@@ -713,7 +713,7 @@ const Dock = () => {
             : "pointer-events-none opacity-0 duration-100",
         )}
       >
-        {/* grows out from its middle as the island slides away, in step with the handle fading in */}
+        {/* Grows out from its middle as the island slides away, in step with the handle fading in */}
         <span
           className={cn(
             "relative flex transition-[scale] motion-reduce:transition-none",
@@ -721,17 +721,17 @@ const Dock = () => {
             isHidden ? "scale-x-100 delay-150" : "scale-x-50",
           )}
         >
-          {/* a bar ringed in the page's color and lifted on a soft shadow, so it stays clear over any content. It
+          {/* A bar ringed in the page's color and lifted on a soft shadow, so it stays clear over any content. It
           nudges up twice to catch the eye once, and stretches a little under the pointer */}
           <span
             className={cn(
               "relative h-[5px] w-11 overflow-hidden rounded-full transition-[width,background-color] duration-200 ease-out group-hover:w-13",
               "shadow-[0_0_0_2.5px_var(--background),0_2px_8px_2px_rgb(0_0_0/0.18)]",
               "dark:shadow-[0_0_0_2.5px_var(--background),0_2px_8px_2px_rgb(0_0_0/0.7)]",
-              // whatever shows through the bar's fill is frosted, like the island's glass
+              // Whatever shows through the bar's fill is frosted, like the island's glass
               "backdrop-blur-md backdrop-saturate-150",
               "bg-foreground/85 group-hover:bg-foreground dark:bg-foreground/80 dark:group-hover:bg-foreground",
-              // where content opts into reading progress, the bar is a track that fills at the solid bar's strength
+              // Where content opts into reading progress, the bar is a track that fills at the solid bar's strength
               "reading:bg-foreground/25 reading:group-hover:bg-foreground/35",
               isHidden && !peeked && "motion-safe:animate-handle-peek",
             )}

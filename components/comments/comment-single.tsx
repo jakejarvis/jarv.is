@@ -49,7 +49,7 @@ const CommentSingle = ({
             "[&_a]:underline [&_a]:decoration-underline [&_a]:decoration-1 [&_a]:underline-offset-2 [&_a]:transition-[text-decoration-color] [&_a]:duration-120 [&_a]:hover:decoration-current",
             "[&_code]:rounded-xs [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em]",
             "[&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
-            "group-has-data-[intent=edit]:hidden", // hides the rendered comment when its own edit form is active
+            "group-has-data-[intent=edit]:hidden", // Hides the rendered comment when its own edit form is active
           )}
         >
           <Markdown

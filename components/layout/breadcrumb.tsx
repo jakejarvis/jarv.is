@@ -11,7 +11,7 @@ type Crumb = {
 };
 
 /**
- * a quiet running head above a page's h1. by default it's the avatar and site name linking home; pass a `parent`
+ * A quiet running head above a page's h1. By default it's the avatar and site name linking home; pass a `parent`
  * to turn it into a link back up to that page instead (e.g. "← Notes" on a note).
  */
 const Breadcrumb = ({
@@ -28,7 +28,7 @@ const Breadcrumb = ({
     <nav
       aria-label="Breadcrumb"
       className={cn(
-        // its own 20px line box (no inherited strut), kept 12px off the title. on sm+ it's pulled up into the
+        // Its own 20px line box (no inherited strut), kept 12px off the title. On sm+ it's pulled up into the
         // top padding so the h1 lands where the home page's does, centered on its 32px avatar (3.4px below the top)
         "not-prose mb-3 flex text-sm leading-5 sm:-mt-[1.7875rem]",
         className,

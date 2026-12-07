@@ -25,7 +25,6 @@ export const instant = false;
 export const generateStaticParams = () => {
   const slugs = getSlugs();
 
-  // map slugs into a static paths object required by next.js
   return slugs.map((slug) => ({
     slug,
   }));
@@ -100,7 +99,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
           inLanguage: process.env.NEXT_PUBLIC_SITE_LOCALE,
           license: `https://spdx.org/licenses/${siteConfig.license}.html`,
           author: {
-            // defined in app/layout.tsx
+            // Defined in app/layout.tsx
             "@id": `${process.env.NEXT_PUBLIC_BASE_URL}/#person`,
           },
         }}
@@ -185,7 +184,7 @@ const Page = async ({ params }: PageProps<"/notes/[slug]">) => {
         </p>
       </header>
 
-      {/* turns on the dock's reading progress, which follows this article (see globals.css) */}
+      {/* Turns on the dock's reading progress, which follows this article (see globals.css) */}
       <article data-reading-progress>
         <MDXContent />
       </article>

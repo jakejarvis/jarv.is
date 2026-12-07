@@ -12,7 +12,6 @@ const ViewCounter = ({ slug }: { slug: string }) => {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    // Increment views on client mount (outside of render phase)
     incrementViews(slug)
       .then((hits) => {
         setViews(hits);
@@ -29,7 +28,7 @@ const ViewCounter = ({ slug }: { slug: string }) => {
       ? undefined
       : formatCount(views, "view");
 
-  // the eye shows from the first frame, so only the number is ever missing
+  // The eye shows from the first frame, so only the number is ever missing
   return (
     <span
       className="inline-flex items-baseline gap-1"

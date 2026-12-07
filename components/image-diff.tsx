@@ -15,7 +15,6 @@ const ImageDiff = ({
   children: React.ReactElement<ImageChildProps>[];
   className?: string;
 }) => {
-  // Extract the two image children
   const childrenArray = Children.toArray(children);
   if (childrenArray.length !== 2) {
     console.error("ImageDiff must have exactly two children (before and after images)");
@@ -24,14 +23,13 @@ const ImageDiff = ({
 
   const [before, after] = children;
 
-  // Get the original image source to extract dimensions for aspect ratio
   const imageSrc = before.props.src;
   const aspectRatio =
     typeof imageSrc === "object" && "width" in imageSrc && "height" in imageSrc
       ? imageSrc.width / imageSrc.height
       : 16 / 9;
 
-  // Extract image props, stripping out MDX className (margins, etc.) that would break slider layout
+  // Strips the MDX className (margins, etc.), which would break the slider's layout
   const beforeImageProps = getImageProps(before.props).props;
   const afterImageProps = getImageProps(after.props).props;
 

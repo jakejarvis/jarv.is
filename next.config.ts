@@ -22,7 +22,7 @@ const nextConfig = {
   },
   compiler: {
     defineServer: {
-      // frozen timestamp to make things like the sitemap prerender/cache-friendly
+      // Frozen timestamp to make things like the sitemap prerender/cache-friendly
       "process.env.BUILD_TIME": new Date().toISOString(),
     },
   },
@@ -32,7 +32,7 @@ const nextConfig = {
   productionBrowserSourceMaps: true,
   experimental: {
     serverActions: {
-      // fix CSRF errors from tor reverse proxy
+      // Fix CSRF errors from the Tor reverse proxy
       allowedOrigins: [
         "jarv.is",
         ...(process.env.NEXT_PUBLIC_ONION_DOMAIN ? [process.env.NEXT_PUBLIC_ONION_DOMAIN] : []),
@@ -45,7 +45,7 @@ const nextConfig = {
     ...(process.env.NEXT_PUBLIC_ONION_DOMAIN
       ? [
           {
-            // only needed on actual pages, not static assets, so make a best effort by matching any path **without** a file
+            // Only needed on actual pages, not static assets, so make a best effort by matching any path **without** a file
             // extension (aka a period) and/or an underscore (e.g. /_next/image).
             source: "/:path([^._]*)",
             headers: [
@@ -77,7 +77,7 @@ const nextConfig = {
       permanent: false,
     },
 
-    // NOTE: don't remove this, it ensures de-AMPing the site hasn't offended our google overlords too badly!
+    // Note: don't remove this; it ensures de-AMPing the site hasn't offended our Google overlords too badly!
     // https://developers.google.com/search/docs/advanced/experience/remove-amp#remove-only-amp
     {
       source: "/notes/:slug/amp.html",
@@ -85,7 +85,7 @@ const nextConfig = {
       permanent: true,
     },
 
-    // mastodon via subdomain:
+    // Mastodon via subdomain:
     // https://docs.joinmastodon.org/admin/config/#web_domain
     {
       source: "/.well-known/:path(host-meta|webfinger|nodeinfo)",
@@ -98,7 +98,7 @@ const nextConfig = {
       permanent: true,
     },
 
-    // remnants of previous sites/CMSes:
+    // Remnants of previous sites/CMSes:
     { source: "/index.xml", destination: "/feed.xml", permanent: true },
     { source: "/feed", destination: "/feed.xml", permanent: true },
     { source: "/rss", destination: "/feed.xml", permanent: true },

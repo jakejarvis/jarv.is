@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
   return {
     ...components,
-    // wraps the whole compiled document, on standalone MDX pages and notes alike
+    // Wraps the whole compiled document, on standalone MDX pages and notes alike
     wrapper: ({ children }: { children?: React.ReactNode }) => (
       <div className="prose">{children}</div>
     ),
@@ -33,7 +33,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
         </Link>
       );
     },
-    // keeps the heading's text one flex item beside .section-heading's rule
+    // Keeps the heading's text one flex item beside .section-heading's rule
     h2: ({ children, ...rest }: React.ComponentProps<"h2">) => (
       <h2 {...rest}>
         <span>{children}</span>

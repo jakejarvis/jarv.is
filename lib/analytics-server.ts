@@ -5,7 +5,7 @@ import { after } from "next/server";
 
 import type { AnalyticsEventName, EventArgs } from "@/lib/analytics";
 
-/** sends a custom event from a server action once its response is out, so a slow or failed send never holds it up */
+/** Sends a custom event from a server action once its response is out, so a slow or failed send never holds it up */
 const trackServerEvent = async <Name extends AnalyticsEventName>(
   name: Name,
   ...[properties]: EventArgs<Name>

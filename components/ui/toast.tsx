@@ -12,15 +12,15 @@ type ToastType = "success" | "error" | "info";
 type ToastOptions = {
   title: string;
   type?: ToastType;
-  /** milliseconds before the message clears itself; 0 keeps it until dismissed */
+  /** Milliseconds before the message clears itself; 0 keeps it until dismissed */
   timeout?: number;
-  /** re-adding an id replaces that message and shows it again */
+  /** Re-adding an id replaces that message and shows it again */
   id?: string;
 };
 
 type ToastMessage = {
   id: string;
-  /** unique per add, so a repeated message still counts as new */
+  /** Unique per add, so a repeated message still counts as new */
   key: number;
   title: string;
   type: ToastType;
