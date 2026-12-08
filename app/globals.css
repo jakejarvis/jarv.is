@@ -639,6 +639,24 @@
       &:where(img, video) {
         margin-block: 2em;
       }
+      &:where(img) {
+        display: block;
+        height: auto;
+        max-width: 100%;
+        margin-inline: auto;
+        border-radius: var(--radius-md);
+      }
+      /* An emphasized line right after an image is its caption, pulled up under it */
+      &:where(img + em) {
+        display: block;
+        margin-top: -1.3em;
+        font-size: 0.875em;
+        font-style: normal;
+        font-weight: var(--font-weight-medium);
+        line-height: var(--leading-normal);
+        color: var(--color-muted-foreground);
+        text-align: center;
+      }
 
       &:where(table) {
         width: 100%;

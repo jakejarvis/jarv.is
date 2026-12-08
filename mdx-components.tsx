@@ -9,7 +9,6 @@ import { Gist } from "@/components/third-party/gist";
 import { Tweet } from "@/components/third-party/tweet";
 import { YouTube } from "@/components/third-party/youtube";
 import { Video } from "@/components/video";
-import { cn } from "@/lib/utils";
 
 export const useMDXComponents = (components: MDXComponents): MDXComponents => {
   return {
@@ -40,7 +39,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
       </h2>
     ),
     pre: CodeBlock,
-    img: ({ src, alt, className, ...rest }: React.ComponentProps<typeof Image>) => {
+    img: ({ src, alt, ...rest }: React.ComponentProps<typeof Image>) => {
       const imageWidth =
         typeof src === "object" && "width" in src && src.width > 896 ? 896 : undefined;
       const imageHeight =
@@ -48,20 +47,7 @@ export const useMDXComponents = (components: MDXComponents): MDXComponents => {
           ? Math.round((src.height / src.width) * imageWidth)
           : undefined;
 
-      return (
-        <Image
-          src={src}
-          alt={alt}
-          width={imageWidth}
-          height={imageHeight}
-          className={cn(
-            "mx-auto block h-auto max-w-full rounded-md",
-            "[&+em]:-mt-4 [&+em]:block [&+em]:text-center [&+em]:text-[0.875em] [&+em]:leading-normal [&+em]:font-medium [&+em]:text-muted-foreground [&+em]:not-italic",
-            className,
-          )}
-          {...rest}
-        />
-      );
+      return <Image src={src} alt={alt} width={imageWidth} height={imageHeight} {...rest} />;
     },
 
     // React components and embeds:
