@@ -48,7 +48,8 @@ const posts = defineCollection({
     const htmlTitle = await titleToHtml(post.title);
     const title = decode(htmlTitle.replace(/<[^>]*>/g, ""));
     const date = new Date(post.date).toISOString();
-    const permalink = `${process.env.NEXT_PUBLIC_BASE_URL || ""}/${POSTS_DIR}/${slug}`;
+    const path = `/${POSTS_DIR}/${slug}`;
+    const permalink = `${process.env.NEXT_PUBLIC_BASE_URL || ""}${path}`;
     const urls = documentUrls(permalink, `${POSTS_DIR}/${post["_meta"].filePath}`);
     return {
       ...post,
@@ -68,6 +69,7 @@ const posts = defineCollection({
       htmlTitle,
       slug,
       date,
+      path,
       permalink,
     };
   },

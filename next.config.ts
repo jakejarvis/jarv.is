@@ -39,6 +39,11 @@ const nextConfig = {
   },
   rewrites: async () => [
     {
+      // Markdown versions of pages, served by app/md/[[...path]]/route.ts
+      source: "/:path+.md",
+      destination: "/md/:path+",
+    },
+    {
       // https://github.com/jakejarvis/tweets
       source: "/tweets/:path*",
       destination: "https://tweets-khaki.vercel.app/:path*",
