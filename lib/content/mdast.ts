@@ -1,4 +1,4 @@
-import type { Link, Paragraph, PhrasingContent, RootContent, Text } from "mdast";
+import type { Heading, Link, List, Paragraph, PhrasingContent, RootContent, Text } from "mdast";
 
 /** A JSX element in MDX, written on its own line (flow) or within text */
 type JsxElement = Extract<RootContent, { type: "mdxJsxFlowElement" | "mdxJsxTextElement" }>;
@@ -30,6 +30,24 @@ const link = (url: string, children: PhrasingContent[] | string): Link => ({
 });
 
 const paragraph = (children: PhrasingContent[]): Paragraph => ({ type: "paragraph", children });
+
+const heading = (depth: Heading["depth"], children: PhrasingContent[] | string): Heading => ({
+  type: "heading",
+  depth,
+  children: typeof children === "string" ? [text(children)] : children,
+});
+
+/** A tight bulleted list with one line of phrasing content per item. */
+const list = (items: PhrasingContent[][]): List => ({
+  type: "list",
+  ordered: false,
+  spread: false,
+  children: items.map((children) => ({
+    type: "listItem",
+    spread: false,
+    children: [paragraph(children)],
+  })),
+});
 
 const isPhrasing = (node: RootContent): node is PhrasingContent => PHRASING_TYPES.has(node.type);
 
@@ -110,8 +128,10 @@ export {
   evaluateProgram,
   getAttribute,
   getStringAttribute,
+  heading,
   isEmptyParagraph,
   link,
+  list,
   paragraph,
   requireStringAttribute,
   text,

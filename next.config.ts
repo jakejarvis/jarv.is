@@ -40,6 +40,10 @@ const nextConfig = {
   rewrites: async () => [
     {
       // Markdown versions of pages, served by app/md/[[...path]]/route.ts
+      source: "/index.md",
+      destination: "/md",
+    },
+    {
       source: "/:path+.md",
       destination: "/md/:path+",
     },

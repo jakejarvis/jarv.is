@@ -5,7 +5,10 @@ export const generateStaticParams = (): { path: string[] }[] =>
     path: document.path.split("/").filter(Boolean),
   }));
 
-/** Serves the markdown version of a page, e.g. /md/notes/dark-mode (or /notes/dark-mode.md, via a rewrite). */
+/**
+ * Serves the markdown version of a page, e.g. /md/notes/dark-mode, which the rewrites in next.config.ts also serve at
+ * /notes/dark-mode.md (and the home page's at /index.md).
+ */
 export const GET = async (
   _request: Request,
   { params }: RouteContext<"/md/[[...path]]">,
@@ -20,7 +23,7 @@ export const GET = async (
     });
   }
 
-  return new Response(document.markdown, {
+  return new Response(await document.render(), {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       Link: `<${document.permalink}>; rel="canonical"`,

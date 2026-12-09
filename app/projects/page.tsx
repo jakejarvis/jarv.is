@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ActivityCalendar } from "@/components/activity-calendar";
 import { PageTitle } from "@/components/layout/page-title";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import pagesConfig from "@/lib/config/pages";
 import { formatCount, formatNumber } from "@/lib/format";
 import { createMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
@@ -11,8 +12,8 @@ import { cn } from "@/lib/utils";
 import { getGitHubData } from "./github";
 
 export const metadata = createMetadata({
-  title: "Projects",
-  description: `Most-starred repositories by @${process.env.NEXT_PUBLIC_GITHUB_USERNAME} on GitHub`,
+  title: pagesConfig.projects.title,
+  description: pagesConfig.projects.description,
   canonical: "/projects",
 });
 
@@ -30,7 +31,7 @@ const Page = async () => {
 
   return (
     <>
-      <PageTitle>Projects</PageTitle>
+      <PageTitle>{pagesConfig.projects.title}</PageTitle>
 
       <div className="flex flex-col gap-section">
         <section aria-labelledby="activity">
@@ -122,7 +123,7 @@ const Page = async () => {
             <p className="text-muted-foreground">Unable to load repository data right now.</p>
           )}
           <a
-            href={`https://github.com/${process.env.NEXT_PUBLIC_GITHUB_USERNAME}?tab=repositories&type=source&sort=stargazers`}
+            href={pagesConfig.projects.allReposUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-stack inline-block text-muted-foreground link-subtle"
