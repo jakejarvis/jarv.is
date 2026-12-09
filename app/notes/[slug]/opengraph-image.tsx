@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 
 import authorConfig from "@/lib/config/author";
-import { getPost, getSlugs, POSTS_DIR } from "@/lib/posts";
+import { POSTS_DIR } from "@/lib/content/paths";
+import { getPost, getSlugs } from "@/lib/posts";
 
 const loadGoogleFont = async (font: string, weight: number): Promise<ArrayBuffer> => {
   const url = `https://fonts.googleapis.com/css2?family=${font}:wght@${weight}`;

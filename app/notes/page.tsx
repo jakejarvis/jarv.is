@@ -1,11 +1,13 @@
+import type { Post } from "content-collections";
 import { Suspense } from "react";
 
 import { IntentLink } from "@/components/intent-link";
 import { PageTitle } from "@/components/layout/page-title";
 import { PostStats, PostStatsSkeleton } from "@/components/post-stats";
 import authorConfig from "@/lib/config/author";
+import { POSTS_DIR } from "@/lib/content/paths";
 import { createMetadata } from "@/lib/metadata";
-import { getPosts, type Post, POSTS_DIR } from "@/lib/posts";
+import { getPosts } from "@/lib/posts";
 
 export const metadata = createMetadata({
   title: "Notes",

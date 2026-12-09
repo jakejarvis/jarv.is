@@ -15,8 +15,9 @@ import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { ViewCounter } from "@/components/view-counter";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
+import { POSTS_DIR } from "@/lib/content/paths";
 import { createMetadata } from "@/lib/metadata";
-import { getPost, getSlugs, POSTS_DIR } from "@/lib/posts";
+import { getPost, getSlugs } from "@/lib/posts";
 
 import { size as ogImageSize } from "./opengraph-image";
 

@@ -5,7 +5,8 @@ import Link from "next/link";
 import avatarImg from "@/app/avatar.jpg";
 import { IntentLink } from "@/components/intent-link";
 import authorConfig from "@/lib/config/author";
-import { getPosts, POSTS_DIR } from "@/lib/posts";
+import { POSTS_DIR } from "@/lib/content/paths";
+import { getPosts } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 import clickerIcon from "./icons/clicker.png";

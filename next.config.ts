@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { withContentCollections } from "@content-collections/next";
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
@@ -103,7 +105,15 @@ const nextConfig = {
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: ["remark-frontmatter", "remark-gfm", "remark-smartypants"],
+    remarkPlugins: [
+      "remark-frontmatter",
+      "remark-gfm",
+      "remark-smartypants",
+      [
+        path.join(import.meta.dirname, "lib/content/remark-page-metadata.ts"),
+        { appDir: path.join(import.meta.dirname, "app") },
+      ],
+    ],
     rehypePlugins: [
       "rehype-unwrap-images",
       "rehype-slug",
