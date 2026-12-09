@@ -1,15 +1,17 @@
+import type { Post } from "content-collections";
 import { Suspense } from "react";
 
 import { IntentLink } from "@/components/intent-link";
 import { PageTitle } from "@/components/layout/page-title";
 import { PostStats, PostStatsSkeleton } from "@/components/post-stats";
-import authorConfig from "@/lib/config/author";
+import pagesConfig from "@/lib/config/pages";
+import { POSTS_DIR } from "@/lib/content/paths";
 import { createMetadata } from "@/lib/metadata";
-import { getPosts, type Post, POSTS_DIR } from "@/lib/posts";
+import { getPosts } from "@/lib/posts";
 
 export const metadata = createMetadata({
-  title: "Notes",
-  description: `Recent posts by ${authorConfig.name}.`,
+  title: pagesConfig.notes.title,
+  description: pagesConfig.notes.description,
   canonical: `/${POSTS_DIR}`,
 });
 
@@ -54,7 +56,7 @@ const groupPostsByYear = (): [string, FormattedPost[]][] => {
 
 const Page = () => (
   <>
-    <PageTitle>Notes</PageTitle>
+    <PageTitle>{pagesConfig.notes.title}</PageTitle>
 
     <div className="flex flex-col gap-section">
       {groupPostsByYear().map(([year, yearPosts]) => (

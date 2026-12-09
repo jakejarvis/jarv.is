@@ -38,6 +38,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
           "@type": "Person",
           "@id": `${process.env.NEXT_PUBLIC_BASE_URL}/#person`,
           name: authorConfig.name,
+          description: siteConfig.tagline,
           url: process.env.NEXT_PUBLIC_BASE_URL!,
           image: [`${process.env.NEXT_PUBLIC_BASE_URL}/opengraph-image.jpg`],
           sameAs: [

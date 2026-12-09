@@ -2,6 +2,28 @@ import type { Metadata } from "next";
 
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
+import { hasMarkdown, toMarkdownPath } from "@/lib/markdown-paths";
+
+const feedTypes = {
+  "application/rss+xml": [
+    {
+      title: `${siteConfig.name} (RSS)`,
+      url: "/feed.xml",
+    },
+  ],
+  "application/atom+xml": [
+    {
+      title: `${siteConfig.name} (Atom)`,
+      url: "/feed.atom",
+    },
+  ],
+};
+
+/** The alternate versions linked from the page at a route path: the site's feeds, and the page's markdown if any. */
+const alternateTypes = (canonical: string): NonNullable<Metadata["alternates"]>["types"] => ({
+  ...feedTypes,
+  ...(hasMarkdown(canonical) ? { "text/markdown": toMarkdownPath(canonical) } : {}),
+});
 
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL!),
@@ -25,20 +47,7 @@ export const defaultMetadata: Metadata = {
   },
   alternates: {
     canonical: "/",
-    types: {
-      "application/rss+xml": [
-        {
-          title: `${siteConfig.name} (RSS)`,
-          url: "/feed.xml",
-        },
-      ],
-      "application/atom+xml": [
-        {
-          title: `${siteConfig.name} (Atom)`,
-          url: "/feed.atom",
-        },
-      ],
-    },
+    types: alternateTypes("/"),
   },
   other: {
     humans: "/humans.txt",
@@ -66,6 +75,7 @@ export const createMetadata = (metadata: Metadata & { canonical: string }): Meta
   alternates: {
     ...defaultMetadata.alternates,
     canonical: metadata.canonical,
+    types: alternateTypes(metadata.canonical),
     ...metadata.alternates,
   },
   other: {

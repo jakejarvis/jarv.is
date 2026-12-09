@@ -302,9 +302,9 @@ importers:
       remark-smartypants:
         specifier: ^3.1.0
         version: 3.1.0
-      remark-strip-mdx-imports-exports:
-        specifier: ^1.0.1
-        version: 1.0.1
+      remark-stringify:
+        specifier: ^11.0.0
+        version: 11.0.0
       server-only:
         specifier: 0.0.1
         version: 0.0.1
@@ -327,6 +327,9 @@ importers:
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@types/mdx':
         specifier: ^2.0.14
         version: 2.0.14
@@ -2727,9 +2730,6 @@ packages:
   remark-stringify@11.0.0:
     resolution: {integrity: sha512-1OSmLd3awB/t8qdoEOMazZkNsfVTeY4fTsgzcQFdXNq8ToTN4ZGwrMnlda4K6smTFKD+GRV6O48i6Z4iKgPPpw==}
 
-  remark-strip-mdx-imports-exports@1.0.1:
-    resolution: {integrity: sha512-N6YR9Tnib79WUg6Xjy1YRQ3q5/3SLsl8jCyyFSLRbERdL8KHLnWiWhLEzfKw5z/037iWs9sBr9UK7YDgagzzeA==}
-
   reselect@5.3.0:
     resolution: {integrity: sha512-XGoLeRAVzUTcJ1qkxPQhDJyIZ5d6zzZD9nT7AEZOaaU9UbWclhycElmhO+VD5bFeLuzhPBaOV2oXC8uG35ZSpg==}
 
@@ -5092,8 +5092,6 @@ snapshots:
       '@types/mdast': 4.0.4
       mdast-util-to-markdown: 2.2.6
       unified: 11.0.5
-
-  remark-strip-mdx-imports-exports@1.0.1: {}
 
   reselect@5.3.0: {}
 

@@ -1,9 +1,7 @@
 import { allPosts } from "content-collections";
+import type { Post } from "content-collections";
 
-export type Post = (typeof allPosts)[number];
-
-/** Path to directory with .mdx files, relative to project root. */
-export const POSTS_DIR = "notes" as const;
+import { POSTS_DIR } from "@/lib/content/paths";
 
 /** Use generated content collections data to get all post slugs. */
 export const getSlugs = (): string[] => {

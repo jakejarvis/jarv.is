@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { withContentCollections } from "@content-collections/next";
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
@@ -36,6 +38,15 @@ const nextConfig = {
     "/notes/[slug]/opengraph-image": ["./app/avatar.jpg", "./notes/**/*"],
   },
   rewrites: async () => [
+    {
+      // Markdown versions of pages, served by app/md/[[...path]]/route.ts
+      source: "/index.md",
+      destination: "/md",
+    },
+    {
+      source: "/:path+.md",
+      destination: "/md/:path+",
+    },
     {
       // https://github.com/jakejarvis/tweets
       source: "/tweets/:path*",
@@ -103,7 +114,15 @@ const nextConfig = {
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: ["remark-frontmatter", "remark-gfm", "remark-smartypants"],
+    remarkPlugins: [
+      "remark-frontmatter",
+      "remark-gfm",
+      "remark-smartypants",
+      [
+        path.join(import.meta.dirname, "lib/content/remark-page-metadata.ts"),
+        { appDir: path.join(import.meta.dirname, "app") },
+      ],
+    ],
     rehypePlugins: [
       "rehype-unwrap-images",
       "rehype-slug",
