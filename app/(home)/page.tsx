@@ -1,8 +1,11 @@
+import { IconMailFilled } from "@tabler/icons-react";
 import type { Route } from "next";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 
 import avatarImg from "@/app/avatar.jpg";
+import { ContactLinks, type ContactLink } from "@/components/contact-links";
+import { BlueskyIcon, GitHubIcon, LinkedInIcon, MastodonIcon } from "@/components/icons";
 import { IntentLink } from "@/components/intent-link";
 import authorConfig from "@/lib/config/author";
 import { getPosts, POSTS_DIR } from "@/lib/posts";
@@ -68,25 +71,42 @@ const projects: readonly Project[] = [
   },
 ] as const;
 
-const contactLinks = [
-  { label: "Email", href: `mailto:${authorConfig.email}`, external: false },
-  { label: "GitHub", href: `https://github.com/${authorConfig.social.github}`, external: true },
+const contactLinks: readonly ContactLink[] = [
+  {
+    label: "Email",
+    handle: authorConfig.email,
+    href: `mailto:${authorConfig.email}`,
+    icon: <IconMailFilled aria-hidden className="size-5 shrink-0" />,
+  },
+  {
+    label: "GitHub",
+    handle: `@${authorConfig.social.github}`,
+    href: `https://github.com/${authorConfig.social.github}`,
+    icon: <GitHubIcon className="size-4 shrink-0" />,
+    external: true,
+  },
   {
     label: "Bluesky",
+    handle: `@${authorConfig.social.bluesky}`,
     href: `https://bsky.app/profile/${authorConfig.social.bluesky}`,
+    icon: <BlueskyIcon className="size-[17px] shrink-0" />,
     external: true,
   },
   {
     label: "Mastodon",
+    handle: authorConfig.social.mastodon,
     href: authorConfig.social.mastodon.replace(/^@([^@]+)@(.+)$/, "https://$2/@$1"),
+    icon: <MastodonIcon className="size-4 shrink-0" />,
     external: true,
   },
   {
     label: "LinkedIn",
+    handle: `in/${authorConfig.social.linkedin}`,
     href: `https://www.linkedin.com/in/${authorConfig.social.linkedin}/`,
+    icon: <LinkedInIcon className="size-3.5 shrink-0" />,
     external: true,
   },
-] as const;
+];
 
 const RECENT_POSTS = 5;
 
@@ -131,24 +151,11 @@ const Page = () => {
             className="size-8 shrink-0 rounded-full outline-1 -outline-offset-1 outline-foreground/10"
           />
           <h1 className="text-lg font-medium">{authorConfig.name}</h1>
+          <ContactLinks links={contactLinks} className="-mr-2 ml-auto" />
         </div>
         <p className="text-pretty">
           I&rsquo;m a developer based in the Boston area working on some cool stuff.
         </p>
-        <nav aria-label="Contact" className="flex flex-wrap gap-x-[18px] gap-y-1">
-          {contactLinks.map(({ label, href, external }) => (
-            <a
-              key={label}
-              href={href}
-              target={external ? "_blank" : undefined}
-              rel={`me${external ? " noopener noreferrer" : ""}`}
-              className="link-subtle"
-            >
-              {label}
-              {external && <span aria-hidden="true">&nbsp;↗</span>}
-            </a>
-          ))}
-        </nav>
       </header>
 
       <section aria-labelledby="projects">
