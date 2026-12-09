@@ -50,6 +50,9 @@ const toYaml = (fields: DocumentOptions["frontmatter"]): string =>
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
     .join("\n");
 
+/** Stringifies a markdown tree. */
+const toMarkdown = (tree: Root): string => stringifier.stringify(tree);
+
 /** Stringifies a markdown tree as a standalone document: YAML frontmatter, then an optional title, then the body. */
 const toMarkdownDocument = (tree: Root, { frontmatter, heading }: DocumentOptions): string => {
   if (heading) {
@@ -61,7 +64,7 @@ const toMarkdownDocument = (tree: Root, { frontmatter, heading }: DocumentOption
     });
   }
 
-  return `---\n${toYaml(frontmatter)}\n---\n\n${stringifier.stringify(tree)}`;
+  return `---\n${toYaml(frontmatter)}\n---\n\n${toMarkdown(tree)}`;
 };
 
 /** Renders an MDX body as a standalone plain markdown document, for agents and other non-browser readers. */
@@ -74,4 +77,4 @@ const contentToMarkdown = async (
   return toMarkdownDocument(tree, { frontmatter, heading });
 };
 
-export { contentToMarkdown, toMarkdownDocument };
+export { contentToMarkdown, toMarkdown, toMarkdownDocument };

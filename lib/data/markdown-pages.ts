@@ -10,6 +10,7 @@ import { heading, link, list, paragraph, text } from "@/lib/content/mdast";
 import { POSTS_DIR } from "@/lib/content/paths";
 import type { MarkdownDocument } from "@/lib/data/markdown";
 import { formatCount } from "@/lib/format";
+import { TSX_MARKDOWN_PATHS, type TsxMarkdownPath } from "@/lib/markdown-paths";
 import { getPosts } from "@/lib/posts";
 
 // Hand-written markdown versions of the TSX pages, built from the same config and data as the pages themselves
@@ -18,9 +19,11 @@ const absoluteUrl = (path: string): string => `${process.env.NEXT_PUBLIC_BASE_UR
 
 const root = (children: RootContent[]): Root => ({ type: "root", children });
 
-const homePage: MarkdownDocument = {
-  path: "/",
-  permalink: absoluteUrl("/"),
+type TsxPage = Omit<MarkdownDocument, "path" | "permalink">;
+
+const homePage: TsxPage = {
+  title: `${siteConfig.name} – ${siteConfig.tagline}`,
+  description: siteConfig.description,
   render: async () => {
     const { intro, contactLinks, projects, recentPostCount } = pagesConfig.home;
 
@@ -44,8 +47,8 @@ const homePage: MarkdownDocument = {
       ]),
       {
         frontmatter: {
-          title: `${siteConfig.name} – ${siteConfig.tagline}`,
-          description: siteConfig.description,
+          title: homePage.title,
+          description: homePage.description,
           url: absoluteUrl("/"),
         },
         heading: authorConfig.name,
@@ -54,9 +57,9 @@ const homePage: MarkdownDocument = {
   },
 };
 
-const notesPage: MarkdownDocument = {
-  path: `/${POSTS_DIR}`,
-  permalink: absoluteUrl(`/${POSTS_DIR}`),
+const notesPage: TsxPage = {
+  title: pagesConfig.notes.title,
+  description: pagesConfig.notes.description,
   render: async () => {
     const { title, description } = pagesConfig.notes;
     const postsByYear = Map.groupBy(getPosts(), (post) => new Date(post.date).getUTCFullYear());
@@ -82,9 +85,9 @@ const notesPage: MarkdownDocument = {
   },
 };
 
-const projectsPage: MarkdownDocument = {
-  path: "/projects",
-  permalink: absoluteUrl("/projects"),
+const projectsPage: TsxPage = {
+  title: pagesConfig.projects.title,
+  description: pagesConfig.projects.description,
   render: async () => {
     const { title, description, allReposUrl } = pagesConfig.projects;
     const { contributions, repos } = await getGitHubData();
@@ -128,11 +131,19 @@ const projectsPage: MarkdownDocument = {
   },
 };
 
-/** The TSX pages that have markdown versions; /projects 404s without a GitHub token, so its markdown does too. */
-const getTsxPageDocuments = (): MarkdownDocument[] => [
-  homePage,
-  notesPage,
-  ...(process.env.GITHUB_TOKEN ? [projectsPage] : []),
-];
+const tsxPages: Record<TsxMarkdownPath, TsxPage> = {
+  "/": homePage,
+  "/notes": notesPage,
+  "/projects": projectsPage,
+};
+
+/** The TSX pages' markdown versions; /projects 404s without a GitHub token, so its markdown does too. */
+const getTsxPageDocuments = (): MarkdownDocument[] =>
+  TSX_MARKDOWN_PATHS.filter((path) => path !== "/projects" || process.env.GITHUB_TOKEN).map(
+    (path) => {
+      const { title, description, render } = tsxPages[path];
+      return { path, permalink: absoluteUrl(path), title, description, render };
+    },
+  );
 
 export { getTsxPageDocuments };
