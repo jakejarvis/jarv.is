@@ -1,18 +1,21 @@
+import type { Root } from "mdast";
 import rehypeSanitize from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
-import remarkMdx from "remark-mdx";
-import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import remarkSmartypants from "remark-smartypants";
-import remarkStripMdxImportsExports from "remark-strip-mdx-imports-exports";
-import { unified } from "unified";
+import type { Plugin } from "unified";
+
+import { createNormalizer, removeNodes } from "@/lib/content/normalize";
+import type { NormalizeOptions } from "@/lib/content/normalize";
+
+const remarkRemoveImages: Plugin<[], Root> = () => (tree) => {
+  removeNodes(tree, (node) => node.type === "image");
+};
 
 /** Renders an MDX body to the sanitized HTML used in RSS and Atom feed items. */
-const contentToFeedHtml = async (content: string): Promise<string> => {
-  const parsedContent = await unified()
-    .use(remarkParse)
-    .use(remarkMdx)
-    .use(remarkStripMdxImportsExports)
+const contentToFeedHtml = async (content: string, options: NormalizeOptions): Promise<string> => {
+  const parsedContent = await createNormalizer(options)
+    .use(remarkRemoveImages)
     .use(remarkSmartypants)
     .use(remarkRehype)
     .use(rehypeSanitize, {
@@ -40,11 +43,7 @@ const contentToFeedHtml = async (content: string): Promise<string> => {
     .use(rehypeStringify)
     .process(content);
 
-  return parsedContent
-    .toString()
-    .replaceAll("/* prettier-ignore */", "")
-    .replaceAll("<p></p>", "")
-    .trim();
+  return parsedContent.toString().trim();
 };
 
 export { contentToFeedHtml };
