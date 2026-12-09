@@ -143,7 +143,7 @@ const MarkdownHelp = () => (
         render={
           <button
             type="button"
-            className="rounded-xs link-subtle outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-expanded:text-foreground"
+            className="rounded-xs link-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-expanded:text-foreground"
           >
             <span>Markdown</span>
             <span className="max-md:hidden">&nbsp;syntax</span>

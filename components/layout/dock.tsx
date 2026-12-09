@@ -62,7 +62,7 @@ const itemClassName = cn(
   "relative flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground",
   "transition-[color,scale] duration-100 ease-out hover:text-foreground active:scale-[0.96]",
   // Zero offset keeps the ring inside the island's 4px padding, which clips anything further out
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-foreground",
+  "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-foreground",
   "aria-[current=page]:text-foreground",
 );
 

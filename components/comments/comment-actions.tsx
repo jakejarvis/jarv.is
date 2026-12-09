@@ -24,7 +24,7 @@ import { EditCommentForm, ReplyForm } from "./comment-form";
 
 const actionClassName = cn(
   "inline-flex items-center gap-1 rounded-xs text-muted-foreground transition-colors duration-120 ease-out hover:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
   "disabled:pointer-events-none disabled:opacity-50 aria-expanded:text-foreground",
 );
 
