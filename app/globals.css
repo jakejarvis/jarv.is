@@ -451,7 +451,7 @@
 @utility viewport-fade {
   @media screen {
     @supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
-      mask-image: linear-gradient(to top, transparent, black 10rem);
+      mask-image: linear-gradient(to top, transparent, black 8rem);
       mask-repeat: no-repeat;
       mask-size: 100% 100lvh;
       animation: viewport-fade linear both;
