@@ -4,7 +4,12 @@ import { IconCheck, IconCopy, IconX } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  createTooltipHandle,
+} from "@/components/ui/tooltip";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import type { AnalyticsEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -27,6 +32,7 @@ const CopyButton = ({
   failedLabel = "Couldn’t copy. Select the text to copy it.",
   analyticsEvent,
   className,
+  onPointerDown,
   ...rest
 }: Omit<React.ComponentProps<typeof Button>, "value" | "onClick" | "children"> & {
   /** The text to copy. */
@@ -44,10 +50,16 @@ const CopyButton = ({
   // Flips on every copy, so a repeat of the same message is still announced
   const [repeat, setRepeat] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [tooltip] = useState(() => createTooltipHandle());
+  // Touch can't hover the tooltip open, so a tap opens it once the copy is done to say how it went
+  const tapped = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const copy = async () => {
+  const copy = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    const trigger = event.currentTarget;
+    const fromTap = tapped.current;
+    tapped.current = false;
     let copied = true;
     try {
       await navigator.clipboard.writeText(value);
@@ -60,15 +72,15 @@ const CopyButton = ({
     setRepeat((previous) => !previous);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setStatus("idle"), resetAfter);
+    if (fromTap) tooltip.open(trigger.id);
   };
 
   const message = status === "copied" ? copiedLabel : status === "failed" ? failedLabel : "";
 
   return (
     <>
-      <Tooltip>
+      <Tooltip handle={tooltip}>
         <TooltipTrigger
-          openOnTap="keep"
           closeOnClick={false}
           render={
             <Button
@@ -81,6 +93,10 @@ const CopyButton = ({
                 "inline-grid place-items-center *:col-start-1 *:row-start-1",
                 className,
               )}
+              onPointerDown={(event) => {
+                onPointerDown?.(event);
+                tapped.current = event.pointerType === "touch";
+              }}
               onClick={copy}
               {...rest}
             />
