@@ -5,13 +5,11 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "@/lib/utils";
 
 // Adapted from Jarvis UI's button (https://ui.jarv.is). Filled variants are raised: a sheen (a background image) over
-// the fill, under a hairline-and-drop shadow; on hover and press a tint joins the sheen in the image layer, so it
-// works over any fill. Ghost and outline fill with the tint itself
+// the fill, under a hairline-and-drop shadow; on hover and press a tint (--tint) fades in over the sheen in the image
+// layer, so it works over any fill. Ghost and outline fill with the tint itself
 const raisedSurface = [
-  "bg-(--button-surface) bg-(image:--gloss) shadow-button forced-colors:border",
-  "hover:not-data-disabled:bg-[image:linear-gradient(var(--hover),var(--hover)),var(--gloss)]",
-  "active:not-data-disabled:bg-[image:linear-gradient(var(--pressed),var(--pressed)),var(--gloss)]",
-  "data-popup-open:aria-expanded:bg-[image:linear-gradient(var(--pressed),var(--pressed)),var(--gloss)]",
+  "bg-(--button-surface) gloss shadow-button transition-[--tint] duration-85 ease-out forced-colors:border",
+  "hover:not-data-disabled:tint-hover active:not-data-disabled:tint-pressed data-popup-open:aria-expanded:tint-pressed",
 ];
 
 const buttonVariants = cva({
@@ -19,9 +17,8 @@ const buttonVariants = cva({
   variants: {
     variant: {
       default: [
-        "bg-(--button-primary) bg-(image:--gloss-strong) text-(--button-primary-foreground) shadow-button-primary text-shadow-raised forced-colors:border data-disabled:opacity-40 [&_svg]:drop-shadow-raised",
-        "hover:not-data-disabled:bg-[image:linear-gradient(var(--primary-hover),var(--primary-hover)),var(--gloss-strong)]",
-        "active:not-data-disabled:bg-[image:linear-gradient(var(--primary-pressed),var(--primary-pressed)),var(--gloss-strong)]",
+        "bg-(--button-primary) gloss-strong text-(--button-primary-foreground) shadow-button-primary transition-[--tint] duration-85 ease-out text-shadow-raised forced-colors:border data-disabled:opacity-40 [&_svg]:drop-shadow-raised",
+        "hover:not-data-disabled:tint-primary-hover active:not-data-disabled:tint-primary-pressed",
       ],
       secondary: [raisedSurface, "text-foreground"],
       destructive: [raisedSurface, "text-destructive"],

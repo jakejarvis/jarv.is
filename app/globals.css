@@ -108,6 +108,8 @@
   --color-skeleton: var(--skeleton);
   --color-skeleton-shine: var(--skeleton-shine);
   --color-pressed: var(--pressed);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
   --shadow-input: var(--elevation-input);
   --shadow-button: var(--elevation-button);
   --shadow-button-primary: var(--elevation-button-primary);
@@ -195,19 +197,21 @@
   --elevation-input: 0 1px 1.5px 0 oklch(0 0 0 / 0.1), 0 0 0 0.5px oklch(0 0 0 / 0.14);
   --elevation-button: 0 1px 1.5px 0 oklch(0 0 0 / 0.1), 0 0 0 0.5px oklch(0 0 0 / 0.14);
   --elevation-button-primary:
-    0 1px 1.5px 0 oklch(0 0 0 / 0.2), 0 0 0 0.5px oklch(0.348 0 0),
-    inset 0 1px 2px 0 oklch(1 0 0 / 0.14), inset 0 -1px 2px 0 oklch(0 0 0 / 0.06);
+    0 2px 5px -1px oklch(0 0 0 / 0.2), 0 1px 1.5px 0 oklch(0 0 0 / 0.2),
+    0 0 0 0.5px oklch(0.348 0 0), inset 0 1px 2px 0 oklch(1 0 0 / 0.14),
+    inset 0 -1px 2px 0 oklch(0 0 0 / 0.06);
   /* Sheens on raised controls, used as background images */
   --gloss: linear-gradient(oklch(1 0 0 / 0.04), oklch(0 0 0 / 0.03));
   --gloss-strong: linear-gradient(oklch(1 0 0 / 0.2), oklch(1 0 0 / 0));
-  /* Popups that float over the page (tooltips): a soft drop plus a hairline edge */
+  /* Popups that float over the page (tooltips): a tight contact shadow, larger layers pulled in by negative spread so
+     they fall below the surface, and a hairline edge */
   --elevation-floating:
-    0 8px 16px 0 oklch(0 0 0 / 0.04), 0 4px 8px 0 oklch(0 0 0 / 0.08),
-    0 0 0 0.5px oklch(0 0 0 / 0.12);
-  /* Dialogs: a deeper shadow than floating popups, over a scrim */
+    0 12px 24px -6px oklch(0 0 0 / 0.1), 0 4px 8px -2px oklch(0 0 0 / 0.08),
+    0 1px 2px -1px oklch(0 0 0 / 0.08), 0 0 0 0.5px oklch(0 0 0 / 0.12);
+  /* Dialogs: the same layers, larger, so they sit clearly higher than floating popups, over a scrim */
   --elevation-overlay:
-    0 16px 32px 0 oklch(0 0 0 / 0.04), 0 8px 16px 0 oklch(0 0 0 / 0.08),
-    0 0 0 0.5px oklch(0 0 0 / 0.12);
+    0 32px 64px -12px oklch(0 0 0 / 0.16), 0 12px 24px -6px oklch(0 0 0 / 0.1),
+    0 2px 4px -2px oklch(0 0 0 / 0.08), 0 0 0 0.5px oklch(0 0 0 / 0.12);
   --scrim: oklch(0 0 0 / 0.4);
 }
 
@@ -272,11 +276,13 @@
   --elevation-button-primary:
     0 1px 2px 0 oklch(0 0 0 / 0.4), 0 0 0 0.5px oklch(1 0 0 / 0.4), 0 -0.5px 0 0 oklch(1 0 0 / 0.3);
   --elevation-floating:
-    0 8px 16px 0 oklch(0 0 0 / 0.3), 0 4px 8px 0 oklch(0 0 0 / 0.3),
-    0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
+    0 12px 24px -6px oklch(0 0 0 / 0.4), 0 4px 8px -2px oklch(0 0 0 / 0.3),
+    0 1px 2px -1px oklch(0 0 0 / 0.4), 0 0 0 0.5px oklch(1 0 0 / 0.16),
+    0 -0.5px 0 0 oklch(1 0 0 / 0.06);
   --elevation-overlay:
-    0 16px 32px 0 oklch(0 0 0 / 0.3), 0 8px 16px 0 oklch(0 0 0 / 0.3),
-    0 0 0 0.5px oklch(1 0 0 / 0.16), 0 -0.5px 0 0 oklch(1 0 0 / 0.06);
+    0 32px 64px -12px oklch(0 0 0 / 0.5), 0 12px 24px -6px oklch(0 0 0 / 0.4),
+    0 2px 4px -2px oklch(0 0 0 / 0.4), 0 0 0 0.5px oklch(1 0 0 / 0.16),
+    0 -0.5px 0 0 oklch(1 0 0 / 0.06);
   --scrim: oklch(0 0 0 / 0.6);
 }
 
@@ -483,6 +489,38 @@
     height: 1px;
     background-color: var(--color-border);
   }
+}
+
+/* A hover or pressed tint over a fill (adapted from Jarvis UI). It's a registered color, so it can transition, and it
+   doesn't inherit, so a tinted part doesn't tint the parts inside it */
+@property --tint {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* The sheen a tintable part draws under its tint */
+@property --gloss-layer {
+  syntax: "*";
+  inherits: false;
+}
+
+@utility tintable {
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--gloss-layer, none);
+}
+
+@utility tint-* {
+  --tint: --value(--color-*, [color]);
+}
+
+@utility gloss {
+  --gloss-layer: var(--gloss);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--gloss-layer, none);
+}
+
+@utility gloss-strong {
+  --gloss-layer: var(--gloss-strong);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--gloss-layer, none);
 }
 
 /* Widen what a user can press without changing how a part looks: draws the part's ::after (so the part needs a position
