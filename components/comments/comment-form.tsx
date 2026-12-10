@@ -129,7 +129,7 @@ const markdownExamples: Array<{ syntax: string; result: React.ReactNode }> = [
   { syntax: "~~strikethrough~~", result: <s>strikethrough</s> },
   {
     syntax: "`code`",
-    result: <code className="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.9em]">code</code>,
+    result: <code className="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.925em]">code</code>,
   },
   { syntax: "[link](https://…)", result: <span className="link-subtle">link</span> },
 ];

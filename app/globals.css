@@ -23,7 +23,8 @@
   --font-sans--font-feature-settings: "cv11", "cv05", "cv08", "ss03";
   --font-mono: var(--font-paper-mono);
 
-  /* Inter at intermediate weights, tracked per size with Inter's dynamic metrics */
+  /* Inter at intermediate weights, tracked per size with Inter's dynamic metrics less what its optical size axis
+     already tightens from 14px up */
   --font-weight-normal: 440;
   --font-weight-medium: 530;
   --text-2xs: 0.6875rem;
@@ -31,13 +32,13 @@
   --text-2xs--letter-spacing: calc(0.05em / 11);
   --text-sm: 0.8125rem;
   --text-sm--line-height: 1.5;
-  --text-sm--letter-spacing: -0.0032em;
+  --text-sm--letter-spacing: calc(-0.04em / 13);
   --text-md: 0.875rem;
   --text-md--line-height: 1.6;
-  --text-md--letter-spacing: -0.0062em;
+  --text-md--letter-spacing: calc(-0.09em / 14);
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.4;
-  --text-lg--letter-spacing: -0.0143em;
+  --text-lg--letter-spacing: calc(-0.1em / 18);
 
   /*
    * Page rhythm for sectioned lists (home, notes, projects, comments): a page's header and its sections sit
@@ -616,7 +617,7 @@
         padding: --spacing(0.5) --spacing(1);
         border-radius: var(--radius-xs);
         background-color: var(--color-muted);
-        font-size: 0.9em;
+        font-size: 0.925em;
         letter-spacing: normal;
       }
 
