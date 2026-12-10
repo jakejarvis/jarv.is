@@ -21,8 +21,7 @@
 @theme inline {
   --font-sans: var(--font-inter);
   --font-sans--font-feature-settings: "cv11", "cv05", "cv08", "ss03";
-  --font-mono: var(--font-monaspace-neon);
-  --font-mono--font-feature-settings: "calt";
+  --font-mono: var(--font-paper-mono);
 
   /* Inter at intermediate weights, tracked per size with Inter's dynamic metrics */
   --font-weight-normal: 440;

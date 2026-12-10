@@ -9,7 +9,7 @@ import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { Providers } from "@/components/providers";
 import authorConfig from "@/lib/config/author";
 import siteConfig from "@/lib/config/site";
-import { Inter, InterItalic, MonaspaceNeon } from "@/lib/fonts";
+import { Inter, InterItalic, PaperMono } from "@/lib/fonts";
 import { defaultMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 import { webShareScript } from "@/lib/web-share";
@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 const RootLayout = ({ children }: LayoutProps<"/">) => (
   <html
     lang={process.env.NEXT_PUBLIC_SITE_LOCALE}
-    className={cn(Inter.variable, InterItalic.variable, MonaspaceNeon.variable)}
+    className={cn(Inter.variable, InterItalic.variable, PaperMono.variable)}
     suppressHydrationWarning
   >
     <head>

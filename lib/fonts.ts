@@ -24,12 +24,12 @@ export const InterItalic = localFont({
   adjustFontFallback: false,
 });
 
-export const MonaspaceNeon = localFont({
-  src: "../fonts/monaspace/MonaspaceNeonVariable.latin.woff2",
-  weight: "200 800",
+export const PaperMono = localFont({
+  src: "../fonts/paper-mono/PaperMonoVariable.latin.woff2",
+  weight: "100 800",
   style: "normal",
   display: "swap",
-  variable: "--font-monaspace-neon",
+  variable: "--font-paper-mono",
   preload: true,
   adjustFontFallback: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
