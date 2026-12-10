@@ -23,22 +23,22 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@better-auth/drizzle-adapter": "^1.7.29",
-    "@better-auth/infra": "^0.4.34",
+    "@better-auth/drizzle-adapter": "^1.7.30",
+    "@better-auth/infra": "^0.4.35",
     "@mdx-js/loader": "^3.1.1",
-    "@next/mdx": "16.5.0",
-    "@pierre/highlights": "^0.6.0",
-    "@tabler/icons-react": "^3.55.0",
+    "@next/mdx": "16.5.1",
+    "@pierre/highlights": "^0.7.0",
+    "@tabler/icons-react": "^3.56.0",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/functions": "^3.12.1",
+    "@vercel/functions": "^3.12.2",
     "@vercel/speed-insights": "^2.1.1",
-    "better-auth": "^1.7.29",
+    "better-auth": "^1.7.30",
     "cn": "^0.5.2",
     "cva": "^1.0.0-beta.12",
     "drizzle-orm": "1.0.0-rc.6",
     "feed": "^6.0.0",
     "html-entities": "^2.6.0",
-    "next": "16.5.0",
+    "next": "16.5.1",
     "next-themes": "^0.4.6",
     "pg": "^8.23.1",
     "react": "19.3.1",
@@ -69,7 +69,7 @@
   "devDependencies": {
     "@content-collections/core": "^0.15.5",
     "@content-collections/next": "^0.2.12",
-    "@next/env": "16.5.0",
+    "@next/env": "16.5.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.11",
@@ -77,8 +77,8 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "1.0.0-rc.6",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "postcss": "^8.5.34",
     "schema-dts": "^2.1.0",
@@ -88,5 +88,5 @@
   "engines": {
     "node": ">=24.x"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.28.0"
 }
