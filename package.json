@@ -24,7 +24,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@better-auth/drizzle-adapter": "^1.7.30",
-    "@better-auth/infra": "^0.4.35",
+    "@better-auth/infra": "^0.4.36",
     "@mdx-js/loader": "^3.1.1",
     "@next/mdx": "16.5.1",
     "@pierre/highlights": "^0.7.0",
