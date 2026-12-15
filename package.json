@@ -80,7 +80,7 @@
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "schema-dts": "^2.1.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
