@@ -204,8 +204,8 @@ importers:
         specifier: ^0.7.0
         version: 0.7.0
       '@tabler/icons-react':
-        specifier: ^3.56.0
-        version: 3.56.0(react@19.3.1)
+        specifier: ^3.59.0
+        version: 3.59.0(react@19.3.1)
       '@vercel/analytics':
         specifier: ^2.0.1
         version: 2.0.1(next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -1312,13 +1312,13 @@ packages:
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
-  '@tabler/icons-react@3.56.0':
-    resolution: {integrity: sha512-YIzr33dLNf1o7z1nOa+m53BbW7bHmI4V2BnKiTBmBadHk5YlSmMfcDsnbrtGlL0ZkwhAjwltN4rLtG6o6COZxg==}
+  '@tabler/icons-react@3.59.0':
+    resolution: {integrity: sha512-k/S/Zg63ev0F4OjJba7GmwYizExSORBFmE/iMf5ZJeQa8EycCoMOBWNBL8uxVDqBm2jOTY4qniOoRswVN+Cllw==}
     peerDependencies:
       react: '>= 16'
 
-  '@tabler/icons@3.56.0':
-    resolution: {integrity: sha512-kQ5lou/qy7PxE6DekLxGWC/DV9F2OXEwDBQ/RhSc7NbB/XvZijZBLFGLHvPJRcKabqjKgCkR3VhbasZe1eaM9w==}
+  '@tabler/icons@3.59.0':
+    resolution: {integrity: sha512-NKtHK6GgS2Q6ZwG7PuWyW4omrB57EgxfU202OM6SH6HYff176egrf9k990Q9Ccz7FODPfEMMaA+iPqN6jNiM+w==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -3571,12 +3571,12 @@ snapshots:
 
   '@swc/helpers@0.5.24': {}
 
-  '@tabler/icons-react@3.56.0(react@19.3.1)':
+  '@tabler/icons-react@3.59.0(react@19.3.1)':
     dependencies:
-      '@tabler/icons': 3.56.0
+      '@tabler/icons': 3.59.0
       react: 19.3.1
 
-  '@tabler/icons@3.56.0': {}
+  '@tabler/icons@3.59.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:
