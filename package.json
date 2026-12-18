@@ -74,7 +74,7 @@
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "1.0.0-rc.6",
     "oxfmt": "^0.82.0",
