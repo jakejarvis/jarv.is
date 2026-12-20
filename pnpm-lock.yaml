@@ -322,8 +322,8 @@ importers:
         specifier: ^0.2.12
         version: 0.2.12(@content-collections/core@0.15.5(typescript@7.0.2))(next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@next/env':
-        specifier: 16.5.1
-        version: 16.5.1
+        specifier: 16.5.3
+        version: 16.5.3
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -890,6 +890,9 @@ packages:
 
   '@next/env@16.5.1':
     resolution: {integrity: sha512-D1m3eyvnEKz7i2HtYrcghprEvR5WGLI1AfVaWRmJzdWy2glqibp9r03UGhdqyR5XVKmLVvn7eABIvDDe622CgA==}
+
+  '@next/env@16.5.3':
+    resolution: {integrity: sha512-nbG6LWUHzmaOmclRdHMWDlSUXqnCcYGlnDjSWCWt5YeuKNsRec3GQaBuG6mdK1lDYPnGTm6eurl7qbI4rwadwA==}
 
   '@next/mdx@16.5.1':
     resolution: {integrity: sha512-80mMw6RNq/gtKuf/ME5mML9h6zyIFn03s/s/0OTNRgGO2WTy5tkwiMvNrLvA6G/jox+dHJIZ2bbYX6Ss9s3ndQ==}
@@ -3351,6 +3354,8 @@ snapshots:
       - supports-color
 
   '@next/env@16.5.1': {}
+
+  '@next/env@16.5.3': {}
 
   '@next/mdx@16.5.1(@mdx-js/loader@3.1.1)':
     dependencies:
