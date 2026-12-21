@@ -22,7 +22,7 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@better-auth/drizzle-adapter": "^1.7.30",
     "@better-auth/infra": "^0.4.35",
     "@mdx-js/loader": "^3.1.1",
