@@ -78,7 +78,7 @@
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "1.0.0-rc.6",
     "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.0.2009",
     "postcss": "^8.5.34",
     "schema-dts": "^2.1.0",
