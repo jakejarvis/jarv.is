@@ -319,8 +319,8 @@ importers:
         specifier: ^0.15.5
         version: 0.15.5(typescript@7.0.2)
       '@content-collections/next':
-        specifier: ^0.2.12
-        version: 0.2.12(@content-collections/core@0.15.5(typescript@7.0.2))(next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: ^0.2.13
+        version: 0.2.13(@content-collections/core@0.15.5(typescript@7.0.2))(next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@next/env':
         specifier: 16.5.1
         version: 16.5.1
@@ -519,8 +519,8 @@ packages:
     peerDependencies:
       '@content-collections/core': 0.x
 
-  '@content-collections/next@0.2.12':
-    resolution: {integrity: sha512-do6DXKIfUtI9hoCwTD3F6ilgQKSx6uCxs0wLnfpCVTINm8AOLdxfVTt1zg1G1766ASN+xOwlba2oPVVcdi/W5w==}
+  '@content-collections/next@0.2.13':
+    resolution: {integrity: sha512-4SPEF2TXrjcNQPC3LoAv2RJ9X/rY6t86P6VoNF4eQtKhppqAxJYA4BR4vaVlbsmC3vQL/OTKuPB95b3cOQoYog==}
     peerDependencies:
       '@content-collections/core': 0.x
       next: ^12 || ^13 || ^14 || ^15 || ^16
@@ -3081,7 +3081,7 @@ snapshots:
     dependencies:
       '@content-collections/core': 0.15.5(typescript@7.0.2)
 
-  '@content-collections/next@0.2.12(@content-collections/core@0.15.5(typescript@7.0.2))(next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@content-collections/next@0.2.13(@content-collections/core@0.15.5(typescript@7.0.2))(next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@content-collections/core': 0.15.5(typescript@7.0.2)
       '@content-collections/integrations': 0.6.0(@content-collections/core@0.15.5(typescript@7.0.2))
